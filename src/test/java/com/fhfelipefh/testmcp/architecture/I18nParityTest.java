@@ -23,7 +23,7 @@ class I18nParityTest {
     private static final Path LANGUAGES = Path.of("src", "main", "resources", "assets", "testmcp", "lang");
     private static final Set<String> REQUIRED = Set.of("en_us", "pt_br", "es_es");
     private static final Pattern LOCALE = Pattern.compile("[a-z]{2,3}_[a-z]{2,4}");
-    private static final Pattern KEY = Pattern.compile("\"(testmcp\\.(control|scenario|setup|consent|state)\\.[a-z_]+)\"");
+    private static final Pattern KEY = Pattern.compile("\"(testmcp\\.(client|consent|control|note|scenario|setup|state)\\.[a-z_]+)\"");
     private static final Pattern PLACEHOLDER = Pattern.compile("%(\\d+\\$)?[sd]");
     private static final Pattern HARDCODED = Pattern.compile("Component\\.literal\\(\\s*\"(?!\\[TestMCP] \")");
 

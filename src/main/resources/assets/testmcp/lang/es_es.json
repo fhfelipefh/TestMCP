@@ -19,5 +19,12 @@
   "testmcp.consent.memory": "Notas: %s",
   "testmcp.consent.assist": "Modo ayuda: %s",
   "testmcp.state.on": "sí",
-  "testmcp.state.off": "no"
+  "testmcp.state.off": "no",
+  "testmcp.note.nearby": "[TestMCP] Nota: %s",
+  "testmcp.note.saved": "[TestMCP] Nota guardada: %s",
+  "testmcp.note.removed": "[TestMCP] Nota borrada",
+  "testmcp.note.missing": "[TestMCP] No hay ninguna nota con ese id",
+  "testmcp.client.connected": "TestMCP: %s conectado",
+  "testmcp.setup.client_connected": "%s conectado, última petición hace %s s",
+  "testmcp.setup.client_none": "Aún no hay ningún cliente MCP conectado"
 }

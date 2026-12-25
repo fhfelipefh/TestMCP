@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.memory.NoteStore;
 import com.fhfelipefh.testmcp.scenario.VisualComparison;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -27,6 +28,30 @@ final class TestMcpCommands {
                             runtime.togglePause();
                             return 1;
                         }))
+                        .then(literal("note").then(argument("text", StringArgumentType.greedyString())
+                                .executes(context -> {
+                                    Minecraft minecraft = Minecraft.getInstance();
+                                    NoteStore.Note note = runtime.notes().add(NoteMarkers.worldId(minecraft),
+                                            NoteMarkers.dimensionId(minecraft),
+                                            StringArgumentType.getString(context, "text"),
+                                            minecraft.player.blockPosition().toShortString(), "player");
+                                    context.getSource().sendFeedback(Component.translatable("testmcp.note.saved",
+                                            note.id()));
+                                    return 1;
+                                })))
+                        .then(literal("notes").executes(context -> {
+                            runtime.notes().forWorld(NoteMarkers.worldId(Minecraft.getInstance())).forEach(note ->
+                                    context.getSource().sendFeedback(Component.literal(
+                                            String.join(" | ", note.id(), note.position(), note.text()))));
+                            return 1;
+                        }))
+                        .then(literal("forget").then(argument("id", StringArgumentType.word()).executes(context -> {
+                            boolean removed = runtime.notes().remove(NoteMarkers.worldId(Minecraft.getInstance()),
+                                    StringArgumentType.getString(context, "id"));
+                            context.getSource().sendFeedback(Component.translatable(
+                                    removed ? "testmcp.note.removed" : "testmcp.note.missing"));
+                            return 1;
+                        })))
                         .then(literal("scenarios").executes(context -> {
                             context.getSource().sendFeedback(Component.literal(
                                     String.join(", ", runtime.scenarios().library().ids())));

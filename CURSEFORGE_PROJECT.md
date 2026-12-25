@@ -25,12 +25,12 @@
 `send_chat` (consentimento CHAT), `run_command`, `screenshot` (consentimento SCREENSHOT)
 
 ### Memória e ajuda / Memory and help
-`remember`, `recall` (consentimento MEMORY), `show_message` (consentimento ASSIST)
+`remember`, `recall`, `forget` (consentimento MEMORY), `show_message` (consentimento ASSIST). As notas ficam só no seu computador, persistem entre sessões e aparecem marcadas no mundo com partículas.
 
 ### Teste / Testing
 `list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
 
-Também: comandos `/testmcp setup|pause|scenarios|run|compare`, teclas F8 e F9, criação e exclusão de mundos descartáveis `testmcp-scratch-*`, fechamento do mundo single player atual para rodar um cenário, relatórios HTML/JSON/JUnit em `testmcp/reports`, leitura do fim de `logs/latest.log` em falhas.
+Também: comandos `/testmcp setup|pause|note|notes|forget|scenarios|run|compare`, teclas F8 e F9, criação e exclusão de mundos descartáveis `testmcp-scratch-*`, fechamento do mundo single player atual para rodar um cenário, relatórios HTML/JSON/JUnit em `testmcp/reports`, leitura do fim de `logs/latest.log` em falhas.
 
 ## Segurança e privacidade
 

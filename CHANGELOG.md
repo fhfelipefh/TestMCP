@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.3.0] - 2026-12-25
+
+- Notas marcadas no mundo com partículas próprias do TestMCP e texto ao chegar perto.
+- Nova ferramenta `forget`; `recall` devolve id, dimensão, data e autor.
+- Comandos `/testmcp note`, `/testmcp notes` e `/testmcp forget`.
+- O jogo avisa quando um cliente MCP conecta, e a tela F9 mostra qual e há quanto tempo foi o último pedido.
+
 ## [0.2.0] - 2026-12-25
 
 - Interface em espanhol (es_es), além de inglês e pt-BR; o idioma segue o configurado no Minecraft.

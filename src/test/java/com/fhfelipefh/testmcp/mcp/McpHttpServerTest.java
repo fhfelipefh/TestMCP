@@ -22,7 +22,7 @@ class McpHttpServerTest {
         ToolRegistry registry = new ToolRegistry(new ControlState(() -> 0L));
         registry.register(new ToolSpec("echo", "echo", ToolSpec.schema("text!:string"), false, Consent.NONE,
                 arguments -> CompletableFuture.completedFuture(ToolResult.ok(arguments.get("text").getAsString()))));
-        return new McpProtocol(registry, "test", 5);
+        return new McpProtocol(registry, "test", 5, new ClientSession(System::currentTimeMillis));
     }
 
     @Test

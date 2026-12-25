@@ -9,6 +9,7 @@ import com.fhfelipefh.testmcp.client.tool.GuiTools;
 import com.fhfelipefh.testmcp.client.tool.PerceptionTools;
 import com.fhfelipefh.testmcp.client.tool.TestTools;
 import com.fhfelipefh.testmcp.event.EventLog;
+import com.fhfelipefh.testmcp.mcp.ClientSession;
 import com.fhfelipefh.testmcp.mcp.McpHttpServer;
 import com.fhfelipefh.testmcp.mcp.McpProtocol;
 import com.fhfelipefh.testmcp.mcp.ToolRegistry;
@@ -51,6 +52,9 @@ public final class TestMcpRuntime {
     private final AccessToken token = AccessToken.loadOrCreate(configDirectory.resolve("token"));
     private final ScenarioService scenarios = new ScenarioService(this);
     private final TestMcpSettings settings = TestMcpSettings.load(configDirectory.resolve("testmcp.json"));
+    private final NoteMarkers markers = new NoteMarkers(notes);
+    private final ClientSession session = new ClientSession(System::currentTimeMillis);
+    private long announcedConnection;
     private McpHttpServer server;
     private String lastScreen = "";
     private boolean humanSeen;
@@ -84,7 +88,8 @@ public final class TestMcpRuntime {
         String version = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("dev");
         try {
-            server = new McpHttpServer(settings.port(), new McpProtocol(registry, version, TOOL_TIMEOUT_SECONDS), token);
+            server = new McpHttpServer(settings.port(), new McpProtocol(registry, version, TOOL_TIMEOUT_SECONDS, session),
+                    token);
             LOGGER.info("TestMCP listening on {}", server.url());
         } catch (IOException exception) {
             LOGGER.error("TestMCP could not listen on port {}", settings.port(), exception);
@@ -109,6 +114,21 @@ public final class TestMcpRuntime {
         }
         input.tick(minecraft);
         scenarios.tick(minecraft);
+        markers.tick(minecraft);
+        announceClient(minecraft);
+    }
+
+    private void announceClient(Minecraft minecraft) {
+        session.current().ifPresent(client -> {
+            if (minecraft.player != null && client.connection() != announcedConnection) {
+                announcedConnection = client.connection();
+                minecraft.player.sendOverlayMessage(Component.translatable("testmcp.client.connected", client.name()));
+            }
+        });
+    }
+
+    public ClientSession session() {
+        return session;
     }
 
     public void humanInput() {

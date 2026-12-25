@@ -1,14 +1,16 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.NoteMarkers;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
+import com.fhfelipefh.testmcp.memory.NoteStore;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.mcp.ToolSpec;
 import com.fhfelipefh.testmcp.security.CommandPolicy;
 import com.fhfelipefh.testmcp.security.Consent;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
@@ -48,19 +50,34 @@ public final class ChatTools {
                             + Tools.text(arguments, "message")));
                     return Tools.ok("Shown");
                 });
-        Tools.inWorld(runtime, "remember", "Save a local TestMCP note about this world at the current position",
+        Tools.inWorld(runtime, "remember", "Save a local TestMCP note about this world, marked in game where it was made",
                 ToolSpec.schema("note!:string"), true, Consent.MEMORY, (minecraft, arguments) -> {
-                    runtime.notes().add(world(minecraft), Tools.text(arguments, "note"),
-                            minecraft.player.blockPosition().toShortString());
-                    return Tools.ok("Saved");
+                    NoteStore.Note note = runtime.notes().add(NoteMarkers.worldId(minecraft),
+                            NoteMarkers.dimensionId(minecraft), Tools.text(arguments, "note"),
+                            minecraft.player.blockPosition().toShortString(), "agent");
+                    return Tools.ok("Saved note " + note.id());
                 });
-        Tools.inWorld(runtime, "recall", "Read the TestMCP notes of this world", ToolSpec.schema(), false,
-                Consent.MEMORY, (minecraft, arguments) -> {
-                    StringBuilder text = new StringBuilder();
-                    runtime.notes().forWorld(world(minecraft)).forEach(note -> text.append(note.position())
-                            .append(": ").append(note.text()).append(System.lineSeparator()));
-                    return Tools.ok(text.toString());
+        Tools.inWorld(runtime, "recall", "Read the TestMCP notes of this world from any past session",
+                ToolSpec.schema(), false, Consent.MEMORY, (minecraft, arguments) -> {
+                    JsonArray list = new JsonArray();
+                    runtime.notes().forWorld(NoteMarkers.worldId(minecraft)).forEach(note -> {
+                        JsonObject entry = new JsonObject();
+                        entry.addProperty("id", note.id());
+                        entry.addProperty("note", note.text());
+                        entry.addProperty("position", note.position());
+                        entry.addProperty("dimension", note.dimension());
+                        entry.addProperty("createdAt", note.createdAt());
+                        entry.addProperty("author", note.author());
+                        list.add(entry);
+                    });
+                    JsonObject json = new JsonObject();
+                    json.add("notes", list);
+                    return Tools.ok(json.toString());
                 });
+        Tools.inWorld(runtime, "forget", "Delete one TestMCP note of this world by id",
+                ToolSpec.schema("id!:string"), true, Consent.MEMORY, (minecraft, arguments) ->
+                        runtime.notes().remove(NoteMarkers.worldId(minecraft), Tools.text(arguments, "id"))
+                                ? Tools.ok("Deleted") : Tools.fail("No note with that id"));
     }
 
     public static CompletableFuture<ToolResult> run(TestMcpRuntime runtime, Minecraft minecraft, String raw) {
@@ -110,13 +127,5 @@ public final class ChatTools {
             }
         });
         return result;
-    }
-
-    private static String world(Minecraft minecraft) {
-        if (minecraft.getSingleplayerServer() != null) {
-            return minecraft.getSingleplayerServer().getWorldData().getLevelName();
-        }
-        ServerData server = minecraft.getCurrentServer();
-        return server == null ? "multiplayer" : server.ip;
     }
 }

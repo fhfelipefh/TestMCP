@@ -90,6 +90,11 @@ public class SetupScreen extends Screen {
         graphics.centeredText(font, title, width / 2, 16, 0xFFFFFFFF);
         graphics.centeredText(font, Component.literal(runtime.url()), width / 2, 32, 0xFFA0A0A0);
         graphics.centeredText(font, status, width / 2, 46, 0xFFFFFF55);
+        Component client = runtime.session().current()
+                .map(current -> Component.translatable("testmcp.setup.client_connected", current.name(),
+                        current.secondsIdle()))
+                .orElseGet(() -> Component.translatable("testmcp.setup.client_none"));
+        graphics.centeredText(font, client, width / 2, 62 + ROW * 7 + 6, 0xFF2EE6A6);
     }
 
     @Override

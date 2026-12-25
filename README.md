@@ -54,7 +54,11 @@ A porta e as permissões ficam em `config/testmcp/testmcp.json`.
 `send_chat` (consentimento CHAT), `run_command`, `screenshot` (consentimento SCREENSHOT)
 
 ### Memória e ajuda / Memory and help
-`remember`, `recall` (consentimento MEMORY), `show_message` (consentimento ASSIST)
+`remember`, `recall`, `forget` (consentimento MEMORY), `show_message` (consentimento ASSIST)
+
+As notas ficam em `testmcp/notes.json`, persistem entre sessões e aparecem no mundo como partículas, com o texto ao chegar perto. Você também pode usar `/testmcp note <texto>`, `/testmcp notes` e `/testmcp forget <id>`.
+
+![Nota marcada no mundo](docs/screenshots/note-marker.png)
 
 ### Teste / Testing
 `list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
