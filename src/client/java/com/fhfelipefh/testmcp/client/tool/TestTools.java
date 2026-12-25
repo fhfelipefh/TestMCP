@@ -111,10 +111,12 @@ public final class TestTools {
                 .filter(key -> !language.has(key)).forEach(missing::add);
         Set<String> english = languageKeys(minecraft, namespace, "en_us");
         Set<String> portuguese = languageKeys(minecraft, namespace, "pt_br");
+        Set<String> spanish = languageKeys(minecraft, namespace, "es_es");
         JsonObject json = new JsonObject();
         json.add("missingInCurrentLanguage", array(missing));
         json.add("missingInPtBr", array(difference(english, portuguese)));
         json.add("missingInEnUs", array(difference(portuguese, english)));
+        json.add("missingInEsEs", array(difference(english, spanish)));
         List<String> raw = new ArrayList<>();
         if (minecraft.gui.screen() != null) {
             if (RAW_KEY.matcher(minecraft.gui.screen().getTitle().getString()).matches()) {

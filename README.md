@@ -2,7 +2,7 @@
 
 Mod para **Minecraft 26.3 (Fabric / Java 25)**, somente cliente, que abre um servidor MCP local dentro do jogo: um agente de IA percebe o mundo e joga como um jogador normal, e testa mods com cenários declarativos.
 
-*English: client-side Fabric mod exposing a local, token-protected MCP server so AI agents can play as a normal player and run declarative playtest scenarios. In-game UI ships in English and pt-BR.*
+*English: client-side Fabric mod exposing a local, token-protected MCP server so AI agents can play as a normal player and run declarative playtest scenarios. In-game UI ships in English, pt-BR and Spanish, following the Minecraft language.*
 
 > Muitos servidores multiplayer proíbem automação. Confira as regras antes de usar.
 
@@ -92,7 +92,7 @@ Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beac
 - Comparar versões: rode o mesmo cenário (mesma seed e câmera) nas duas e use `/testmcp compare <execucaoA> <execucaoB>`.
 - Performance: FPS, tempo de tick e duração são comparados com `testmcp/baselines/<cenario>-<hash>.json` (um por versão dos passos, criado na primeira execução que passa; a primeira execução depois de abrir o jogo pode ter ruído de aquecimento); queda acima de 20% vira alerta.
 - `fuzz` (`block`, `entity`, `gui`) é semeado: a mesma seed repete o caso.
-- `scan_localization`: chaves faltando (atual, en_us, pt_br) e chaves cruas na tela aberta.
+- `scan_localization`: chaves faltando (atual, en_us, pt_br, es_es) e chaves cruas na tela aberta.
 
 ## Divergências em relação ao SandStorm
 

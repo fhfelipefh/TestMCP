@@ -43,6 +43,9 @@ Também: comandos `/testmcp setup|pause|scenarios|run|compare`, teclas F8 e F9, 
 - Só enxerga o que o cliente recebeu: nenhum chunk não carregado é revelado.
 - Não baixa código, não executa código arbitrário, não tem código ofuscado e não envia dados para lugar nenhum. O que o agente lê vai para o cliente MCP que **você** escolheu, e esse cliente pode enviar a um provedor de IA.
 
+## Idiomas / Languages
+English (en_us), Português do Brasil (pt_br) e Español (es_es). A interface segue o idioma configurado no Minecraft; outros idiomas usam inglês.
+
 ## Requisitos
 Fabric Loader 0.19+, Fabric API, Minecraft 26.3, Java 25. Não é compatível com versões legadas como Minecraft 1.21.4.
 
@@ -55,4 +58,4 @@ Código e bugs: https://github.com/fhfelipefh/TestMCP
 - Categorias sugeridas: Utility & QoL, Miscellaneous. Ambiente: Client. Loader: Fabric. Versão: 26.3. Java 25. Licença: CC0.
 - Imagem: capturas em `docs/screenshots/`.
 - Changelog por versão: `CHANGELOG.md`.
-- Projeto criado no CurseForge (ID 1904159), 0.1.0 enviado pela página. Para o workflow **Publish**, falta o secret `CURSEFORGE_TOKEN`.
+- Projeto criado no CurseForge (ID 1904159), 0.1.0 enviado pela página. Próximas versões saem pelo workflow **Publish**.
