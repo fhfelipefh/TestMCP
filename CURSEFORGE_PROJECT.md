@@ -55,4 +55,4 @@ Código e bugs: https://github.com/fhfelipefh/TestMCP
 - Categorias sugeridas: Utility & QoL, Miscellaneous. Ambiente: Client. Loader: Fabric. Versão: 26.3. Java 25. Licença: CC0.
 - Imagem: capturas em `docs/screenshots/`.
 - Changelog por versão: `CHANGELOG.md`.
-- Envio: criar o projeto no CurseForge, gravar os secrets `CURSEFORGE_TOKEN` e `CURSEFORGE_PROJECT_ID` no GitHub e rodar o workflow **Publish**.
+- Projeto criado no CurseForge (ID 1904159), 0.1.0 enviado pela página. Para o workflow **Publish**, falta o secret `CURSEFORGE_TOKEN`.
