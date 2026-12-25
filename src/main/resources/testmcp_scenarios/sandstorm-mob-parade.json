@@ -1,0 +1,715 @@
+{
+  "id": "sandstorm-mob-parade",
+  "description": "SandStorm: invoca cada mob e captura para conferir textura",
+  "requires_mods": [
+    "sandstorm"
+  ],
+  "steps": [
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "gamerule spawn_mobs false"
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cargo_drone 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cargo_drone"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cargo_drone"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cargo_drone]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:builder_drone 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:builder_drone"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "builder_drone"
+    },
+    {
+      "command": "kill @e[type=sandstorm:builder_drone]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cyborg_excavator 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cyborg_excavator"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cyborg_excavator"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cyborg_excavator]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cyborg_builder 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cyborg_builder"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cyborg_builder"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cyborg_builder]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cyborg_harvester 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cyborg_harvester"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cyborg_harvester"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cyborg_harvester]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:scrap_sentinel 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:scrap_sentinel"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "scrap_sentinel"
+    },
+    {
+      "command": "kill @e[type=sandstorm:scrap_sentinel]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:defective_sentinel 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:defective_sentinel"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "defective_sentinel"
+    },
+    {
+      "command": "kill @e[type=sandstorm:defective_sentinel]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:curator_sentinel 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:curator_sentinel"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "curator_sentinel"
+    },
+    {
+      "command": "kill @e[type=sandstorm:curator_sentinel]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:aquifer_beetle 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:aquifer_beetle"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "aquifer_beetle"
+    },
+    {
+      "command": "kill @e[type=sandstorm:aquifer_beetle]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:nomad_scavenger 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:nomad_scavenger"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "nomad_scavenger"
+    },
+    {
+      "command": "kill @e[type=sandstorm:nomad_scavenger]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:derelict_automaton 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:derelict_automaton"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "derelict_automaton"
+    },
+    {
+      "command": "kill @e[type=sandstorm:derelict_automaton]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cyber_hound 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cyber_hound"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cyber_hound"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cyber_hound]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cyber_mole 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cyber_mole"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cyber_mole"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cyber_mole]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cyber_steed 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cyber_steed"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cyber_steed"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cyber_steed]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:laborer_unit 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:laborer_unit"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "laborer_unit"
+    },
+    {
+      "command": "kill @e[type=sandstorm:laborer_unit]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:scout_drone 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:scout_drone"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "scout_drone"
+    },
+    {
+      "command": "kill @e[type=sandstorm:scout_drone]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:crawler_drone 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:crawler_drone"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "crawler_drone"
+    },
+    {
+      "command": "kill @e[type=sandstorm:crawler_drone]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:cybernetic_golem 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:cybernetic_golem"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "cybernetic_golem"
+    },
+    {
+      "command": "kill @e[type=sandstorm:cybernetic_golem]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:grazer 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:grazer"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "grazer"
+    },
+    {
+      "command": "kill @e[type=sandstorm:grazer]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:fanghorn 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:fanghorn"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "fanghorn"
+    },
+    {
+      "command": "kill @e[type=sandstorm:fanghorn]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:frostclaw 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:frostclaw"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "frostclaw"
+    },
+    {
+      "command": "kill @e[type=sandstorm:frostclaw]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:glinthawk 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:glinthawk"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "glinthawk"
+    },
+    {
+      "command": "kill @e[type=sandstorm:glinthawk]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:waterwing 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:waterwing"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "waterwing"
+    },
+    {
+      "command": "kill @e[type=sandstorm:waterwing]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:warden_android 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:warden_android"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "warden_android"
+    },
+    {
+      "command": "kill @e[type=sandstorm:warden_android]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:seismic_scorpion 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:seismic_scorpion"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "seismic_scorpion"
+    },
+    {
+      "command": "kill @e[type=sandstorm:seismic_scorpion]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:scavenger_vulture 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:scavenger_vulture"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "scavenger_vulture"
+    },
+    {
+      "command": "kill @e[type=sandstorm:scavenger_vulture]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:sandworm 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:sandworm"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "sandworm"
+    },
+    {
+      "command": "kill @e[type=sandstorm:sandworm]"
+    },
+    {
+      "wait_ticks": 25
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "summon sandstorm:apex_sandworm 0.5 -60 8.5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "sandstorm:apex_sandworm"
+      },
+      "timeout_ticks": 100
+    },
+    {
+      "wait_ticks": 15
+    },
+    {
+      "screenshot": "apex_sandworm"
+    },
+    {
+      "command": "kill @e[type=sandstorm:apex_sandworm]"
+    },
+    {
+      "wait_ticks": 25
+    }
+  ]
+}

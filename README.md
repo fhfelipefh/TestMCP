@@ -1,5 +1,113 @@
 # TestMCP
 
-Mod para **Minecraft 26.3 (Fabric / Java 25)** que abre um servidor MCP local dentro do jogo, para um agente de IA jogar e testar mods.
+Mod para **Minecraft 26.3 (Fabric / Java 25)**, somente cliente, que abre um servidor MCP local dentro do jogo: um agente de IA percebe o mundo e joga como um jogador normal, e testa mods com cenários declarativos.
 
-Em desenvolvimento.
+*English: client-side Fabric mod exposing a local, token-protected MCP server so AI agents can play as a normal player and run declarative playtest scenarios. In-game UI ships in English and pt-BR.*
+
+> Muitos servidores multiplayer proíbem automação. Confira as regras antes de usar.
+
+## Instalação
+
+1. Fabric Loader 0.19+ e Fabric API para Minecraft 26.3, com Java 25.
+2. Coloque o `.jar` do TestMCP na pasta `mods`.
+3. No jogo, aperte **F9** (ou `/testmcp setup`), copie a configuração e use **Testar conexão**.
+
+## Cliente MCP
+
+Claude Code (o botão da tela copia o comando já com o token):
+
+```bash
+claude mcp add --transport http testmcp http://127.0.0.1:25599/mcp --header "Authorization: Bearer SEU_TOKEN"
+```
+
+Cliente genérico (MCP Streamable HTTP):
+
+```json
+{"mcpServers": {"testmcp": {"type": "http", "url": "http://127.0.0.1:25599/mcp", "headers": {"Authorization": "Bearer SEU_TOKEN"}}}}
+```
+
+A porta e as permissões ficam em `config/testmcp/testmcp.json`.
+
+## Segurança
+
+- O servidor escuta **somente em 127.0.0.1** e exige um **token** gerado localmente (`config/testmcp/token`).
+- **F8** pausa e retoma o controle do agente. **F9** abre a tela de instalação e permissões.
+- Teclado, clique ou rolagem do jogador interrompem a ação do agente e bloqueiam novas por 5 s.
+- Modo somente leitura.
+- Chat, capturas de tela, notas e modo ajuda ficam **desligados** até o jogador permitir na tela. O agente não consegue operar essa tela, o chat, links, nem as opções de LAN e de regras do mundo.
+- Comandos usam a permissão real do jogador. `op`, `deop`, `publish` e os comandos do próprio mod são recusados.
+- Só enxerga o que o cliente recebeu: nenhum chunk não carregado é revelado.
+- Não baixa código, não executa código arbitrário, não tem código ofuscado e não envia dados para lugar nenhum. O que o agente lê vai para o cliente MCP que **você** escolheu, e esse cliente pode enviar a um provedor de IA.
+
+## Ferramentas
+
+### Percepção / Perception (leitura)
+`get_state`, `get_nearby_blocks`, `get_entities`, `get_inventory`, `get_events`, `get_screen`
+
+### Ação como jogador / Player actions
+`move`, `walk_to`, `look`, `stop`, `mine`, `attack`, `use` (usar/colocar item, interagir), `select_hotbar`, `drop_item`, `open_inventory`, `click_slot`, `respawn`
+
+### GUI (inclusive de mods)
+`gui_click`, `gui_type`, `gui_key`, `close_screen`
+
+### Chat, comandos, captura / Chat, commands, capture
+`send_chat` (consentimento CHAT), `run_command`, `screenshot` (consentimento SCREENSHOT)
+
+### Memória e ajuda / Memory and help
+`remember`, `recall` (consentimento MEMORY), `show_message` (consentimento ASSIST)
+
+### Teste / Testing
+`list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
+
+## Cenários
+
+Cada cenário roda em um **mundo plano descartável novo** (`testmcp-scratch-*`, apagado no cenário seguinte). Seu mundo não é alterado; se você estiver em um mundo single player ele é salvo e fechado antes. Em multiplayer o cenário é recusado.
+
+Rodar: `/testmcp run vanilla-smoke`, ou pela ferramenta `run_scenario` (id ou definição inline). Seus cenários vão em `config/testmcp/scenarios/*.json`.
+
+```json
+{
+  "id": "meu-teste",
+  "description": "Ouro colocado e macieira no inventário",
+  "requires_mods": [],
+  "seed": 1,
+  "steps": [
+    {"command": "setblock 0 -60 4 minecraft:gold_block"},
+    {"wait_for": {"type": "block", "x": 0, "y": -60, "z": 4, "id": "minecraft:gold_block"}, "timeout_ticks": 100},
+    {"action": "walk_to", "args": {"x": 0.5, "z": 2.5}},
+    {"wait_ticks": 20},
+    {"assert": {"type": "entity", "id": "minecraft:zombie", "max": 0}},
+    {"screenshot": "final"}
+  ]
+}
+```
+
+Tipos de asserção: `block`, `entity` (`min`, `max`, `x`, `y`, `z`, `radius`), `inventory`, `chat` (`contains`), `event` (`event`: `screen` ou `chat`, `contains`), `screen` (`name`), `player_alive`. Todas aceitam `"negate": true`.
+
+Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beacon`, `sandstorm-mob-parade`.
+
+### Relatórios, comparação, performance, fuzzing, localização
+
+- `testmcp/reports/<execução>/`: `report.html`, `report.json`, `junit.xml`, capturas e trecho do log na falha.
+- Comparar versões: rode o mesmo cenário (mesma seed e câmera) nas duas e use `/testmcp compare <execucaoA> <execucaoB>`.
+- Performance: FPS, tempo de tick e duração são comparados com `testmcp/baselines/<cenario>.json` (criado na primeira execução que passa); queda acima de 20% vira alerta.
+- `fuzz` (`block`, `entity`, `gui`) é semeado: a mesma seed repete o caso.
+- `scan_localization`: chaves faltando (atual, en_us, pt_br) e chaves cruas na tela aberta.
+
+## Divergências em relação ao SandStorm
+
+- **Versão:** segue o SandStorm atual (26.3, só Fabric). NeoForge e 1.21.1 não são suportados.
+- **Somente cliente:** o SandStorm roda nos dois lados; o TestMCP age como jogador e não registra conteúdo nem rede.
+- **Sem Horizon/Rust** nem JEI.
+- **Mixins:** `defaultRequire: 1` e sem refmap. Aqui uma injeção que falha deixaria a interrupção pelo jogador sem efeito, então é melhor o jogo acusar o erro.
+- **Publicação:** o workflow de release é manual (`workflow_dispatch`); o do SandStorm publica a cada push em `main`.
+
+## Desenvolvimento
+
+```bash
+./gradlew test
+./gradlew build
+./gradlew runClient
+```
+
+Licença CC0-1.0.

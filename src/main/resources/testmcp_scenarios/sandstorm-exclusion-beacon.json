@@ -1,0 +1,68 @@
+{
+  "id": "sandstorm-exclusion-beacon",
+  "description": "SandStorm: farol de exclusao impede spawn de zumbi",
+  "requires_mods": [
+    "sandstorm"
+  ],
+  "steps": [
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "gamerule spawn_mobs false"
+    },
+    {
+      "command": "time set midnight"
+    },
+    {
+      "command": "setblock 5 -60 0 minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},MinSpawnDelay:20,MaxSpawnDelay:30,SpawnCount:2,SpawnRange:2,RequiredPlayerRange:32}"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "minecraft:zombie",
+        "x": 5,
+        "y": -60,
+        "z": 0,
+        "radius": 8
+      },
+      "timeout_ticks": 600
+    },
+    {
+      "command": "setblock 3 -60 0 sandstorm:exclusion_beacon"
+    },
+    {
+      "wait_ticks": 40
+    },
+    {
+      "command": "kill @e[type=minecraft:zombie]"
+    },
+    {
+      "wait_ticks": 400
+    },
+    {
+      "assert": {
+        "type": "entity",
+        "id": "minecraft:zombie",
+        "x": 5,
+        "y": -60,
+        "z": 0,
+        "radius": 8,
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "assert": {
+        "type": "block",
+        "x": 3,
+        "y": -60,
+        "z": 0,
+        "id": "sandstorm:exclusion_beacon"
+      }
+    },
+    {
+      "screenshot": "beacon"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "testmcp.control.paused": "TestMCP: controle do agente pausado (F8)",
+  "testmcp.control.resumed": "TestMCP: controle do agente retomado",
+  "testmcp.scenario.leaving": "TestMCP: abrindo um mundo de teste",
+  "testmcp.scenario.passed": "[TestMCP] Passou: %s",
+  "testmcp.scenario.failed": "[TestMCP] Falhou: %s",
+  "testmcp.setup.title": "Instalação do TestMCP",
+  "testmcp.setup.hint": "Copie a configuração para o cliente MCP",
+  "testmcp.setup.copy_claude": "Copiar comando do Claude Code",
+  "testmcp.setup.copy_json": "Copiar JSON para cliente genérico",
+  "testmcp.setup.copied": "Copiado. Contém o seu token secreto",
+  "testmcp.setup.test": "Testar conexão",
+  "testmcp.setup.testing": "Testando...",
+  "testmcp.setup.test_ok": "O servidor está respondendo",
+  "testmcp.setup.test_failed": "Sem resposta do servidor, veja o log",
+  "testmcp.setup.read_only": "Somente leitura: %s",
+  "testmcp.consent.chat": "Chat: %s",
+  "testmcp.consent.screenshot": "Capturas: %s",
+  "testmcp.consent.memory": "Notas: %s",
+  "testmcp.consent.assist": "Modo ajuda: %s",
+  "testmcp.state.on": "sim",
+  "testmcp.state.off": "não"
+}

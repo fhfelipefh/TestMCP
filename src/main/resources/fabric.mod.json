@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "testmcp",
+	"version": "${version}",
+	"name": "TestMCP",
+	"description": "Local MCP server inside the game: AI agents play as a normal player and playtest mods.",
+	"authors": [
+		"fhfelipefh"
+	],
+	"contact": {
+		"sources": "https://github.com/fhfelipefh/TestMCP",
+		"issues": "https://github.com/fhfelipefh/TestMCP/issues"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/testmcp/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.fhfelipefh.testmcp.client.TestMcpClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "testmcp.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": ">=26.2 <=26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"sandstorm": "*"
+	}
+}

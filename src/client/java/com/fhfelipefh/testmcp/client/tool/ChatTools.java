@@ -1,0 +1,122 @@
+package com.fhfelipefh.testmcp.client.tool;
+
+import com.fhfelipefh.testmcp.client.TestMcpRuntime;
+import com.fhfelipefh.testmcp.mcp.ToolResult;
+import com.fhfelipefh.testmcp.mcp.ToolSpec;
+import com.fhfelipefh.testmcp.security.CommandPolicy;
+import com.fhfelipefh.testmcp.security.Consent;
+import com.google.gson.JsonObject;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.Component;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
+public final class ChatTools {
+
+    private static final long OUTPUT_WAIT_MILLIS = 1000;
+
+    private ChatTools() {
+    }
+
+    public static void register(TestMcpRuntime runtime) {
+        Tools.inWorld(runtime, "send_chat", "Send a chat message as the player",
+                ToolSpec.schema("message!:string"), true, Consent.CHAT, (minecraft, arguments) -> {
+                    String message = Tools.text(arguments, "message");
+                    if (message.startsWith("/")) {
+                        return Tools.fail("Use run_command for commands");
+                    }
+                    minecraft.getConnection().sendChat(message);
+                    return Tools.ok("Sent");
+                });
+        Tools.inWorld(runtime, "run_command",
+                "Run a command with the player's own permissions and return the game messages that follow",
+                ToolSpec.schema("command!:string"), true, Consent.NONE,
+                (minecraft, arguments) -> run(runtime, minecraft, Tools.text(arguments, "command")));
+        Tools.add(runtime, "screenshot", "Capture the game view as a PNG", ToolSpec.schema(), false,
+                Consent.SCREENSHOT, (minecraft, arguments) -> screenshot(runtime, minecraft));
+        Tools.inWorld(runtime, "show_message", "Accessibility help: show a short message only to the local player",
+                ToolSpec.schema("message!:string"), true, Consent.ASSIST, (minecraft, arguments) -> {
+                    minecraft.player.sendOverlayMessage(Component.literal("[TestMCP] "
+                            + Tools.text(arguments, "message")));
+                    return Tools.ok("Shown");
+                });
+        Tools.inWorld(runtime, "remember", "Save a local TestMCP note about this world at the current position",
+                ToolSpec.schema("note!:string"), true, Consent.MEMORY, (minecraft, arguments) -> {
+                    runtime.notes().add(world(minecraft), Tools.text(arguments, "note"),
+                            minecraft.player.blockPosition().toShortString());
+                    return Tools.ok("Saved");
+                });
+        Tools.inWorld(runtime, "recall", "Read the TestMCP notes of this world", ToolSpec.schema(), false,
+                Consent.MEMORY, (minecraft, arguments) -> {
+                    StringBuilder text = new StringBuilder();
+                    runtime.notes().forWorld(world(minecraft)).forEach(note -> text.append(note.position())
+                            .append(": ").append(note.text()).append(System.lineSeparator()));
+                    return Tools.ok(text.toString());
+                });
+    }
+
+    public static CompletableFuture<ToolResult> run(TestMcpRuntime runtime, Minecraft minecraft, String raw) {
+        String command = CommandPolicy.normalize(raw);
+        if (CommandPolicy.isForbidden(command)) {
+            return Tools.fail("TestMCP never changes operators or its own settings through commands");
+        }
+        if (CommandPolicy.isChat(command) && !runtime.control().granted(Consent.CHAT)) {
+            return Tools.fail("Messaging commands need the CHAT consent");
+        }
+        long before = runtime.events().lastSequence();
+        minecraft.getConnection().sendCommand(command);
+        return CompletableFuture.supplyAsync(() -> ToolResult.json(wrap(runtime, before)),
+                CompletableFuture.delayedExecutor(OUTPUT_WAIT_MILLIS, TimeUnit.MILLISECONDS));
+    }
+
+    private static JsonObject wrap(TestMcpRuntime runtime, long before) {
+        JsonObject json = new JsonObject();
+        json.addProperty("sent", true);
+        json.add("output", runtime.events().since(before, true));
+        return json;
+    }
+
+    private static CompletableFuture<ToolResult> screenshot(TestMcpRuntime runtime, Minecraft minecraft) {
+        Path file = runtime.dataDirectory().resolve("last-screenshot.png");
+        return capture(minecraft, file).thenApply(success -> {
+            if (!success) {
+                return ToolResult.fail("Screenshot failed");
+            }
+            try {
+                return ToolResult.image("Screenshot", Base64.getEncoder().encodeToString(Files.readAllBytes(file)));
+            } catch (IOException exception) {
+                throw new UncheckedIOException(exception);
+            }
+        });
+    }
+
+    public static CompletableFuture<Boolean> capture(Minecraft minecraft, Path target) {
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> {
+            try (image) {
+                Files.createDirectories(target.getParent());
+                image.writeToFile(target);
+                result.complete(true);
+            } catch (IOException exception) {
+                result.complete(false);
+            }
+        });
+        return result;
+    }
+
+    private static String world(Minecraft minecraft) {
+        if (minecraft.getSingleplayerServer() != null) {
+            return minecraft.getSingleplayerServer().getWorldData().getLevelName();
+        }
+        ServerData server = minecraft.getCurrentServer();
+        return server == null ? "multiplayer" : server.ip;
+    }
+}

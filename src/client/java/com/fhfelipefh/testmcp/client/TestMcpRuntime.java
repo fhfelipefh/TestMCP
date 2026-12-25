@@ -1,0 +1,213 @@
+package com.fhfelipefh.testmcp.client;
+
+import com.fhfelipefh.testmcp.client.control.InputController;
+import com.fhfelipefh.testmcp.client.gui.SetupScreen;
+import com.fhfelipefh.testmcp.client.testing.ScenarioService;
+import com.fhfelipefh.testmcp.client.tool.ActionTools;
+import com.fhfelipefh.testmcp.client.tool.ChatTools;
+import com.fhfelipefh.testmcp.client.tool.GuiTools;
+import com.fhfelipefh.testmcp.client.tool.PerceptionTools;
+import com.fhfelipefh.testmcp.client.tool.TestTools;
+import com.fhfelipefh.testmcp.event.EventLog;
+import com.fhfelipefh.testmcp.mcp.McpHttpServer;
+import com.fhfelipefh.testmcp.mcp.McpProtocol;
+import com.fhfelipefh.testmcp.mcp.ToolRegistry;
+import com.fhfelipefh.testmcp.memory.NoteStore;
+import com.fhfelipefh.testmcp.security.AccessToken;
+import com.fhfelipefh.testmcp.security.Consent;
+import com.fhfelipefh.testmcp.security.ControlState;
+import com.fhfelipefh.testmcp.security.TestMcpSettings;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.mojang.blaze3d.platform.InputConstants;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+public final class TestMcpRuntime {
+
+    public static final String MOD_ID = "testmcp";
+    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    private static final long TOOL_TIMEOUT_SECONDS = 60;
+
+    private static TestMcpRuntime instance;
+
+    private final Path configDirectory = FabricLoader.getInstance().getConfigDir().resolve(MOD_ID);
+    private final Path dataDirectory = FabricLoader.getInstance().getGameDir().resolve(MOD_ID);
+    private final ControlState control = new ControlState(System::currentTimeMillis);
+    private final EventLog events = new EventLog();
+    private final ToolRegistry registry = new ToolRegistry(control);
+    private final InputController input = new InputController();
+    private final NoteStore notes = new NoteStore(dataDirectory.resolve("notes.json"));
+    private final AccessToken token = AccessToken.loadOrCreate(configDirectory.resolve("token"));
+    private final ScenarioService scenarios = new ScenarioService(this);
+    private final TestMcpSettings settings = TestMcpSettings.load(configDirectory.resolve("testmcp.json"));
+    private McpHttpServer server;
+    private String lastScreen = "";
+    private boolean humanSeen;
+
+    private TestMcpRuntime() {
+    }
+
+    public static TestMcpRuntime get() {
+        return instance;
+    }
+
+    static void start() {
+        instance = new TestMcpRuntime();
+        instance.initialize();
+    }
+
+    private void initialize() {
+        settings.apply(control);
+        PerceptionTools.register(this);
+        ActionTools.register(this);
+        GuiTools.register(this);
+        ChatTools.register(this);
+        TestTools.register(this);
+        TestMcpCommands.register(this);
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> events.add("chat", message.getString()));
+        ClientReceiveMessageEvents.CHAT.register((message, signed, sender, type, time) ->
+                events.add("chat", message.getString()));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> stopServer());
+        String version = FabricLoader.getInstance().getModContainer(MOD_ID)
+                .map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+        try {
+            server = new McpHttpServer(settings.port(), new McpProtocol(registry, version, TOOL_TIMEOUT_SECONDS), token);
+            LOGGER.info("TestMCP listening on {}", server.url());
+        } catch (IOException exception) {
+            LOGGER.error("TestMCP could not listen on port {}", settings.port(), exception);
+        }
+    }
+
+    private void tick(Minecraft minecraft) {
+        String screen = minecraft.gui.screen() == null ? "" : minecraft.gui.screen().getClass().getSimpleName();
+        if (!screen.equals(lastScreen)) {
+            lastScreen = screen;
+            events.add("screen", screen);
+        }
+        if (humanSeen) {
+            humanSeen = false;
+            input.cancel("Interrupted by the player");
+            scenarios.abort("Interrupted by the player");
+        }
+        input.tick(minecraft);
+        scenarios.tick(minecraft);
+    }
+
+    public void humanInput() {
+        control.humanInput();
+        if (input.busy() || scenarios.running()) {
+            humanSeen = true;
+        }
+    }
+
+    public boolean handleKey(KeyEvent event, int action) {
+        if (event.key() == InputConstants.KEY_F8) {
+            if (action == InputConstants.PRESS) {
+                togglePause();
+            }
+            return true;
+        }
+        if (event.key() == InputConstants.KEY_F9) {
+            if (action == InputConstants.PRESS) {
+                openSetup();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public void togglePause() {
+        control.setPaused(!control.paused());
+        if (control.paused()) {
+            input.cancel("Paused by the player");
+            scenarios.abort("Paused by the player");
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            minecraft.player.sendOverlayMessage(Component.translatable(
+                    control.paused() ? "testmcp.control.paused" : "testmcp.control.resumed"));
+        }
+    }
+
+    public void openSetup() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!(minecraft.gui.screen() instanceof SetupScreen)) {
+            input.cancel("Setup screen opened");
+            minecraft.gui.setScreen(new SetupScreen(this, minecraft.gui.screen()));
+        }
+    }
+
+    public void setReadOnly(boolean value) {
+        control.setReadOnly(value);
+        saveSettings();
+    }
+
+    public void setConsent(Consent consent, boolean value) {
+        control.setConsent(consent, value);
+        saveSettings();
+    }
+
+    private void saveSettings() {
+        TestMcpSettings.capture(settings.port(), control).save(configDirectory.resolve("testmcp.json"));
+    }
+
+    private void stopServer() {
+        if (server != null) {
+            server.close();
+        }
+    }
+
+    public int port() {
+        return server == null ? -1 : server.port();
+    }
+
+    public String url() {
+        return "http://127.0.0.1:" + settings.port() + McpHttpServer.PATH;
+    }
+
+    public AccessToken token() {
+        return token;
+    }
+
+    public ControlState control() {
+        return control;
+    }
+
+    public EventLog events() {
+        return events;
+    }
+
+    public ToolRegistry registry() {
+        return registry;
+    }
+
+    public InputController input() {
+        return input;
+    }
+
+    public NoteStore notes() {
+        return notes;
+    }
+
+    public ScenarioService scenarios() {
+        return scenarios;
+    }
+
+    public Path configDirectory() {
+        return configDirectory;
+    }
+
+    public Path dataDirectory() {
+        return dataDirectory;
+    }
+}

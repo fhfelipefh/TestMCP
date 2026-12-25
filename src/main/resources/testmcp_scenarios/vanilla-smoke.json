@@ -1,0 +1,60 @@
+{
+  "id": "vanilla-smoke",
+  "description": "Bloco, inventario, entidade, chat e captura",
+  "steps": [
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "command": "setblock 0 -60 4 minecraft:gold_block"
+    },
+    {
+      "wait_for": {
+        "type": "block",
+        "x": 0,
+        "y": -60,
+        "z": 4,
+        "id": "minecraft:gold_block"
+      }
+    },
+    {
+      "command": "give @s minecraft:apple 3"
+    },
+    {
+      "wait_for": {
+        "type": "inventory",
+        "id": "minecraft:apple",
+        "min": 3
+      }
+    },
+    {
+      "command": "summon minecraft:cow 2 -60 5"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "minecraft:cow"
+      }
+    },
+    {
+      "screenshot": "scene"
+    },
+    {
+      "action": "mine",
+      "args": {
+        "x": 0,
+        "y": -60,
+        "z": 4
+      }
+    },
+    {
+      "assert": {
+        "type": "block",
+        "x": 0,
+        "y": -60,
+        "z": 4,
+        "id": "minecraft:air"
+      }
+    }
+  ]
+}

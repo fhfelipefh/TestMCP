@@ -1,0 +1,54 @@
+# TestMCP
+
+**TestMCP** é um mod de cliente para **Minecraft 26.3** (Fabric / Java 25) que abre um servidor MCP (Model Context Protocol) local, para um agente de IA jogar como um jogador normal e testar mods. O objetivo é ser uma boa camada de teste dentro de um mod MCP de jogador.
+
+*TestMCP is a client-side Fabric mod for Minecraft 26.3 that runs a local MCP server so an AI agent can play as a normal player and playtest mods with declarative scenarios, pass/fail reports, screenshots, performance baselines and seeded fuzzing.*
+
+> **Aviso:** muitos servidores multiplayer proíbem automação nas regras deles. Você é responsável por respeitá-las.
+
+## Tudo o que o mod faz
+
+### Percepção / Perception (leitura)
+`get_state`, `get_nearby_blocks`, `get_entities`, `get_inventory`, `get_events`, `get_screen`
+
+### Ação como jogador / Player actions
+`move`, `walk_to`, `look`, `stop`, `mine`, `attack`, `use` (usar/colocar item, interagir), `select_hotbar`, `drop_item`, `open_inventory`, `click_slot`, `respawn`
+
+### GUI (inclusive de mods)
+`gui_click`, `gui_type`, `gui_key`, `close_screen`
+
+### Chat, comandos, captura / Chat, commands, capture
+`send_chat` (consentimento CHAT), `run_command`, `screenshot` (consentimento SCREENSHOT)
+
+### Memória e ajuda / Memory and help
+`remember`, `recall` (consentimento MEMORY), `show_message` (consentimento ASSIST)
+
+### Teste / Testing
+`list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
+
+Também: comandos `/testmcp setup|pause|scenarios|run|compare`, teclas F8 e F9, criação e exclusão de mundos descartáveis `testmcp-scratch-*`, fechamento do mundo single player atual para rodar um cenário, relatórios HTML/JSON/JUnit em `testmcp/reports`, leitura do fim de `logs/latest.log` em falhas.
+
+## Segurança e privacidade
+
+- O servidor escuta **somente em 127.0.0.1** e exige um **token** gerado localmente (`config/testmcp/token`).
+- **F8** pausa e retoma o controle do agente. **F9** abre a tela de instalação e permissões.
+- Teclado, clique ou rolagem do jogador interrompem a ação do agente e bloqueiam novas por 5 s.
+- Modo somente leitura.
+- Chat, capturas de tela, notas e modo ajuda ficam **desligados** até o jogador permitir na tela. O agente não consegue operar essa tela, o chat, links, nem as opções de LAN e de regras do mundo.
+- Comandos usam a permissão real do jogador. `op`, `deop`, `publish` e os comandos do próprio mod são recusados.
+- Só enxerga o que o cliente recebeu: nenhum chunk não carregado é revelado.
+- Não baixa código, não executa código arbitrário, não tem código ofuscado e não envia dados para lugar nenhum. O que o agente lê vai para o cliente MCP que **você** escolheu, e esse cliente pode enviar a um provedor de IA.
+
+## Requisitos
+Fabric Loader 0.19+, Fabric API, Minecraft 26.3, Java 25. Não é compatível com versões legadas como Minecraft 1.21.4.
+
+## Links
+Código e bugs: https://github.com/fhfelipefh/TestMCP
+
+---
+
+## Notas de publicação (não colar na página)
+- Categorias sugeridas: Utility & QoL, Miscellaneous. Ambiente: Client. Loader: Fabric. Versão: 26.3. Java 25. Licença: CC0.
+- Imagem: capturas em `docs/screenshots/`.
+- Changelog por versão: `CHANGELOG.md`.
+- Envio: criar o projeto no CurseForge, gravar os secrets `CURSEFORGE_TOKEN` e `CURSEFORGE_PROJECT_ID` no GitHub e rodar o workflow **Publish**.

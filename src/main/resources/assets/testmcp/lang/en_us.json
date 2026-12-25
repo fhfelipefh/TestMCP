@@ -1,0 +1,23 @@
+{
+  "testmcp.control.paused": "TestMCP: agent control paused (F8)",
+  "testmcp.control.resumed": "TestMCP: agent control resumed",
+  "testmcp.scenario.leaving": "TestMCP: opening a test world",
+  "testmcp.scenario.passed": "[TestMCP] Passed: %s",
+  "testmcp.scenario.failed": "[TestMCP] Failed: %s",
+  "testmcp.setup.title": "TestMCP setup",
+  "testmcp.setup.hint": "Copy a config into your MCP client",
+  "testmcp.setup.copy_claude": "Copy Claude Code command",
+  "testmcp.setup.copy_json": "Copy generic client JSON",
+  "testmcp.setup.copied": "Copied. It contains your secret token",
+  "testmcp.setup.test": "Test connection",
+  "testmcp.setup.testing": "Testing...",
+  "testmcp.setup.test_ok": "Server is answering",
+  "testmcp.setup.test_failed": "Server did not answer, check the log",
+  "testmcp.setup.read_only": "Read-only mode: %s",
+  "testmcp.consent.chat": "Chat: %s",
+  "testmcp.consent.screenshot": "Screenshots: %s",
+  "testmcp.consent.memory": "Notes: %s",
+  "testmcp.consent.assist": "Help mode: %s",
+  "testmcp.state.on": "on",
+  "testmcp.state.off": "off"
+}

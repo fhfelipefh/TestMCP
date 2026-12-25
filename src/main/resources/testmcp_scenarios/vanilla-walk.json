@@ -1,0 +1,27 @@
+{
+  "id": "vanilla-walk",
+  "description": "Movimento como jogador ate um ponto",
+  "steps": [
+    {
+      "command": "tp @s 0.5 -60 0.5 0 10"
+    },
+    {
+      "wait_ticks": 20
+    },
+    {
+      "action": "walk_to",
+      "args": {
+        "x": 6.5,
+        "z": 6.5
+      }
+    },
+    {
+      "screenshot": "arrived"
+    },
+    {
+      "assert": {
+        "type": "player_alive"
+      }
+    }
+  ]
+}
