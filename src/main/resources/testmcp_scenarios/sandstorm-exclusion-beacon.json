@@ -9,6 +9,12 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
+      "command": "gamerule send_command_feedback false"
+    },
+    {
+      "command": "gamerule mob_drops false"
+    },
+    {
       "command": "gamerule spawn_mobs false"
     },
     {
@@ -35,7 +41,8 @@
       "wait_ticks": 40
     },
     {
-      "command": "kill @e[type=minecraft:zombie]"
+      "command": "kill @e[type=minecraft:zombie]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 400
@@ -60,6 +67,15 @@
         "z": 0,
         "id": "sandstorm:exclusion_beacon"
       }
+    },
+    {
+      "command": "time set day"
+    },
+    {
+      "command": "tp @s 0.5 -60 0.5 -90 20"
+    },
+    {
+      "wait_ticks": 20
     },
     {
       "screenshot": "beacon"

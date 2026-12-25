@@ -100,7 +100,7 @@ public class ScenarioRunner {
         }
         if (pending.isDone()) {
             ToolResult result = pending.join();
-            if (result.error()) {
+            if (result.error() && !step.data().has("allow_failure")) {
                 fail(step, result.text());
             } else {
                 pass(step, result.text(), null);

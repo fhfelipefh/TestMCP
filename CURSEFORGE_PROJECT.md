@@ -6,6 +6,10 @@
 
 > **Aviso:** muitos servidores multiplayer proíbem automação nas regras deles. Você é responsável por respeitá-las.
 
+![Instalação no jogo](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/setup-pt-br.png)
+
+![Cenário com o SandStorm](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/sandstorm-beacon-scenario.png)
+
 ## Tudo o que o mod faz
 
 ### Percepção / Perception (leitura)

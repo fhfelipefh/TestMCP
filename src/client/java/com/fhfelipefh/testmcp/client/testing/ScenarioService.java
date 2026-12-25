@@ -156,7 +156,7 @@ public class ScenarioService {
 
     private void complete(Minecraft minecraft) {
         lastReport = PerfBaseline.compare(runtime.dataDirectory().resolve("baselines")
-                .resolve(scenario.id() + ".json"), runner.report());
+                .resolve(scenario.id() + "-" + scenario.fingerprint() + ".json"), runner.report());
         ReportWriter.write(reports().resolve(runId), lastReport);
         phase = Phase.IDLE;
         if (minecraft.player != null) {

@@ -23,7 +23,9 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -74,7 +76,8 @@ public final class TestMcpRuntime {
         TestTools.register(this);
         TestMcpCommands.register(this);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> events.add("chat", message.getString()));
+        ClientReceiveMessageEvents.GAME.register((message, overlay) ->
+                events.add(isFailure(message) ? "command_error" : "game", message.getString()));
         ClientReceiveMessageEvents.CHAT.register((message, signed, sender, type, time) ->
                 events.add("chat", message.getString()));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> stopServer());
@@ -86,6 +89,11 @@ public final class TestMcpRuntime {
         } catch (IOException exception) {
             LOGGER.error("TestMCP could not listen on port {}", settings.port(), exception);
         }
+    }
+
+    private static boolean isFailure(Component message) {
+        TextColor color = message.getStyle().getColor();
+        return color != null && color.equals(TextColor.fromLegacyFormat(ChatFormatting.RED));
     }
 
     private void tick(Minecraft minecraft) {

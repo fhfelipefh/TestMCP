@@ -9,13 +9,19 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
+      "command": "gamerule send_command_feedback false"
+    },
+    {
+      "command": "gamerule mob_drops false"
+    },
+    {
       "command": "gamerule spawn_mobs false"
     },
     {
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cargo_drone 0.5 -60 8.5"
+      "command": "summon sandstorm:cargo_drone 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -31,7 +37,8 @@
       "screenshot": "cargo_drone"
     },
     {
-      "command": "kill @e[type=sandstorm:cargo_drone]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -40,7 +47,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:builder_drone 0.5 -60 8.5"
+      "command": "summon sandstorm:builder_drone 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -56,7 +63,8 @@
       "screenshot": "builder_drone"
     },
     {
-      "command": "kill @e[type=sandstorm:builder_drone]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -65,7 +73,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cyborg_excavator 0.5 -60 8.5"
+      "command": "summon sandstorm:cyborg_excavator 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -81,7 +89,8 @@
       "screenshot": "cyborg_excavator"
     },
     {
-      "command": "kill @e[type=sandstorm:cyborg_excavator]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -90,7 +99,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cyborg_builder 0.5 -60 8.5"
+      "command": "summon sandstorm:cyborg_builder 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -106,7 +115,8 @@
       "screenshot": "cyborg_builder"
     },
     {
-      "command": "kill @e[type=sandstorm:cyborg_builder]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -115,7 +125,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cyborg_harvester 0.5 -60 8.5"
+      "command": "summon sandstorm:cyborg_harvester 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -131,7 +141,8 @@
       "screenshot": "cyborg_harvester"
     },
     {
-      "command": "kill @e[type=sandstorm:cyborg_harvester]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -140,7 +151,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:scrap_sentinel 0.5 -60 8.5"
+      "command": "summon sandstorm:scrap_sentinel 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -156,7 +167,8 @@
       "screenshot": "scrap_sentinel"
     },
     {
-      "command": "kill @e[type=sandstorm:scrap_sentinel]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -165,7 +177,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:defective_sentinel 0.5 -60 8.5"
+      "command": "summon sandstorm:defective_sentinel 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -181,7 +193,8 @@
       "screenshot": "defective_sentinel"
     },
     {
-      "command": "kill @e[type=sandstorm:defective_sentinel]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -190,7 +203,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:curator_sentinel 0.5 -60 8.5"
+      "command": "summon sandstorm:curator_sentinel 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -206,7 +219,8 @@
       "screenshot": "curator_sentinel"
     },
     {
-      "command": "kill @e[type=sandstorm:curator_sentinel]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -215,7 +229,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:aquifer_beetle 0.5 -60 8.5"
+      "command": "summon sandstorm:aquifer_beetle 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -231,7 +245,8 @@
       "screenshot": "aquifer_beetle"
     },
     {
-      "command": "kill @e[type=sandstorm:aquifer_beetle]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -240,7 +255,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:nomad_scavenger 0.5 -60 8.5"
+      "command": "summon sandstorm:nomad_scavenger 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -256,7 +271,8 @@
       "screenshot": "nomad_scavenger"
     },
     {
-      "command": "kill @e[type=sandstorm:nomad_scavenger]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -265,7 +281,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:derelict_automaton 0.5 -60 8.5"
+      "command": "summon sandstorm:derelict_automaton 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -281,7 +297,8 @@
       "screenshot": "derelict_automaton"
     },
     {
-      "command": "kill @e[type=sandstorm:derelict_automaton]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -290,7 +307,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cyber_hound 0.5 -60 8.5"
+      "command": "summon sandstorm:cyber_hound 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -306,7 +323,8 @@
       "screenshot": "cyber_hound"
     },
     {
-      "command": "kill @e[type=sandstorm:cyber_hound]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -315,7 +333,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cyber_mole 0.5 -60 8.5"
+      "command": "summon sandstorm:cyber_mole 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -331,7 +349,8 @@
       "screenshot": "cyber_mole"
     },
     {
-      "command": "kill @e[type=sandstorm:cyber_mole]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -340,7 +359,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cyber_steed 0.5 -60 8.5"
+      "command": "summon sandstorm:cyber_steed 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -356,7 +375,8 @@
       "screenshot": "cyber_steed"
     },
     {
-      "command": "kill @e[type=sandstorm:cyber_steed]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -365,7 +385,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:laborer_unit 0.5 -60 8.5"
+      "command": "summon sandstorm:laborer_unit 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -381,7 +401,8 @@
       "screenshot": "laborer_unit"
     },
     {
-      "command": "kill @e[type=sandstorm:laborer_unit]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -390,7 +411,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:scout_drone 0.5 -60 8.5"
+      "command": "summon sandstorm:scout_drone 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -406,7 +427,8 @@
       "screenshot": "scout_drone"
     },
     {
-      "command": "kill @e[type=sandstorm:scout_drone]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -415,7 +437,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:crawler_drone 0.5 -60 8.5"
+      "command": "summon sandstorm:crawler_drone 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -431,7 +453,8 @@
       "screenshot": "crawler_drone"
     },
     {
-      "command": "kill @e[type=sandstorm:crawler_drone]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -440,7 +463,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:cybernetic_golem 0.5 -60 8.5"
+      "command": "summon sandstorm:cybernetic_golem 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -456,7 +479,8 @@
       "screenshot": "cybernetic_golem"
     },
     {
-      "command": "kill @e[type=sandstorm:cybernetic_golem]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -465,7 +489,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:grazer 0.5 -60 8.5"
+      "command": "summon sandstorm:grazer 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -481,7 +505,8 @@
       "screenshot": "grazer"
     },
     {
-      "command": "kill @e[type=sandstorm:grazer]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -490,7 +515,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:fanghorn 0.5 -60 8.5"
+      "command": "summon sandstorm:fanghorn 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -506,7 +531,8 @@
       "screenshot": "fanghorn"
     },
     {
-      "command": "kill @e[type=sandstorm:fanghorn]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -515,7 +541,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:frostclaw 0.5 -60 8.5"
+      "command": "summon sandstorm:frostclaw 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -531,7 +557,8 @@
       "screenshot": "frostclaw"
     },
     {
-      "command": "kill @e[type=sandstorm:frostclaw]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -540,7 +567,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:glinthawk 0.5 -60 8.5"
+      "command": "summon sandstorm:glinthawk 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -556,7 +583,8 @@
       "screenshot": "glinthawk"
     },
     {
-      "command": "kill @e[type=sandstorm:glinthawk]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -565,7 +593,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:waterwing 0.5 -60 8.5"
+      "command": "summon sandstorm:waterwing 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -581,7 +609,8 @@
       "screenshot": "waterwing"
     },
     {
-      "command": "kill @e[type=sandstorm:waterwing]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -590,7 +619,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:warden_android 0.5 -60 8.5"
+      "command": "summon sandstorm:warden_android 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -606,7 +635,8 @@
       "screenshot": "warden_android"
     },
     {
-      "command": "kill @e[type=sandstorm:warden_android]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -615,7 +645,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:seismic_scorpion 0.5 -60 8.5"
+      "command": "summon sandstorm:seismic_scorpion 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -631,7 +661,8 @@
       "screenshot": "seismic_scorpion"
     },
     {
-      "command": "kill @e[type=sandstorm:seismic_scorpion]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -640,7 +671,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:scavenger_vulture 0.5 -60 8.5"
+      "command": "summon sandstorm:scavenger_vulture 0.5 -60 5.5"
     },
     {
       "wait_for": {
@@ -656,7 +687,8 @@
       "screenshot": "scavenger_vulture"
     },
     {
-      "command": "kill @e[type=sandstorm:scavenger_vulture]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -665,7 +697,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:sandworm 0.5 -60 8.5"
+      "command": "summon sandstorm:sandworm 0.5 -60 48.5"
     },
     {
       "wait_for": {
@@ -681,7 +713,8 @@
       "screenshot": "sandworm"
     },
     {
-      "command": "kill @e[type=sandstorm:sandworm]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25
@@ -690,7 +723,7 @@
       "command": "tp @s 0.5 -60 0.5 0 10"
     },
     {
-      "command": "summon sandstorm:apex_sandworm 0.5 -60 8.5"
+      "command": "summon sandstorm:apex_sandworm 0.5 -60 48.5"
     },
     {
       "wait_for": {
@@ -706,7 +739,8 @@
       "screenshot": "apex_sandworm"
     },
     {
-      "command": "kill @e[type=sandstorm:apex_sandworm]"
+      "command": "kill @e[type=!player]",
+      "allow_failure": true
     },
     {
       "wait_ticks": 25

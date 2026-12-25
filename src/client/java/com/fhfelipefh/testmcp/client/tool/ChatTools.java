@@ -73,15 +73,15 @@ public final class ChatTools {
         }
         long before = runtime.events().lastSequence();
         minecraft.getConnection().sendCommand(command);
-        return CompletableFuture.supplyAsync(() -> ToolResult.json(wrap(runtime, before)),
+        return CompletableFuture.supplyAsync(() -> outcome(runtime, before),
                 CompletableFuture.delayedExecutor(OUTPUT_WAIT_MILLIS, TimeUnit.MILLISECONDS));
     }
 
-    private static JsonObject wrap(TestMcpRuntime runtime, long before) {
+    private static ToolResult outcome(TestMcpRuntime runtime, long before) {
         JsonObject json = new JsonObject();
         json.addProperty("sent", true);
-        json.add("output", runtime.events().since(before, true));
-        return json;
+        json.add("output", runtime.events().commandOutput(before, runtime.control().granted(Consent.CHAT)));
+        return runtime.events().any("command_error", before) ? ToolResult.fail(json.toString()) : ToolResult.json(json);
     }
 
     private static CompletableFuture<ToolResult> screenshot(TestMcpRuntime runtime, Minecraft minecraft) {

@@ -52,7 +52,7 @@ class ClientScenarioDriver implements ScenarioDriver {
             case "block" -> block(minecraft, condition);
             case "entity" -> entity(minecraft, condition);
             case "inventory" -> inventory(minecraft, condition);
-            case "chat" -> event("chat", condition.get("contains").getAsString());
+            case "chat" -> chat(condition.get("contains").getAsString());
             case "event" -> event(condition.get("event").getAsString(), condition.get("contains").getAsString());
             case "screen" -> screen(minecraft, condition.get("name").getAsString());
             case "player_alive" -> new Check(minecraft.player.isAlive(), "player alive");
@@ -103,6 +103,12 @@ class ClientScenarioDriver implements ScenarioDriver {
             }
         }
         return new Check(count >= min, count + " " + item + " in inventory, expected " + min);
+    }
+
+    private Check chat(String text) {
+        boolean found = runtime.events().contains("chat", text, firstEvent)
+                || runtime.events().contains("game", text, firstEvent);
+        return new Check(found, "chat containing " + text);
     }
 
     private Check event(String type, String text) {

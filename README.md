@@ -82,7 +82,7 @@ Rodar: `/testmcp run vanilla-smoke`, ou pela ferramenta `run_scenario` (id ou de
 }
 ```
 
-Tipos de asserção: `block`, `entity` (`min`, `max`, `x`, `y`, `z`, `radius`), `inventory`, `chat` (`contains`), `event` (`event`: `screen` ou `chat`, `contains`), `screen` (`name`), `player_alive`. Todas aceitam `"negate": true`.
+Tipos de asserção: `block`, `entity` (`min`, `max`, `x`, `y`, `z`, `radius`), `inventory`, `chat` (`contains`), `event` (`event`: `screen` ou `chat`, `contains`), `screen` (`name`), `player_alive`. Todas aceitam `"negate": true`. Um passo `command` ou `action` que falha reprova o cenário, a menos que tenha `"allow_failure": true`.
 
 Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beacon`, `sandstorm-mob-parade`.
 
@@ -90,7 +90,7 @@ Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beac
 
 - `testmcp/reports/<execução>/`: `report.html`, `report.json`, `junit.xml`, capturas e trecho do log na falha.
 - Comparar versões: rode o mesmo cenário (mesma seed e câmera) nas duas e use `/testmcp compare <execucaoA> <execucaoB>`.
-- Performance: FPS, tempo de tick e duração são comparados com `testmcp/baselines/<cenario>.json` (criado na primeira execução que passa); queda acima de 20% vira alerta.
+- Performance: FPS, tempo de tick e duração são comparados com `testmcp/baselines/<cenario>-<hash>.json` (um por versão dos passos, criado na primeira execução que passa; a primeira execução depois de abrir o jogo pode ter ruído de aquecimento); queda acima de 20% vira alerta.
 - `fuzz` (`block`, `entity`, `gui`) é semeado: a mesma seed repete o caso.
 - `scan_localization`: chaves faltando (atual, en_us, pt_br) e chaves cruas na tela aberta.
 
@@ -111,3 +111,9 @@ Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beac
 ```
 
 Licença CC0-1.0.
+
+## Em jogo
+
+![Tela de instalação](docs/screenshots/setup-pt-br.png)
+
+![Cenário do farol do SandStorm](docs/screenshots/sandstorm-beacon-scenario.png)

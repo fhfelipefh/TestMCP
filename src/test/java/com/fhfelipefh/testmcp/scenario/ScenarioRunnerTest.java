@@ -24,7 +24,8 @@ class ScenarioRunnerTest {
 
         @Override
         public CompletableFuture<ToolResult> command(String command) {
-            return CompletableFuture.completedFuture(ToolResult.ok(command));
+            return CompletableFuture.completedFuture(command.startsWith("bad")
+                    ? ToolResult.fail(command) : ToolResult.ok(command));
         }
 
         @Override
@@ -77,6 +78,13 @@ class ScenarioRunnerTest {
         ReportWriter.write(directory, report);
         assertTrue(Files.readString(directory.resolve("junit.xml")).contains("<failure message=\"Timeout"));
         assertTrue(Files.readString(directory.resolve("report.html")).contains("&lt;log&gt;"));
+    }
+
+    @Test
+    void failedCommandFailsTheStepUnlessAllowed(@TempDir Path directory) {
+        assertFalse(run("{\"id\":\"c\",\"steps\":[{\"command\":\"bad\"}]}", directory).passed());
+        assertTrue(run("{\"id\":\"d\",\"steps\":[{\"command\":\"bad\",\"allow_failure\":true}]}", directory)
+                .passed());
     }
 
     @Test
