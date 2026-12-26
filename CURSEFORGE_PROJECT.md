@@ -1,73 +1,65 @@
 # TestMCP
 
-**TestMCP** é um mod de cliente para **Minecraft 26.3** (Fabric / Java 25) que abre um servidor MCP (Model Context Protocol) local, para um agente de IA jogar como um jogador normal e testar mods. O objetivo é ser uma boa camada de teste dentro de um mod MCP de jogador.
+**TestMCP** is a client-side Fabric mod for **Minecraft 26.3** (Java 25) that runs a local MCP (Model Context Protocol) server, so an AI agent can play as a normal player, control its own companion player in your world, learn your installed mods and playtest them.
 
-*TestMCP is a client-side Fabric mod for Minecraft 26.3 that runs a local MCP server so an AI agent can play as a normal player and playtest mods with declarative scenarios, pass/fail reports, screenshots, performance baselines and seeded fuzzing.*
+The mod has no built-in AI: you connect the agent you choose (for example Claude Code), and it must stay open while you play.
 
-> **Aviso:** muitos servidores multiplayer proíbem automação nas regras deles. Você é responsável por respeitá-las.
+> **Warning:** many multiplayer servers forbid automation in their rules. You are responsible for following them.
 
-![Instalação no jogo](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/setup-pt-br.png)
+![In-game setup](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/setup-pt-br.png)
 
-![Cenário com o SandStorm](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/sandstorm-beacon-scenario.png)
+![House built by the AI from an in-game request](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/ai-house.png)
 
-## Tudo o que o mod faz
+![SandStorm scenario](https://raw.githubusercontent.com/fhfelipefh/TestMCP/main/docs/screenshots/sandstorm-beacon-scenario.png)
 
-### Percepção / Perception (leitura)
-`get_state`, `get_nearby_blocks`, `get_entities`, `get_inventory`, `get_events`, `get_screen`
+## Ask and the AI does it
 
-### Ação como jogador / Player actions
-`move`, `walk_to`, `look`, `stop`, `mine`, `attack`, `use` (usar/colocar item, interagir), `select_hotbar`, `drop_item`, `open_inventory`, `click_slot`, `respawn`
+1. Join a single player world, press **F9** and turn on **AI player**.
+2. Connect your MCP client using the command copied from the same screen.
+3. Tell your agent: `keep serving my requests in TestMCP`.
+4. In game, type `/ia build me a house`.
 
-### GUI (inclusive de mods)
-`gui_click`, `gui_type`, `gui_key`, `close_screen`
+## Everything the mod does
 
-### Chat, comandos, captura / Chat, commands, capture
-`send_chat` (consentimento CHAT), `run_command`, `screenshot` (consentimento SCREENSHOT)
+**Perception:** `get_state`, `get_nearby_blocks`, `get_entities`, `get_inventory`, `get_events`, `get_screen`
 
-### Memória e ajuda / Memory and help
-`remember`, `recall`, `forget` (consentimento MEMORY), `show_message` (consentimento ASSIST). As notas ficam só no seu computador, persistem entre sessões e aparecem marcadas no mundo com partículas.
+**Player actions:** `move`, `walk_to`, `look`, `stop`, `mine`, `attack`, `use`, `select_hotbar`, `drop_item`, `open_inventory`, `click_slot`, `respawn`
 
-### Jogador próprio da IA / AI companion (consentimento COMPANION)
-A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
-`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `wait_for_request`, `reply_request`
+**GUI (including modded):** `gui_click`, `gui_type`, `gui_key`, `close_screen`
+
+**Chat, commands, capture:** `send_chat` (needs consent), `run_command`, `screenshot` (needs consent)
+
+**Memory and help:** `remember`, `recall`, `forget` (need consent), `show_message` (needs consent). Notes stay on your computer and are marked in the world with particles.
+
+**AI companion (needs consent):** the AI joins a single player world, or a LAN world you host, as a second player named `IA_TestMCP`, with its own body and inventory: `ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `wait_for_request`, `reply_request`. In survival it only uses what it carries; in creative its blocks are replenished. It takes no fall damage, does not use furnaces by itself and does not work on third-party servers.
+
+**Learning mods:** `list_mods`, `learn_mod`, `search_items`, `item_info`
+
+**Testing:** `list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
+
+Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` commands and `/ia`; F8 and F9 keys; creation and deletion of disposable `testmcp-scratch-*` worlds; closing the current single player world to run a scenario; HTML, JSON and JUnit reports in `testmcp/reports`; reading the end of `logs/latest.log` on failures.
+
+## Security and privacy
+
+- The server listens **only on 127.0.0.1** and requires a locally generated **token**.
+- **F8** pauses and resumes the agent, including the AI companion. **F9** opens the setup and permissions screen.
+- Keyboard, click or scroll input from the player interrupts the agent's action on your character.
+- Read-only mode.
+- Chat, screenshots, notes, help mode and the AI companion are **off** until you allow them on screen. The agent cannot operate that screen, the chat screen, link prompts, or the LAN and world rule options.
+- Commands use the player's real permission. `op`, `deop`, `publish` and the mod's own commands are refused.
+- Through your own character it only sees what the client received.
+- It downloads no code, runs no arbitrary code, has no obfuscated code and sends data nowhere by itself. What the agent reads, including `/ia` requests, goes to the MCP client you chose, which may send it to an AI provider.
+
+## Requirements
+
+Fabric Loader 0.19+, Fabric API, Minecraft 26.3, Java 25. In-game text ships in English, Brazilian Portuguese and Spanish, following the Minecraft language.
+
+Source code and issues: https://github.com/fhfelipefh/TestMCP
+
+## Português (pt-BR)
+
+Mod de cliente que abre um servidor MCP local para um agente de IA jogar como um jogador normal, controlar um jogador próprio no seu mundo, aprender os mods instalados e testá-los.
 
 Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
 
-No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não dá dano de queda, não usa fornalha sozinha e não funciona em servidor de terceiros.
-
-### Aprender mods / Learning mods
-`list_mods`, `learn_mod`, `search_items`, `item_info`
-
-### Teste / Testing
-`list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
-
-Também: comandos `/testmcp setup|pause|note|notes|forget|scenarios|run|compare`, teclas F8 e F9, criação e exclusão de mundos descartáveis `testmcp-scratch-*`, fechamento do mundo single player atual para rodar um cenário, relatórios HTML/JSON/JUnit em `testmcp/reports`, leitura do fim de `logs/latest.log` em falhas.
-
-## Segurança e privacidade
-
-- O **jogador IA** fica desligado até você liberar na tela F9. F8 para as ações dele. Ele só existe em mundos hospedados pelo seu próprio jogo, e os pedidos `/ia` são enviados ao cliente MCP que você escolheu.
-- O servidor escuta **somente em 127.0.0.1** e exige um **token** gerado localmente (`config/testmcp/token`).
-- **F8** pausa e retoma o controle do agente. **F9** abre a tela de instalação e permissões.
-- Teclado, clique ou rolagem do jogador interrompem a ação do agente e bloqueiam novas por 5 s.
-- Modo somente leitura.
-- Chat, capturas de tela, notas e modo ajuda ficam **desligados** até o jogador permitir na tela. O agente não consegue operar essa tela, o chat, links, nem as opções de LAN e de regras do mundo.
-- Comandos usam a permissão real do jogador. `op`, `deop`, `publish` e os comandos do próprio mod são recusados.
-- Só enxerga o que o cliente recebeu: nenhum chunk não carregado é revelado.
-- Não baixa código, não executa código arbitrário, não tem código ofuscado e não envia dados para lugar nenhum. O que o agente lê vai para o cliente MCP que **você** escolheu, e esse cliente pode enviar a um provedor de IA.
-
-## Idiomas / Languages
-English (en_us), Português do Brasil (pt_br) e Español (es_es). A interface segue o idioma configurado no Minecraft; outros idiomas usam inglês.
-
-## Requisitos
-Fabric Loader 0.19+, Fabric API, Minecraft 26.3, Java 25. Não é compatível com versões legadas como Minecraft 1.21.4.
-
-## Links
-Código e bugs: https://github.com/fhfelipefh/TestMCP
-
----
-
-## Notas de publicação (não colar na página)
-- Categorias sugeridas: Utility & QoL, Miscellaneous. Ambiente: Client. Loader: Fabric. Versão: 26.3. Java 25. Licença: CC0.
-- Imagem: capturas em `docs/screenshots/`.
-- Changelog por versão: `CHANGELOG.md`.
-- Projeto criado no CurseForge (ID 1904159), 0.1.0 enviado pela página. Próximas versões saem pelo workflow **Publish**.
+Muitos servidores multiplayer proíbem automação nas regras deles. Você é responsável por respeitá-las.
