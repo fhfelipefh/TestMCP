@@ -1,10 +1,19 @@
 # TestMCP
 
-Mod para **Minecraft 26.3 (Fabric / Java 25)**, somente cliente, que abre um servidor MCP local dentro do jogo: um agente de IA percebe o mundo e joga como um jogador normal, e testa mods com cenários declarativos.
+Mod para **Minecraft 26.3 (Fabric / Java 25)**, somente cliente, que abre um servidor MCP local dentro do jogo: um agente de IA percebe o mundo e joga como um jogador normal, ganha um jogador próprio no seu mundo para atender pedidos como "faça uma casa", aprende os mods instalados e testa mods com cenários declarativos.
 
-*English: client-side Fabric mod exposing a local, token-protected MCP server so AI agents can play as a normal player and run declarative playtest scenarios. In-game UI ships in English, pt-BR and Spanish, following the Minecraft language.*
+*English: client-side Fabric mod exposing a local, token-protected MCP server so AI agents can play as a normal player, control their own companion player, learn installed mods and run declarative playtest scenarios. In-game UI ships in English, pt-BR and Spanish, following the Minecraft language.*
 
 > Muitos servidores multiplayer proíbem automação. Confira as regras antes de usar.
+
+O mod não traz uma IA embutida: você conecta o agente que quiser (por exemplo, o Claude Code), e ele precisa ficar aberto enquanto joga.
+
+## Peça e a IA faz
+
+1. Entre em um mundo single player, aperte **F9** e ligue **Jogador IA**.
+2. Conecte o cliente MCP (veja abaixo).
+3. No agente, diga: `fique atendendo meus pedidos no TestMCP`.
+4. No jogo, digite `/ia faça uma casa`.
 
 ## Instalação
 
@@ -110,6 +119,14 @@ Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beac
 - Performance: FPS, tempo de tick e duração são comparados com `testmcp/baselines/<cenario>-<hash>.json` (um por versão dos passos, criado na primeira execução que passa; a primeira execução depois de abrir o jogo pode ter ruído de aquecimento); queda acima de 20% vira alerta.
 - `fuzz` (`block`, `entity`, `gui`) é semeado: a mesma seed repete o caso.
 - `scan_localization`: chaves faltando (atual, en_us, pt_br, es_es) e chaves cruas na tela aberta.
+
+## Estado e próximos passos
+
+Testado em jogo com um agente real: a IA entrar no mundo, andar contornando paredes, construir uma casa no criativo a partir de um pedido, craftar no sobrevivência e aprender o SandStorm.
+
+Ainda falta testar em jogo: seguir o jogador, entregar itens, usar blocos e containers, atacar, construir no sobrevivência e jogar em LAN.
+
+Planejado para a próxima versão: fornalha e demais estações, coleta e construção autônomas no sobrevivência, dano de queda, replay de sessões, matriz de compatibilidade, comparação entre modelos e modo de acessibilidade.
 
 ## Divergências em relação ao SandStorm
 
