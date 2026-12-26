@@ -1,5 +1,13 @@
 # TestMCP
 
+[![Baixar](https://img.shields.io/badge/Baixar-0.4.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.4.0/testmcp-0.4.0.jar)
+[![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
+[![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
+
+[![CI](https://github.com/fhfelipefh/TestMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/fhfelipefh/TestMCP/actions/workflows/ci.yml)
+[![Minecraft](https://img.shields.io/badge/Minecraft-26.3%20Fabric-blue)](https://fabricmc.net/)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-CC0--1.0-lightgrey)](LICENSE)
+
 Mod para **Minecraft 26.3 (Fabric / Java 25)**, somente cliente, que abre um servidor MCP local dentro do jogo: um agente de IA percebe o mundo e joga como um jogador normal, ganha um jogador próprio no seu mundo para atender pedidos como "faça uma casa", aprende os mods instalados e testa mods com cenários declarativos.
 
 *English: client-side Fabric mod exposing a local, token-protected MCP server so AI agents can play as a normal player, control their own companion player, learn installed mods and run declarative playtest scenarios. In-game UI ships in English, pt-BR and Spanish, following the Minecraft language.*
