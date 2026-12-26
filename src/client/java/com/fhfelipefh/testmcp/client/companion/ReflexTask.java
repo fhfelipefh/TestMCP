@@ -87,7 +87,8 @@ public class ReflexTask implements Task {
             return null;
         }
         if (result.error()) {
-            return ToolResult.fail(step.action() + ": " + result.text());
+            return ToolResult.fail("step " + (index + 1) + " of " + trigger.actions().size() + ", " + step.action()
+                    + " " + step.item() + ": " + result.text() + ". Done before: " + notes);
         }
         notes.append(step.action()).append(": ").append(result.text()).append("; ");
         walker = null;
@@ -109,6 +110,7 @@ public class ReflexTask implements Task {
             case "goto_owner" -> approach(player, owner(player), NEAR_OWNER);
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
+            case "take" -> withdraw(player, step);
             case "fell", "mine", "collect", "portal", "fill_bucket" -> errand(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
@@ -266,6 +268,17 @@ public class ReflexTask implements Task {
             return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("cannot reach the chest") : null;
         }
         return Interactions.container(player, chest, "put", Items.item(step.item()), count(step));
+    }
+
+    private ToolResult withdraw(AiPlayer player, Trigger.Step step) {
+        BlockPos chest = new BlockPos(step.x(), step.y(), step.z());
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > 4.5) {
+            if (walker == null) {
+                walker = BreakTask.reaching(chest);
+            }
+            return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("cannot reach the chest") : null;
+        }
+        return Interactions.container(player, chest, "take", Items.item(step.item()), count(step));
     }
 
     private static ToolResult say(AiPlayer player, Trigger.Step step) {

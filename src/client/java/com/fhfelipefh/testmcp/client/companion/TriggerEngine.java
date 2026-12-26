@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.function.Consumer;
 import java.util.concurrent.CompletableFuture;
 import java.util.Deque;
 import java.util.ArrayList;
@@ -57,6 +58,8 @@ public class TriggerEngine {
     private final Deque<ReflexTask> suspended = new ArrayDeque<>();
     private final Deque<ReflexTask> asked = new ArrayDeque<>();
     private int localRuns;
+    private Consumer<String> failures = message -> {
+    };
     private float ownerHealth = -1;
     private long now;
 
@@ -75,6 +78,10 @@ public class TriggerEngine {
 
     public String active() {
         return reflex == null ? "" : reflex.describe();
+    }
+
+    public void reportFailures(Consumer<String> listener) {
+        failures = listener;
     }
 
     public int localRuns() {
@@ -187,6 +194,9 @@ public class TriggerEngine {
             entry.failed++;
             cooldown = Math.max(cooldown, FAILURE_COOLDOWN_SECONDS);
             announce(player, "testmcp.trigger.failed", trigger.name());
+            if (trigger.command()) {
+                failures.accept("Routine " + trigger.name() + " failed at " + result.text());
+            }
         }
         events.add("trigger", trigger.name() + (result.error() ? " failed: " : " done: ") + result.text());
         blockedUntil.put(trigger.name(), now + (long) cooldown * TICKS_PER_SECOND);

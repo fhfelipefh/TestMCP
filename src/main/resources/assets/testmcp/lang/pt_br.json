@@ -39,5 +39,8 @@
   "testmcp.trigger.none": "[TestMCP] Nenhum gatilho neste mundo",
   "testmcp.trigger.line": "[TestMCP] %s: quando %s %s, disparou %s vezes",
   "testmcp.routine.started": "[TestMCP] Executando sua rotina salva",
-  "testmcp.tokens": "[TestMCP] A IA usou cerca de %s tokens em %s chamadas; %s rotinas rodaram sem IA"
+  "testmcp.tokens": "[TestMCP] A IA usou cerca de %s tokens em %s chamadas; %s rotinas rodaram sem IA",
+  "testmcp.routine.saved": "[TestMCP] Rotina salva para \"%s\": %s passos, %s não graváveis",
+  "testmcp.routine.nothing": "[TestMCP] Ainda não há nada para salvar",
+  "testmcp.routine.suggest": "[TestMCP] Você quis dizer \"%s\"? Digite /ia sim ou /ia nao"
 }

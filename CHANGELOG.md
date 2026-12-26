@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.8.0] - 2026-12-26
+
+- `/ia save` (`/ia salvar`) turns what the AI just did into a routine, with numbers as parameters.
+- Phrases understand common synonyms; a near miss asks "did you mean...?".
+- A failed routine sends the AI only the failing step and what was already done.
+- New routine action `take`; routines can have up to 20 steps.
+
 ## [0.7.0] - 2026-12-26
 
 Spend fewer AI tokens.

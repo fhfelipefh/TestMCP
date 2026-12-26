@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.trigger.Recorder;
 import com.fhfelipefh.testmcp.client.companion.Companion;
 import com.fhfelipefh.testmcp.client.companion.TriggerEngine;
 import com.fhfelipefh.testmcp.client.control.InputController;
@@ -66,6 +67,7 @@ public final class TestMcpRuntime {
     private final Companion companion = new Companion(control,
             new TriggerEngine(new TriggerStore(dataDirectory.resolve("triggers.json")), events));
     private final RequestQueue requests = new RequestQueue();
+    private final Recorder recorder = new Recorder();
     private McpHttpServer server;
     private String lastScreen = "";
     private boolean humanSeen;
@@ -93,6 +95,8 @@ public final class TestMcpRuntime {
         TriggerTools.register(this);
         KnowledgeTools.register(this);
         companion.register();
+        registry.observe(recorder::record);
+        companion.triggers().reportFailures(requests::offer);
         TestMcpCommands.register(this);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientReceiveMessageEvents.GAME.register((message, overlay) ->
@@ -144,6 +148,10 @@ public final class TestMcpRuntime {
 
     public Companion companion() {
         return companion;
+    }
+
+    public Recorder recorder() {
+        return recorder;
     }
 
     public RequestQueue requests() {

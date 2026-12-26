@@ -146,7 +146,10 @@ public final class CompanionTools {
                                 Tools.integer(arguments, "wait_seconds", WAIT_SECONDS), 1, WAIT_SECONDS)))
                         .thenCompose(text -> text.isEmpty()
                         ? Tools.done(ToolResult.ok("No request yet, call again"))
-                        : onServer(minecraft, server -> ToolResult.ok(text + brief(server, companion)))));
+                        : onServer(minecraft, server -> {
+                            runtime.recorder().begin(text);
+                            return ToolResult.ok(text + brief(server, companion));
+                        })));
         Tools.inWorld(runtime, "reply_request", "Answer the owner, shown only on their screen",
                 ToolSpec.schema("message!:string"), true, Consent.COMPANION, (minecraft, arguments) -> {
                     minecraft.player.sendSystemMessage(Component.translatable("testmcp.companion.reply",

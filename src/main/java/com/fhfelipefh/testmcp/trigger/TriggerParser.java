@@ -16,15 +16,15 @@ public final class TriggerParser {
             "inventory_full", "night", "owner_far", "owner_health_below", "owner_hurt", COMMAND);
     public static final String HOSTILE = "hostile";
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
-            "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket");
+            "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below");
     private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit", "mine", "collect",
-            "craft", "fill_bucket");
-    private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit");
+            "craft", "fill_bucket", "take");
+    private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit", "take");
     private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
-    private static final int MAX_STEPS = 10;
+    private static final int MAX_STEPS = 20;
     private static final int MAX_MESSAGE = 200;
 
     private TriggerParser() {

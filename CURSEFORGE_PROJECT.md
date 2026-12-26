@@ -41,6 +41,8 @@ The mod has no built-in AI: you connect the agent you choose (for example Claude
 
 Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` commands and `/ia`; F8 and F9 keys; creation and deletion of disposable `testmcp-scratch-*` worlds; closing the current single player world to run a scenario; HTML, JSON and JUnit reports in `testmcp/reports`; reading the end of `logs/latest.log` on failures.
 
+**Teach once:** after the AI handles a request, `/ia save` turns it into a routine. Synonyms are understood, and a failing routine hands only the failed step back to the AI.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

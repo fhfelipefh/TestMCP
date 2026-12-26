@@ -1,5 +1,10 @@
 package com.fhfelipefh.testmcp.client;
 
+import java.util.Set;
+import com.google.gson.JsonObject;
+import com.fhfelipefh.testmcp.trigger.TriggerParser;
+import com.fhfelipefh.testmcp.trigger.Trigger;
+import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.Optional;
 import com.fhfelipefh.testmcp.trigger.TriggerStore;
 import com.fhfelipefh.testmcp.client.companion.AiPlayer;
@@ -26,8 +31,8 @@ final class TestMcpCommands {
     static void register(TestMcpRuntime runtime) {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
                 literal("ia").then(argument("request", StringArgumentType.greedyString()).executes(context -> {
-                    context.getSource().sendFeedback(Component.translatable(request(runtime,
-                            StringArgumentType.getString(context, "request"))));
+                    context.getSource().sendFeedback(request(runtime,
+                            StringArgumentType.getString(context, "request")));
                     return 1;
                 }))));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
@@ -134,28 +139,65 @@ final class TestMcpCommands {
         }
     }
 
-    private static boolean routine(TestMcpRuntime runtime, String text) {
-        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
-        if (server == null || runtime.control().paused() || runtime.control().readOnly()) {
-            return false;
+    private static final Set<String> SAVE = Set.of("salvar", "save", "guardar");
+    private static final Set<String> YES = Set.of("sim", "yes", "si");
+    private static final Set<String> NO = Set.of("nao", "no");
+    private static TriggerStore.Match suggested;
+    private static String suggestedRequest = "";
+
+    private static Component request(TestMcpRuntime runtime, String text) {
+        if (!runtime.control().granted(Consent.COMPANION)) {
+            return Component.translatable("testmcp.companion.consent");
         }
-        Optional<TriggerStore.Match> match = runtime.companion().triggers().store()
-                .command(server.getWorldData().getLevelName(), text);
-        match.ifPresent(found -> server.execute(() -> runtime.companion()
-                .routine(server, found.trigger(), found.number())));
-        return match.isPresent();
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        boolean local = server != null && !runtime.control().paused() && !runtime.control().readOnly();
+        String word = Phrases.normalize(text);
+        TriggerStore.Match pending = suggested;
+        suggested = null;
+        if (local && SAVE.contains(word)) {
+            return save(runtime, server);
+        }
+        if (local && pending != null && YES.contains(word)) {
+            return start(runtime, server, pending);
+        }
+        if (pending != null && NO.contains(word)) {
+            return forward(runtime, suggestedRequest);
+        }
+        Optional<TriggerStore.Match> match = local ? runtime.companion().triggers().store()
+                .command(server.getWorldData().getLevelName(), text) : Optional.empty();
+        if (match.isEmpty()) {
+            return forward(runtime, text);
+        }
+        if (match.get().exact()) {
+            return start(runtime, server, match.get());
+        }
+        suggested = match.get();
+        suggestedRequest = text;
+        return Component.translatable("testmcp.routine.suggest", match.get().phrase());
     }
 
-    private static String request(TestMcpRuntime runtime, String text) {
-        if (!runtime.control().granted(Consent.COMPANION)) {
-            return "testmcp.companion.consent";
+    private static Component start(TestMcpRuntime runtime, IntegratedServer server, TriggerStore.Match match) {
+        server.execute(() -> runtime.companion().routine(server, match.trigger(), match.number()));
+        return Component.translatable("testmcp.routine.started");
+    }
+
+    private static Component forward(TestMcpRuntime runtime, String text) {
+        return Component.translatable(runtime.requests().offer(text)
+                ? "testmcp.companion.sent" : "testmcp.companion.queued");
+    }
+
+    private static Component save(TestMcpRuntime runtime, IntegratedServer server) {
+        Optional<JsonObject> recorded = runtime.recorder().routine();
+        if (recorded.isEmpty()) {
+            return Component.translatable("testmcp.routine.nothing");
         }
-        if (routine(runtime, text)) {
-            return "testmcp.routine.started";
+        try {
+            Trigger routine = TriggerParser.parse(recorded.get());
+            runtime.companion().triggers().store().put(server.getWorldData().getLevelName(), routine);
+            return Component.translatable("testmcp.routine.saved", routine.when().phrases().getFirst(),
+                    routine.actions().size(), runtime.recorder().skipped());
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            return Component.literal(exception.getMessage());
         }
-        if (runtime.requests().offer(text)) {
-            return "testmcp.companion.sent";
-        }
-        return "testmcp.companion.queued";
     }
 }

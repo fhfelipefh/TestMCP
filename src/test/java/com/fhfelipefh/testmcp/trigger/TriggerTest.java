@@ -83,4 +83,19 @@ class TriggerTest {
         assertTrue(Phrases.match(wood.when().phrases(), "pegue algumas madeiras").isEmpty());
         assertTrue(Phrases.match(List.of(Phrases.normalize("Poção")), "pocao").isPresent());
     }
+
+    @Test
+    void findsSynonymsAndRecordsARoutineWithTheNumberAsAParameter() {
+        assertEquals(1.0, Phrases.similarity("pegue {n} madeiras", "me arruma 10 madeiras"));
+        assertTrue(Phrases.similarity("pegue {n} madeiras", "nao pegue 3 madeiras") < 1);
+        Recorder recorder = new Recorder();
+        recorder.begin("Pegue 5 madeiras!");
+        recorder.record("ai_fell", JsonParser.parseString("{\"count\":5,\"deliver\":true}").getAsJsonObject());
+        recorder.record("reply_request", JsonParser.parseString("{}").getAsJsonObject());
+        recorder.record("ai_portal", JsonParser.parseString("{}").getAsJsonObject());
+        Trigger routine = TriggerParser.parse(recorder.routine().orElseThrow());
+        assertEquals("pegue {n} madeiras", routine.when().phrases().getFirst());
+        assertEquals(1, routine.actions().size());
+        assertEquals(0, routine.actions().getFirst().count());
+    }
 }

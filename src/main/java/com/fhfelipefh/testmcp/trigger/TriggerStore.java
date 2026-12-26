@@ -32,19 +32,31 @@ public class TriggerStore {
         return all().getOrDefault(world, List.of());
     }
 
-    public record Match(Trigger trigger, int number) {
+    public record Match(Trigger trigger, int number, boolean exact, String phrase) {
     }
 
+    private static final double LIKELY = 0.5;
+
     public synchronized Optional<Match> command(String world, String said) {
-        for (Trigger trigger : forWorld(world)) {
-            if (trigger.command()) {
-                OptionalInt number = Phrases.match(trigger.when().phrases(), said);
-                if (number.isPresent()) {
-                    return Optional.of(new Match(trigger, number.getAsInt()));
+        List<Trigger> commands = forWorld(world).stream().filter(Trigger::command).toList();
+        for (Trigger trigger : commands) {
+            OptionalInt number = Phrases.match(trigger.when().phrases(), said);
+            if (number.isPresent()) {
+                return Optional.of(new Match(trigger, number.getAsInt(), true, said));
+            }
+        }
+        Match best = null;
+        double bestScore = 0;
+        for (Trigger trigger : commands) {
+            for (String phrase : trigger.when().phrases()) {
+                double score = Phrases.similarity(phrase, said);
+                if (score >= LIKELY && score > bestScore) {
+                    bestScore = score;
+                    best = new Match(trigger, Phrases.number(said).orElse(0), score >= 1, phrase);
                 }
             }
         }
-        return Optional.empty();
+        return Optional.ofNullable(best);
     }
 
     public synchronized void put(String world, Trigger trigger) {

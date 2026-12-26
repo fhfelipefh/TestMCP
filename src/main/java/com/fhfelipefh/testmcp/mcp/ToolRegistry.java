@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.mcp;
 
+import java.util.function.BiConsumer;
 import com.fhfelipefh.testmcp.security.ControlState;
 import com.google.gson.JsonObject;
 
@@ -16,6 +17,13 @@ public class ToolRegistry {
 
     public ToolRegistry(ControlState control) {
         this.control = control;
+    }
+
+    private BiConsumer<String, JsonObject> observer = (name, arguments) -> {
+    };
+
+    public void observe(BiConsumer<String, JsonObject> listener) {
+        observer = listener;
     }
 
     public void register(ToolSpec spec) {
@@ -38,7 +46,13 @@ public class ToolRegistry {
             return CompletableFuture.completedFuture(ToolResult.fail(refusal.get()));
         }
         try {
-            return spec.handler().call(arguments);
+            CompletableFuture<ToolResult> outcome = spec.handler().call(arguments);
+            outcome.thenAccept(result -> {
+                if (!result.error()) {
+                    observer.accept(name, arguments);
+                }
+            });
+            return outcome;
         } catch (RuntimeException exception) {
             return CompletableFuture.completedFuture(ToolResult.fail(String.valueOf(exception.getMessage())));
         }
