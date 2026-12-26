@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.4.0] - 2026-12-25
+
+- Jogador próprio da IA (`IA_TestMCP`) em mundo single player ou LAN, com consentimento na tela F9.
+- Ferramentas `ai_*` para andar, seguir, quebrar, coletar, craftar, construir, usar blocos e containers.
+- Pedidos no jogo com `/ia <pedido>`, lidos por `wait_for_request`.
+- Aprendizado de mods com `list_mods`, `learn_mod`, `search_items` e `item_info`.
+- Pathfinding A* também no `walk_to`.
+
 ## [0.3.0] - 2026-12-25
 
 - Notas marcadas no mundo com partículas próprias do TestMCP e texto ao chegar perto.

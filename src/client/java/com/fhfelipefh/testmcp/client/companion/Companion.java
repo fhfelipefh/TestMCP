@@ -1,0 +1,169 @@
+package com.fhfelipefh.testmcp.client.companion;
+
+import com.fhfelipefh.testmcp.mcp.ToolResult;
+import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.path.PathFinder;
+import com.fhfelipefh.testmcp.security.Consent;
+import com.fhfelipefh.testmcp.security.ControlState;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+
+import com.mojang.authlib.GameProfile;
+
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+public class Companion {
+
+    public static final String NAME = "IA_TestMCP";
+
+    private final ControlState control;
+    private AiPlayer player;
+    private Task task;
+    private CompletableFuture<ToolResult> future;
+    private String lastResult = "";
+    private boolean pauseOnLostFocus;
+
+    public Companion(ControlState control) {
+        this.control = control;
+    }
+
+    public void register() {
+        ServerTickEvents.END_SERVER_TICK.register(this::tick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> remove(server, "World closed"));
+    }
+
+    public AiPlayer player() {
+        return player;
+    }
+
+    public Task task() {
+        return task;
+    }
+
+    public CompletableFuture<ToolResult> running() {
+        return future == null ? CompletableFuture.completedFuture(null) : future;
+    }
+
+    public String lastResult() {
+        return lastResult;
+    }
+
+    public static ServerPlayer owner(MinecraftServer server) {
+        return server.getPlayerList().getPlayer(Minecraft.getInstance().getUser().getProfileId());
+    }
+
+    public ToolResult spawn(MinecraftServer server) {
+        if (player != null) {
+            return ToolResult.ok(NAME + " is already in the world");
+        }
+        ServerPlayer owner = owner(server);
+        if (owner == null) {
+            return ToolResult.fail("The player is not in the world yet");
+        }
+        GameProfile profile = UUIDUtil.createOfflineProfile(NAME);
+        AiPlayer spawned = new AiPlayer(server, owner.level(), profile);
+        server.getPlayerList().loadPlayerData(new NameAndId(profile)).ifPresent(tag -> spawned.load(
+                TagValueInput.create(ProblemReporter.DISCARDING, server.registryAccess(), tag)));
+        server.getPlayerList().placeNewPlayer(new SilentConnection(), spawned,
+                CommonListenerCookie.createInitial(profile, false));
+        Cell beside = beside(owner);
+        spawned.teleportTo(owner.level(), beside.x() + 0.5, beside.y(), beside.z() + 0.5, Set.of(),
+                owner.getYRot(), 0, true);
+        spawned.setGameMode(owner.gameMode.getGameModeForPlayer());
+        spawned.setHealth(spawned.getMaxHealth());
+        player = spawned;
+        Minecraft client = Minecraft.getInstance();
+        pauseOnLostFocus = client.options.pauseOnLostFocus;
+        client.options.pauseOnLostFocus = false;
+        return ToolResult.ok(NAME + " joined next to the player in "
+                + spawned.gameMode.getGameModeForPlayer().getName() + " mode");
+    }
+
+    private static Cell beside(ServerPlayer owner) {
+        Cell origin = new Cell(owner.getBlockX(), owner.getBlockY(), owner.getBlockZ());
+        LevelTerrain terrain = new LevelTerrain(owner.level());
+        Direction right = owner.getDirection().getClockWise();
+        for (Direction side : List.of(right, right.getOpposite(), owner.getDirection().getOpposite(),
+                owner.getDirection())) {
+            Cell candidate = origin.offset(side.getStepX() * 2, 0, side.getStepZ() * 2);
+            if (PathFinder.standable(terrain, candidate)) {
+                return candidate;
+            }
+        }
+        return origin;
+    }
+
+    public ToolResult remove(MinecraftServer server, String reason) {
+        if (player == null) {
+            return ToolResult.ok("No AI player in the world");
+        }
+        cancel(reason);
+        server.getPlayerList().remove(player);
+        player = null;
+        Minecraft.getInstance().options.pauseOnLostFocus = pauseOnLostFocus;
+        return ToolResult.ok(NAME + " left the world");
+    }
+
+    public CompletableFuture<ToolResult> start(Task next) {
+        cancel("Replaced by a new task");
+        task = next;
+        future = new CompletableFuture<>();
+        return future;
+    }
+
+    public void cancel(String reason) {
+        if (task != null) {
+            finish(ToolResult.fail(reason + " while " + task.describe()));
+        }
+        if (player != null) {
+            Walker.halt(player);
+        }
+    }
+
+    private void finish(ToolResult result) {
+        CompletableFuture<ToolResult> done = future;
+        lastResult = result.text();
+        task = null;
+        future = null;
+        done.complete(result);
+    }
+
+    private void tick(MinecraftServer server) {
+        if (player == null) {
+            return;
+        }
+        if (player.isDeadOrDying()) {
+            remove(server, "The AI player died");
+            lastResult = "The AI player died";
+            return;
+        }
+        if (task != null && (control.paused() || control.readOnly() || !control.granted(Consent.COMPANION))) {
+            cancel("Stopped by the player");
+        }
+        if (task != null) {
+            try {
+                ToolResult result = task.tick(player);
+                if (result != null) {
+                    Walker.halt(player);
+                    finish(result);
+                }
+            } catch (RuntimeException exception) {
+                Walker.halt(player);
+                finish(ToolResult.fail(String.valueOf(exception.getMessage())));
+            }
+        }
+        player.connection.resetPosition();
+        player.doTick();
+    }
+}

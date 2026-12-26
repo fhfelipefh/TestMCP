@@ -36,7 +36,7 @@ public final class ActionTools {
                 ToolSpec.schema("forward:boolean", "back:boolean", "left:boolean", "right:boolean", "jump:boolean",
                         "sprint:boolean", "sneak:boolean", "ticks:integer"), true, Consent.NONE,
                 (minecraft, arguments) -> move(runtime, minecraft, arguments));
-        Tools.inWorld(runtime, "walk_to", "Walk in a straight line to x z, jumping over one-block steps",
+        Tools.inWorld(runtime, "walk_to", "Walk to x z with pathfinding around walls, steps and drops",
                 ToolSpec.schema("x!:number", "z!:number", "sprint:boolean", "timeout_ticks:integer"), true,
                 Consent.NONE, (minecraft, arguments) -> runtime.input().walkTo(
                         Tools.number(arguments, "x", 0), Tools.number(arguments, "z", 0),

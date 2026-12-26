@@ -40,6 +40,7 @@ public class InputController {
 
     public CompletableFuture<ToolResult> walkTo(double x, double z, int timeoutTicks, boolean sprint) {
         int[] elapsed = {0};
+        Route route = new Route(x, z);
         Minecraft client = Minecraft.getInstance();
         return start(minecraft -> {
             LocalPlayer player = minecraft.player;
@@ -51,10 +52,17 @@ public class InputController {
             if (elapsed[0]++ >= timeoutTicks) {
                 return ToolResult.fail("Did not arrive, stopped at " + position(player));
             }
-            player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+            Vec3 next = route.next(minecraft.level, player);
+            if (next == null) {
+                return ToolResult.fail("No path, stopped at " + position(player));
+            }
+            double stepX = next.x - player.getX();
+            double stepZ = next.z - player.getZ();
+            player.setYRot((float) Math.toDegrees(Math.atan2(-stepX, stepZ)));
             minecraft.options.keyUp.setDown(true);
             minecraft.options.keySprint.setDown(sprint);
-            minecraft.options.keyJump.setDown(player.horizontalCollision && player.onGround() || player.isInWater());
+            minecraft.options.keyJump.setDown(next.y - player.getY() > 0.6 && Math.hypot(stepX, stepZ) < 1.4
+                    || player.horizontalCollision && player.onGround() || player.isInWater());
             return null;
         }, () -> {
             client.options.keyUp.setDown(false);

@@ -2,6 +2,7 @@ package com.fhfelipefh.testmcp.client;
 
 import com.fhfelipefh.testmcp.memory.NoteStore;
 import com.fhfelipefh.testmcp.scenario.VisualComparison;
+import com.fhfelipefh.testmcp.security.Consent;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.minecraft.client.Minecraft;
@@ -18,6 +19,12 @@ final class TestMcpCommands {
     }
 
     static void register(TestMcpRuntime runtime) {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
+                literal("ia").then(argument("request", StringArgumentType.greedyString()).executes(context -> {
+                    context.getSource().sendFeedback(Component.translatable(request(runtime,
+                            StringArgumentType.getString(context, "request"))));
+                    return 1;
+                }))));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(
                 literal("testmcp")
                         .then(literal("setup").executes(context -> {
@@ -80,5 +87,15 @@ final class TestMcpCommands {
                                     }
                                     return 1;
                                 }))))));
+    }
+
+    private static String request(TestMcpRuntime runtime, String text) {
+        if (!runtime.control().granted(Consent.COMPANION)) {
+            return "testmcp.companion.consent";
+        }
+        if (runtime.requests().offer(text)) {
+            return "testmcp.companion.sent";
+        }
+        return "testmcp.companion.queued";
     }
 }

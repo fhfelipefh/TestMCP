@@ -27,6 +27,17 @@
 ### Memória e ajuda / Memory and help
 `remember`, `recall`, `forget` (consentimento MEMORY), `show_message` (consentimento ASSIST). As notas ficam só no seu computador, persistem entre sessões e aparecem marcadas no mundo com partículas.
 
+### Jogador próprio da IA / AI companion (consentimento COMPANION)
+A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
+`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `wait_for_request`, `reply_request`
+
+Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
+
+No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não dá dano de queda, não usa fornalha sozinha e não funciona em servidor de terceiros.
+
+### Aprender mods / Learning mods
+`list_mods`, `learn_mod`, `search_items`, `item_info`
+
 ### Teste / Testing
 `list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
 
@@ -34,6 +45,7 @@ Também: comandos `/testmcp setup|pause|note|notes|forget|scenarios|run|compare`
 
 ## Segurança e privacidade
 
+- O **jogador IA** fica desligado até você liberar na tela F9. F8 para as ações dele. Ele só existe em mundos hospedados pelo seu próprio jogo, e os pedidos `/ia` são enviados ao cliente MCP que você escolheu.
 - O servidor escuta **somente em 127.0.0.1** e exige um **token** gerado localmente (`config/testmcp/token`).
 - **F8** pausa e retoma o controle do agente. **F9** abre a tela de instalação e permissões.
 - Teclado, clique ou rolagem do jogador interrompem a ação do agente e bloqueiam novas por 5 s.

@@ -38,11 +38,14 @@ public class SetupScreen extends Screen {
                 + "\"type\":\"http\",\"url\":\"" + runtime.url() + "\",\"headers\":{\"Authorization\":\"Bearer "
                 + runtime.token().value() + "\"}}}}"));
         button("testmcp.setup.test", left, top + ROW * 2, WIDTH, this::testConnection);
-        toggle("testmcp.setup.read_only", runtime.control().readOnly(), left, top + ROW * 3, WIDTH,
+        toggle("testmcp.setup.read_only", runtime.control().readOnly(), left, top + ROW * 3, HALF,
                 () -> runtime.setReadOnly(!runtime.control().readOnly()));
+        toggle("testmcp.consent.companion", runtime.control().granted(Consent.COMPANION), left + HALF + 4,
+                top + ROW * 3, HALF,
+                () -> runtime.setConsent(Consent.COMPANION, !runtime.control().granted(Consent.COMPANION)));
         int index = 0;
         for (Consent consent : Consent.values()) {
-            if (consent == Consent.NONE) {
+            if (consent == Consent.NONE || consent == Consent.COMPANION) {
                 continue;
             }
             toggle("testmcp.consent." + consent.name().toLowerCase(Locale.ROOT), runtime.control().granted(consent),

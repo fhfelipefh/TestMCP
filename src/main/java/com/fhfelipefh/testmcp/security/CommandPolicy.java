@@ -8,7 +8,7 @@ public final class CommandPolicy {
     private static final Set<String> CHAT_COMMANDS = Set.of("say", "me", "msg", "tell", "w", "teammsg", "tm",
             "tellraw", "r", "reply");
     private static final Set<String> ELEVATION_COMMANDS = Set.of("op", "deop", "publish");
-    private static final String OWN_ROOT = "testmcp";
+    private static final Set<String> OWN_ROOTS = Set.of("testmcp", "ia");
 
     private CommandPolicy() {
     }
@@ -24,7 +24,7 @@ public final class CommandPolicy {
     public static boolean isForbidden(String command) {
         for (String word : normalize(command).toLowerCase(Locale.ROOT).split("\\s+")) {
             String name = word.startsWith("minecraft:") ? word.substring("minecraft:".length()) : word;
-            if (ELEVATION_COMMANDS.contains(name) || name.equals(OWN_ROOT)) {
+            if (ELEVATION_COMMANDS.contains(name) || OWN_ROOTS.contains(name)) {
                 return true;
             }
         }

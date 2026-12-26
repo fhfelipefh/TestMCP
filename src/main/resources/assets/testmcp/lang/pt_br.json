@@ -26,5 +26,10 @@
   "testmcp.note.missing": "[TestMCP] Não existe nota com esse id",
   "testmcp.client.connected": "TestMCP: %s conectado",
   "testmcp.setup.client_connected": "%s conectado, último pedido há %s s",
-  "testmcp.setup.client_none": "Nenhum cliente MCP conectado ainda"
+  "testmcp.setup.client_none": "Nenhum cliente MCP conectado ainda",
+  "testmcp.consent.companion": "Jogador IA: %s",
+  "testmcp.companion.reply": "[IA] %s",
+  "testmcp.companion.consent": "[TestMCP] Libere o jogador IA na tela F9 primeiro",
+  "testmcp.companion.sent": "[TestMCP] A IA recebeu o seu pedido",
+  "testmcp.companion.queued": "[TestMCP] Guardado. Nenhum agente está esperando ainda"
 }

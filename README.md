@@ -60,6 +60,19 @@ As notas ficam em `testmcp/notes.json`, persistem entre sessões e aparecem no m
 
 ![Nota marcada no mundo](docs/screenshots/note-marker.png)
 
+### Jogador próprio da IA / AI companion (consentimento COMPANION)
+A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
+`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `wait_for_request`, `reply_request`
+
+Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
+
+![Casa construída pela IA a partir de um pedido no jogo](docs/screenshots/ai-house.png)
+
+No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não dá dano de queda, não usa fornalha sozinha e não funciona em servidor de terceiros.
+
+### Aprender mods / Learning mods
+`list_mods`, `learn_mod`, `search_items`, `item_info`
+
 ### Teste / Testing
 `list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
 

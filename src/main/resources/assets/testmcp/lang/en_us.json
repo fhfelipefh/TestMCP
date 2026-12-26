@@ -26,5 +26,10 @@
   "testmcp.note.missing": "[TestMCP] No note with that id",
   "testmcp.client.connected": "TestMCP: %s connected",
   "testmcp.setup.client_connected": "%s connected, last request %s s ago",
-  "testmcp.setup.client_none": "No MCP client connected yet"
+  "testmcp.setup.client_none": "No MCP client connected yet",
+  "testmcp.consent.companion": "AI player: %s",
+  "testmcp.companion.reply": "[AI] %s",
+  "testmcp.companion.consent": "[TestMCP] Allow the AI player in the F9 screen first",
+  "testmcp.companion.sent": "[TestMCP] The AI received your request",
+  "testmcp.companion.queued": "[TestMCP] Saved. No agent is waiting yet"
 }

@@ -62,7 +62,7 @@ public class ControlState {
         if (mutating && readOnly) {
             return Optional.of("Read-only mode is on. The player changes it in the TestMCP screen.");
         }
-        if (mutating && humanActive()) {
+        if (mutating && consent != Consent.COMPANION && humanActive()) {
             return Optional.of("The player is using keyboard or mouse. Try again in a few seconds.");
         }
         if (!granted(consent)) {

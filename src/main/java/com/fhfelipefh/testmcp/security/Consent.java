@@ -5,5 +5,6 @@ public enum Consent {
     CHAT,
     SCREENSHOT,
     MEMORY,
-    ASSIST
+    ASSIST,
+    COMPANION
 }

@@ -1,11 +1,14 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.Companion;
 import com.fhfelipefh.testmcp.client.control.InputController;
 import com.fhfelipefh.testmcp.client.gui.SetupScreen;
 import com.fhfelipefh.testmcp.client.testing.ScenarioService;
 import com.fhfelipefh.testmcp.client.tool.ActionTools;
 import com.fhfelipefh.testmcp.client.tool.ChatTools;
+import com.fhfelipefh.testmcp.client.tool.CompanionTools;
 import com.fhfelipefh.testmcp.client.tool.GuiTools;
+import com.fhfelipefh.testmcp.client.tool.KnowledgeTools;
 import com.fhfelipefh.testmcp.client.tool.PerceptionTools;
 import com.fhfelipefh.testmcp.client.tool.TestTools;
 import com.fhfelipefh.testmcp.event.EventLog;
@@ -14,6 +17,7 @@ import com.fhfelipefh.testmcp.mcp.McpHttpServer;
 import com.fhfelipefh.testmcp.mcp.McpProtocol;
 import com.fhfelipefh.testmcp.mcp.ToolRegistry;
 import com.fhfelipefh.testmcp.memory.NoteStore;
+import com.fhfelipefh.testmcp.request.RequestQueue;
 import com.fhfelipefh.testmcp.security.AccessToken;
 import com.fhfelipefh.testmcp.security.Consent;
 import com.fhfelipefh.testmcp.security.ControlState;
@@ -24,6 +28,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -55,6 +60,8 @@ public final class TestMcpRuntime {
     private final NoteMarkers markers = new NoteMarkers(notes);
     private final ClientSession session = new ClientSession(System::currentTimeMillis);
     private long announcedConnection;
+    private final Companion companion = new Companion(control);
+    private final RequestQueue requests = new RequestQueue();
     private McpHttpServer server;
     private String lastScreen = "";
     private boolean humanSeen;
@@ -78,6 +85,9 @@ public final class TestMcpRuntime {
         GuiTools.register(this);
         ChatTools.register(this);
         TestTools.register(this);
+        CompanionTools.register(this);
+        KnowledgeTools.register(this);
+        companion.register();
         TestMcpCommands.register(this);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ClientReceiveMessageEvents.GAME.register((message, overlay) ->
@@ -127,6 +137,14 @@ public final class TestMcpRuntime {
         });
     }
 
+    public Companion companion() {
+        return companion;
+    }
+
+    public RequestQueue requests() {
+        return requests;
+    }
+
     public ClientSession session() {
         return session;
     }
@@ -159,11 +177,19 @@ public final class TestMcpRuntime {
         if (control.paused()) {
             input.cancel("Paused by the player");
             scenarios.abort("Paused by the player");
+            stopCompanion();
         }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.player.sendOverlayMessage(Component.translatable(
                     control.paused() ? "testmcp.control.paused" : "testmcp.control.resumed"));
+        }
+    }
+
+    private void stopCompanion() {
+        IntegratedServer integrated = Minecraft.getInstance().getSingleplayerServer();
+        if (integrated != null) {
+            integrated.execute(() -> companion.cancel("Paused by the player"));
         }
     }
 
