@@ -44,5 +44,11 @@
   "testmcp.routine.nothing": "[TestMCP] Todavía no hay nada que guardar",
   "testmcp.routine.suggest": "[TestMCP] ¿Quisiste decir \"%s\"? Escribe /ia si o /ia no",
   "testmcp.instincts.on": "[TestMCP] Instintos de supervivencia activados",
-  "testmcp.instincts.off": "[TestMCP] Instintos de supervivencia desactivados"
+  "testmcp.instincts.off": "[TestMCP] Instintos de supervivencia desactivados",
+  "testmcp.memory.none": "[TestMCP] No he visto %s en ningún cofre",
+  "testmcp.panel.title": "Rutinas de TestMCP",
+  "testmcp.panel.run": "Probar",
+  "testmcp.panel.delete": "Borrar",
+  "testmcp.panel.next": "Página siguiente",
+  "testmcp.panel.instincts": "Instintos: %s"
 }

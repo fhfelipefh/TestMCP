@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.gui.RoutinesScreen;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.gui.SetupScreen;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -76,7 +77,7 @@ public final class GuiTools {
         if (screen == null) {
             return Tools.fail("No screen is open");
         }
-        if (screen instanceof SetupScreen || screen instanceof ChatScreen || screen instanceof ConfirmLinkScreen
+        if (screen instanceof SetupScreen || screen instanceof RoutinesScreen || screen instanceof ChatScreen || screen instanceof ConfirmLinkScreen
                 || screen instanceof WorldOptionsScreen || screen instanceof InWorldGameRulesScreen
                 || screen instanceof OnlineOptionsScreen) {
             return Tools.fail("Only the player may operate this screen");

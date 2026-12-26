@@ -44,5 +44,11 @@
   "testmcp.routine.nothing": "[TestMCP] Nothing to save yet",
   "testmcp.routine.suggest": "[TestMCP] Did you mean \"%s\"? Type /ia yes or /ia no",
   "testmcp.instincts.on": "[TestMCP] Survival instincts on",
-  "testmcp.instincts.off": "[TestMCP] Survival instincts off"
+  "testmcp.instincts.off": "[TestMCP] Survival instincts off",
+  "testmcp.memory.none": "[TestMCP] I have not seen %s in any chest",
+  "testmcp.panel.title": "TestMCP routines",
+  "testmcp.panel.run": "Run",
+  "testmcp.panel.delete": "Delete",
+  "testmcp.panel.next": "Next page",
+  "testmcp.panel.instincts": "Instincts: %s"
 }

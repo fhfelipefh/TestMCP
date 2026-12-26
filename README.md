@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.10.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.10.0/testmcp-0.10.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.11.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.11.0/testmcp-0.11.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -135,6 +135,10 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - `/testmcp place bau` olhando para o baú salva o lugar; `ai_place_set` e `ai_place_list` fazem o mesmo pela IA.
 - Frases: `guarde {n} {item} no {place}`; o item pode ser dito pelo nome do jogo.
 - Passos com `"if"` (só se) e `"while"` (repita enquanto).
+
+#### Memória e painel (0.11.0)
+- Ela lembra o que há nos baús que você ou ela abriram: `/ia onde tem ferro` responde sem IA (`ai_memory_find`).
+- `/testmcp panel` abre a tela de rotinas: testar, apagar e ligar instintos.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

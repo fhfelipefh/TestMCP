@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client;
 
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.util.List;
+import com.fhfelipefh.testmcp.client.gui.RoutinesScreen;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
@@ -108,6 +112,11 @@ final class TestMcpCommands {
                                             name + " | " + place.x() + ", " + place.y() + ", " + place.z()))), runtime);
                             return 1;
                         }))
+                        .then(literal("panel").executes(context -> {
+                            Minecraft minecraft = Minecraft.getInstance();
+                            minecraft.schedule(() -> minecraft.gui.setScreen(new RoutinesScreen(runtime)));
+                            return 1;
+                        }))
                         .then(literal("tokens").executes(context -> {
                             context.getSource().sendFeedback(Component.translatable("testmcp.tokens",
                                     runtime.session().tokens(), runtime.session().calls(),
@@ -179,6 +188,8 @@ final class TestMcpCommands {
     private static final Set<String> SAVE = Set.of("salvar", "save", "guardar");
     private static final Set<String> YES = Set.of("sim", "yes", "si");
     private static final Set<String> NO = Set.of("nao", "no");
+    private static final Pattern WHERE = Pattern.compile(
+            "(?:onde tem|onde esta|onde estao|where is|where are|donde hay|donde esta) (.+)");
     private static TriggerStore.Match suggested;
     private static String suggestedRequest = "";
 
@@ -199,6 +210,12 @@ final class TestMcpCommands {
         }
         if (pending != null && NO.contains(word)) {
             return forward(runtime, suggestedRequest);
+        }
+        Matcher asked = WHERE.matcher(word);
+        if (local && asked.matches()) {
+            List<String> found = runtime.chests().find(server.getWorldData().getLevelName(), asked.group(1));
+            return found.isEmpty() ? Component.translatable("testmcp.memory.none", asked.group(1))
+                    : Component.literal(String.join("; ", found));
         }
         Optional<TriggerStore.Match> match = local ? runtime.companion().triggers().store()
                 .command(server.getWorldData().getLevelName(), text) : Optional.empty();

@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.11.0] - 2026-12-26
+
+- Chest memory: chests opened by you or by the AI are remembered. `/ia where is iron` answers locally; `ai_memory_find` does it for the agent.
+- Routines panel (`/testmcp panel`): run, delete and toggle instincts without commands.
+
 ## [0.10.0] - 2026-12-26
 
 - Phrases accept `{item}` (game names in your language) and `{place}`.

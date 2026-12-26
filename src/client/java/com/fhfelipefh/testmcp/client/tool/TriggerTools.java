@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import java.util.List;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.concurrent.TimeUnit;
@@ -85,6 +86,13 @@ public final class TriggerTools {
         Tools.inWorld(runtime, "ai_place_list", "Named positions of this world", ToolSpec.schema(), false,
                 Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft, server ->
                         ToolResult.ok(GSON.toJson(engine.places().forWorld(server.getWorldData().getLevelName())))));
+        Tools.inWorld(runtime, "ai_memory_find", "Where an item was last seen in chests opened by the owner or by "
+                + "you", ToolSpec.schema("item!:string"), false, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
+                    List<String> found = runtime.chests().find(server.getWorldData().getLevelName(),
+                            Tools.text(arguments, "item"));
+                    return ToolResult.ok(found.isEmpty() ? "Not seen in any chest" : String.join("; ", found));
+                }));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

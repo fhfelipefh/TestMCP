@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.Level;
+import java.util.function.BiConsumer;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,9 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -116,15 +115,26 @@ public final class Interactions {
         return accepted ? ToolResult.ok("Used") : ToolResult.fail("Nothing happened");
     }
 
+    private static BiConsumer<Level, BlockPos> watcher = (level, pos) -> {
+    };
+
+    static void watch(BiConsumer<Level, BlockPos> listener) {
+        watcher = listener;
+    }
+
     public static ToolResult container(AiPlayer player, BlockPos pos, String mode, Item item, int count) {
+        ToolResult result = transfer(player, pos, mode, item, count);
+        if (!result.error()) {
+            watcher.accept(player.level(), pos);
+        }
+        return result;
+    }
+
+    private static ToolResult transfer(AiPlayer player, BlockPos pos, String mode, Item item, int count) {
         if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > REACH) {
             return ToolResult.fail("Out of reach, use ai_goto first");
         }
-        BlockState state = player.level().getBlockState(pos);
-        BlockEntity entity = player.level().getBlockEntity(pos);
-        Container container = state.getBlock() instanceof ChestBlock chest
-                ? ChestBlock.getContainer(chest, state, player.level(), pos, false)
-                : entity instanceof Container direct ? direct : null;
+        Container container = ChestWatcher.containerAt(player.level(), pos);
         if (container == null) {
             return ToolResult.fail("No container there");
         }
