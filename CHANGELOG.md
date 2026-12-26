@@ -1,5 +1,9 @@
 # Changelog - TestMCP
 
+## [0.12.0] - 2026-12-26
+
+- New tools and routine steps: `ai_farm` (harvest and replant), `ai_breed` (feed animal pairs), `ai_fish`.
+
 ## [0.11.0] - 2026-12-26
 
 - Chest memory: chests opened by you or by the AI are remembered. `/ia where is iron` answers locally; `ai_memory_find` does it for the agent.

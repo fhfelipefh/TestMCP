@@ -45,6 +45,15 @@ public class Recorder {
             case "ai_collect" -> rename("collect", arguments, "block");
             case "ai_craft" -> add("craft", arguments);
             case "ai_portal" -> add("portal", arguments);
+            case "ai_farm" -> add("farm", arguments);
+            case "ai_fish" -> add("fish", arguments);
+            case "ai_breed" -> {
+                JsonObject copy = arguments.deepCopy();
+                if (copy.has("pairs")) {
+                    copy.add("count", copy.remove("pairs"));
+                }
+                rename("breed", copy, "animal");
+            }
             case "ai_fill_bucket" -> rename("fill_bucket", arguments, "fluid");
             case "ai_give" -> {
                 add("goto_owner", new JsonObject());

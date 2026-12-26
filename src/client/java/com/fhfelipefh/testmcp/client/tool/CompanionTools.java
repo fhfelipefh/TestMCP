@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.FishTask;
+import com.fhfelipefh.testmcp.client.companion.BreedTask;
+import com.fhfelipefh.testmcp.client.companion.FarmTask;
 import java.util.stream.Collectors;
 import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
@@ -117,6 +120,15 @@ public final class CompanionTools {
                 ToolSpec.schema(), arguments -> new PortalTask());
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
+        task(runtime, "ai_farm", "Harvest ripe crops nearby, pick them up and replant empty farmland",
+                ToolSpec.schema(), arguments -> new FarmTask());
+        task(runtime, "ai_breed", "Feed pairs of nearby adult animals, for example cow, using food you carry",
+                ToolSpec.schema("animal!:string", "pairs:integer"),
+                arguments -> new BreedTask(Tools.text(arguments, "animal"),
+                        Math.clamp(Tools.integer(arguments, "pairs", 1), 1, 16)));
+        task(runtime, "ai_fish", "Fish with a fishing rod in nearby water until count catches",
+                ToolSpec.schema("count:integer"),
+                arguments -> new FishTask(Math.clamp(Tools.integer(arguments, "count", 1), 1, 64)));
         act(runtime, "ai_craft", "Craft count of an item from your inventory. 3x3 recipes need a crafting table near",
                 ToolSpec.schema("item!:string", "count:integer"), true,
                 (player, arguments) -> Interactions.craft(player, Items.item(Tools.text(arguments, "item")),

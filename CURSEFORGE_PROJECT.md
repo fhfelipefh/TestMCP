@@ -49,6 +49,8 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 **Memory and panel:** `/ia where is iron` answers from remembered chests (`ai_memory_find`), and `/testmcp panel` manages routines.
 
+**Farming, breeding and fishing:** `ai_farm`, `ai_breed` and `ai_fish`, also usable as routine steps.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.
