@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.Phrases;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,6 +38,25 @@ public final class Items {
 
     public static String id(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
+    }
+
+    public static String resolve(String word) {
+        String id = word.trim().replace(' ', '_');
+        Identifier direct = Identifier.tryParse(id.contains(":") ? id : "minecraft:" + id);
+        if (direct != null && BuiltInRegistries.ITEM.containsKey(direct)) {
+            return direct.toString();
+        }
+        String wanted = singular(word);
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (singular(item.getDefaultInstance().getHoverName().getString()).equals(wanted)) {
+                return id(item);
+            }
+        }
+        throw new IllegalArgumentException("Unknown item " + word);
+    }
+
+    private static String singular(String name) {
+        return Phrases.normalize(name).replaceAll("s(?= |$)", "");
     }
 
     private static Identifier identifier(String id) {

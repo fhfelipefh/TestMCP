@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.trigger;
 
+import java.util.Optional;
 import java.util.HashSet;
 import java.util.Set;
 import java.text.Normalizer;
@@ -12,6 +13,9 @@ import java.util.regex.Pattern;
 public final class Phrases {
 
     public static final String NUMBER = "{n}";
+    public static final String ITEM = "{item}";
+    public static final String PLACE = "{place}";
+    private static final Pattern SLOT = Pattern.compile("\\{(n|item|place)\\}");
     private static final Pattern ACCENTS = Pattern.compile("\\p{M}+");
     private static final Pattern NOISE = Pattern.compile("[^a-z0-9{} ]+");
     private static final Pattern DIGITS = Pattern.compile("[0-9]{1,4}");
@@ -37,20 +41,37 @@ public final class Phrases {
         return SPACES.matcher(words).replaceAll(" ").strip();
     }
 
-    public static OptionalInt match(List<String> phrases, String said) {
+    public record Slots(int number, String item, String place) {
+
+        public static final Slots NONE = new Slots(0, "", "");
+    }
+
+    public static Optional<Slots> match(List<String> phrases, String said) {
         String text = normalize(said);
         for (String phrase : phrases) {
-            String[] parts = normalize(phrase).split(Pattern.quote(NUMBER), -1);
-            StringBuilder expression = new StringBuilder(Pattern.quote(parts[0]));
-            for (int index = 1; index < parts.length; index++) {
-                expression.append("([0-9]{1,4})").append(Pattern.quote(parts[index]));
+            String template = normalize(phrase);
+            Matcher slots = SLOT.matcher(template);
+            StringBuilder expression = new StringBuilder();
+            int end = 0;
+            while (slots.find()) {
+                expression.append(Pattern.quote(template.substring(end, slots.start())));
+                expression.append(slots.group(1).equals("n") ? "(?<n>[0-9]{1,4})" : "(?<" + slots.group(1) + ">.+?)");
+                end = slots.end();
             }
+            expression.append(Pattern.quote(template.substring(end)));
             Matcher matcher = Pattern.compile(expression.toString()).matcher(text);
             if (matcher.matches()) {
-                return OptionalInt.of(matcher.groupCount() > 0 ? Integer.parseInt(matcher.group(1)) : 0);
+                return Optional.of(new Slots(
+                        template.contains(NUMBER) ? Integer.parseInt(matcher.group("n")) : 0,
+                        template.contains(ITEM) ? matcher.group("item") : "",
+                        template.contains(PLACE) ? matcher.group("place") : ""));
             }
         }
-        return OptionalInt.empty();
+        return Optional.empty();
+    }
+
+    public static boolean open(String phrase) {
+        return phrase.contains(ITEM) || phrase.contains(PLACE);
     }
 
     public static double similarity(String phrase, String said) {

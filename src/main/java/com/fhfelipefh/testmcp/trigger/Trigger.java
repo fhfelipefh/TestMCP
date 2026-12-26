@@ -15,7 +15,16 @@ public record Trigger(String name, Condition when, List<Step> actions, int prior
         }
     }
 
-    public record Step(String action, String item, int count, int x, int y, int z, String message, boolean deliver) {
+    public record Step(String action, String item, int count, int x, int y, int z, String message, boolean deliver,
+                       String place, Condition only, Condition loop) {
+
+        public Step {
+            place = place == null ? "" : place;
+        }
+
+        public Step(String action, String item, int count, int x, int y, int z, String message, boolean deliver) {
+            this(action, item, count, x, y, z, message, deliver, "", null, null);
+        }
     }
 
     public boolean command() {

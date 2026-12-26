@@ -72,8 +72,9 @@ public final class TriggerParser {
         require(ACTIONS.contains(action), "Unknown action, use one of " + ACTIONS);
         String item = identifier(text(json, "item", ""));
         require(!NEEDS_ITEM.contains(action) || !item.isEmpty(), action + " needs item");
-        require(!NEEDS_POSITION.contains(action) || json.has("x") && json.has("y") && json.has("z"),
-                action + " needs x, y and z");
+        String place = text(json, "place", "");
+        require(!NEEDS_POSITION.contains(action) || !place.isEmpty()
+                || json.has("x") && json.has("y") && json.has("z"), action + " needs x, y and z or place");
         require(!action.equals("attack") || condition.type().equals(ENTITY_VISIBLE),
                 "attack only works with an entity_visible condition");
         String message = text(json, "message", "");
@@ -85,11 +86,22 @@ public final class TriggerParser {
                 number(json, "x", 0),
                 number(json, "y", 0), number(json, "z", 0),
                 message.substring(0, Math.min(message.length(), MAX_MESSAGE)),
-                json.has("deliver") && json.get("deliver").getAsBoolean());
+                json.has("deliver") && json.get("deliver").getAsBoolean(),
+                place.equals(Phrases.PLACE) ? place : Phrases.normalize(place), guard(json, "if"), guard(json, "while"));
+    }
+
+    private static Trigger.Condition guard(JsonObject step, String key) {
+        if (!step.has(key)) {
+            return null;
+        }
+        Trigger.Condition condition = condition(step.getAsJsonObject(key));
+        require(!Set.of(ENTITY_VISIBLE, COMMAND, "owner_hurt").contains(condition.type()),
+                key + " only accepts state conditions");
+        return condition;
     }
 
     private static String identifier(String id) {
-        return id.isEmpty() || id.contains(":") ? id : "minecraft:" + id;
+        return id.isEmpty() || id.startsWith("{") || id.contains(":") ? id : "minecraft:" + id;
     }
 
     private static String text(JsonObject json, String key, String fallback) {

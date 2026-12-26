@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
+import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.stream.Stream;
 import java.util.function.Consumer;
 import java.util.concurrent.CompletableFuture;
@@ -66,8 +68,10 @@ public class TriggerEngine {
     private long now;
 
     private final Instincts instincts;
+    private final PlaceStore places;
 
-    public TriggerEngine(TriggerStore store, EventLog events, Instincts instincts) {
+    public TriggerEngine(TriggerStore store, EventLog events, Instincts instincts, PlaceStore places) {
+        this.places = places;
         this.instincts = instincts;
         this.store = store;
         this.events = events;
@@ -93,11 +97,15 @@ public class TriggerEngine {
         return localRuns;
     }
 
-    public CompletableFuture<ToolResult> run(Trigger trigger, int number) {
+    public PlaceStore places() {
+        return places;
+    }
+
+    public CompletableFuture<ToolResult> run(Trigger trigger, Phrases.Slots slots) {
         if (asked.size() >= QUEUE_LIMIT) {
             return CompletableFuture.completedFuture(ToolResult.fail("Too many routines waiting"));
         }
-        ReflexTask task = new ReflexTask(trigger, null, number);
+        ReflexTask task = new ReflexTask(trigger, null, slots, places);
         asked.add(task);
         localRuns++;
         return task.outcome();
@@ -176,7 +184,7 @@ public class TriggerEngine {
         String world = player.level().getServer().getWorldData().getLevelName();
         List<Trigger> triggers = Stream.concat(store.forWorld(world).stream(), instincts.reflexes(player).stream())
                 .sorted(Comparator.comparingInt(TriggerEngine::priority).reversed()).toList();
-        Situation situation = situation(player);
+        Situation situation = situation(player, ownerHealth);
         ownerHealth = situation.ownerHealth();
         for (Trigger trigger : triggers) {
             if (reflex != null && priority(trigger) <= priority(reflex.trigger())) {
@@ -191,7 +199,7 @@ public class TriggerEngine {
                 if (reflex != null) {
                     suspended.push(reflex);
                 }
-                start(player, new ReflexTask(trigger, seen, 0));
+                start(player, new ReflexTask(trigger, seen, Phrases.Slots.NONE, places));
                 return;
             }
         }
@@ -242,12 +250,12 @@ public class TriggerEngine {
                 .min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
     }
 
-    private Situation situation(AiPlayer player) {
+    static Situation situation(AiPlayer player, float previousHealth) {
         ServerPlayer owner = Companion.owner(player.level().getServer());
         boolean sameLevel = owner != null && owner.level() == player.level();
         return new Situation(player.getHealth(), player.getFoodData().getFoodLevel(), Items.contents(player),
                 player.getInventory().getFreeSlot() < 0, player.level().isDarkOutside(),
                 sameLevel ? player.distanceTo(owner) : 0, owner == null ? -1 : owner.getHealth(),
-                owner != null && owner.getHealth() < ownerHealth);
+                owner != null && owner.getHealth() < previousHealth);
     }
 }

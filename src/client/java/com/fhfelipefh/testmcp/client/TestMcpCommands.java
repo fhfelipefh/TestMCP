@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client;
 
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.BlockPos;
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import java.util.Set;
 import com.google.gson.JsonObject;
@@ -85,6 +89,25 @@ final class TestMcpCommands {
                         .then(literal("instincts")
                                 .then(literal("on").executes(context -> instincts(runtime, context.getSource(), true)))
                                 .then(literal("off").executes(context -> instincts(runtime, context.getSource(), false))))
+                        .then(literal("place").then(argument("name", StringArgumentType.greedyString())
+                                .executes(context -> {
+                                    String name = StringArgumentType.getString(context, "name");
+                                    Minecraft minecraft = Minecraft.getInstance();
+                                    BlockPos spot = minecraft.hitResult instanceof BlockHitResult hit
+                                            && hit.getType() == HitResult.Type.BLOCK
+                                            ? hit.getBlockPos() : minecraft.player.blockPosition();
+                                    onTriggers((triggers, world, player) -> triggers.places().put(world, name,
+                                            new PlaceStore.Place(spot.getX(), spot.getY(), spot.getZ())), runtime);
+                                    context.getSource().sendFeedback(Component.translatable("testmcp.place.saved",
+                                            name, spot.toShortString()));
+                                    return 1;
+                                })))
+                        .then(literal("places").executes(context -> {
+                            onTriggers((triggers, world, player) -> triggers.places().forWorld(world)
+                                    .forEach((name, place) -> context.getSource().sendFeedback(Component.literal(
+                                            name + " | " + place.x() + ", " + place.y() + ", " + place.z()))), runtime);
+                            return 1;
+                        }))
                         .then(literal("tokens").executes(context -> {
                             context.getSource().sendFeedback(Component.translatable("testmcp.tokens",
                                     runtime.session().tokens(), runtime.session().calls(),
@@ -191,7 +214,7 @@ final class TestMcpCommands {
     }
 
     private static Component start(TestMcpRuntime runtime, IntegratedServer server, TriggerStore.Match match) {
-        server.execute(() -> runtime.companion().routine(server, match.trigger(), match.number()));
+        server.execute(() -> runtime.companion().routine(server, match.trigger(), match.slots()));
         return Component.translatable("testmcp.routine.started");
     }
 

@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
+import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.concurrent.CompletableFuture;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
@@ -31,13 +33,17 @@ public class ReflexTask implements Task {
     private static final int STEP_TIMEOUT = 600;
     private static final int ERRAND_TIMEOUT = 12000;
     private static final int DEFAULT_COUNT = 1;
+    private static final int MAX_REPEATS = 64;
     private static final int DROP_DELAY = 10;
     private static final int EAT_TICKS = 40;
     private static final int REPATH_TICKS = 10;
 
     private final Trigger trigger;
     private final Entity target;
-    private final int number;
+    private final Phrases.Slots slots;
+    private final PlaceStore places;
+    private Trigger.Step current;
+    private int repeats;
     private final CompletableFuture<ToolResult> outcome = new CompletableFuture<>();
     private Task errand;
     private BlockPos scene;
@@ -46,8 +52,9 @@ public class ReflexTask implements Task {
     private int ticks;
     private final StringBuilder notes = new StringBuilder();
 
-    ReflexTask(Trigger trigger, Entity target, int number) {
-        this.number = number;
+    ReflexTask(Trigger trigger, Entity target, Phrases.Slots slots, PlaceStore places) {
+        this.slots = slots;
+        this.places = places;
         this.trigger = trigger;
         this.target = target;
     }
@@ -70,7 +77,8 @@ public class ReflexTask implements Task {
 
     @Override
     public String describe() {
-        return "trigger " + trigger.name() + ", action " + trigger.actions().get(index).action();
+        return "trigger " + trigger.name() + ", action "
+                + trigger.actions().get(Math.min(index, trigger.actions().size() - 1)).action();
     }
 
     @Override
@@ -78,7 +86,18 @@ public class ReflexTask implements Task {
         if (scene == null) {
             scene = target == null ? player.blockPosition() : target.blockPosition();
         }
-        Trigger.Step step = trigger.actions().get(index);
+        Trigger.Step raw = trigger.actions().get(index);
+        if (ticks == 0) {
+            if (repeats == 0 && !holds(player, raw.only()) || !holds(player, raw.loop())) {
+                return advance(player);
+            }
+            try {
+                current = resolve(player, raw);
+            } catch (IllegalArgumentException exception) {
+                return ToolResult.fail("step " + (index + 1) + ": " + exception.getMessage());
+            }
+        }
+        Trigger.Step step = current;
         if (ticks++ > (errand == null ? STEP_TIMEOUT : ERRAND_TIMEOUT)) {
             return ToolResult.fail(step.action() + " took too long");
         }
@@ -91,11 +110,47 @@ public class ReflexTask implements Task {
                     + " " + step.item() + ": " + result.text() + ". Done before: " + notes);
         }
         notes.append(step.action()).append(": ").append(result.text()).append("; ");
+        if (raw.loop() != null && holds(player, raw.loop()) && ++repeats < MAX_REPEATS) {
+            reset(player);
+            return null;
+        }
+        return advance(player);
+    }
+
+    private void reset(AiPlayer player) {
         walker = null;
         errand = null;
         ticks = 0;
         Walker.halt(player);
+    }
+
+    private ToolResult advance(AiPlayer player) {
+        reset(player);
+        repeats = 0;
         return ++index < trigger.actions().size() ? null : ToolResult.ok(notes.toString());
+    }
+
+    private static boolean holds(AiPlayer player, Trigger.Condition condition) {
+        return condition == null || TriggerEngine.situation(player, -1).matches(condition);
+    }
+
+    private Trigger.Step resolve(AiPlayer player, Trigger.Step step) {
+        String item = step.item().equals(Phrases.ITEM) ? Items.resolve(slots.item()) : step.item();
+        int x = step.x();
+        int y = step.y();
+        int z = step.z();
+        if (!step.place().isEmpty()) {
+            String name = step.place().equals(Phrases.PLACE) ? slots.place() : step.place();
+            PlaceStore.Place place = places.forWorld(player.level().getServer().getWorldData().getLevelName())
+                    .get(name);
+            if (place == null) {
+                throw new IllegalArgumentException("Unknown place " + name);
+            }
+            x = place.x();
+            y = place.y();
+            z = place.z();
+        }
+        return new Trigger.Step(step.action(), item, step.count(), x, y, z, step.message(), step.deliver());
     }
 
     private ToolResult run(AiPlayer player, Trigger.Step step) {
@@ -121,7 +176,7 @@ public class ReflexTask implements Task {
         if (step.count() > 0) {
             return step.count();
         }
-        return number > 0 ? number : DEFAULT_COUNT;
+        return slots.number() > 0 ? slots.number() : DEFAULT_COUNT;
     }
 
     private ToolResult errand(AiPlayer player, Trigger.Step step) {

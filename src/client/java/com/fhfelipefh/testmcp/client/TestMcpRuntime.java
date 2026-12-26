@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.client.companion.Instincts;
 import com.fhfelipefh.testmcp.trigger.Recorder;
 import com.fhfelipefh.testmcp.client.companion.Companion;
@@ -67,7 +68,8 @@ public final class TestMcpRuntime {
     private long announcedConnection;
     private final Companion companion = new Companion(control,
             new TriggerEngine(new TriggerStore(dataDirectory.resolve("triggers.json")), events,
-                    new Instincts(dataDirectory.resolve("instincts.off"))));
+                    new Instincts(dataDirectory.resolve("instincts.off")),
+                    new PlaceStore(dataDirectory.resolve("places.json"))));
     private final RequestQueue requests = new RequestQueue();
     private final Recorder recorder = new Recorder();
     private McpHttpServer server;

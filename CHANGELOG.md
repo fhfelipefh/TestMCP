@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.10.0] - 2026-12-26
+
+- Phrases accept `{item}` (game names in your language) and `{place}`.
+- Named places: `/testmcp place <name>`, `/testmcp places`, `ai_place_set`, `ai_place_list`.
+- Routine steps accept `if` (run only when) and `while` (repeat while).
+
 ## [0.9.0] - 2026-12-26
 
 - Survival instincts, on by default: eats when hungry, eats a golden apple when hurt, flees when nearly dead and wears the best armor it carries. `/testmcp instincts off` turns them off.

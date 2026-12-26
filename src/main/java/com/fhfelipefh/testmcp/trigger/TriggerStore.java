@@ -1,6 +1,6 @@
 package com.fhfelipefh.testmcp.trigger;
 
-import java.util.OptionalInt;
+import java.util.Comparator;
 import java.util.Optional;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -32,27 +32,30 @@ public class TriggerStore {
         return all().getOrDefault(world, List.of());
     }
 
-    public record Match(Trigger trigger, int number, boolean exact, String phrase) {
+    public record Match(Trigger trigger, Phrases.Slots slots, boolean exact, String phrase) {
     }
 
     private static final double LIKELY = 0.5;
 
     public synchronized Optional<Match> command(String world, String said) {
-        List<Trigger> commands = forWorld(world).stream().filter(Trigger::command).toList();
+        List<Trigger> commands = forWorld(world).stream().filter(Trigger::command)
+                .sorted(Comparator.comparing((Trigger trigger) -> trigger.when().phrases().stream()
+                        .anyMatch(Phrases::open))).toList();
         for (Trigger trigger : commands) {
-            OptionalInt number = Phrases.match(trigger.when().phrases(), said);
-            if (number.isPresent()) {
-                return Optional.of(new Match(trigger, number.getAsInt(), true, said));
+            Optional<Phrases.Slots> slots = Phrases.match(trigger.when().phrases(), said);
+            if (slots.isPresent()) {
+                return Optional.of(new Match(trigger, slots.get(), true, said));
             }
         }
         Match best = null;
         double bestScore = 0;
         for (Trigger trigger : commands) {
-            for (String phrase : trigger.when().phrases()) {
+            for (String phrase : trigger.when().phrases().stream().filter(p -> !Phrases.open(p)).toList()) {
                 double score = Phrases.similarity(phrase, said);
                 if (score >= LIKELY && score > bestScore) {
                     bestScore = score;
-                    best = new Match(trigger, Phrases.number(said).orElse(0), score >= 1, phrase);
+                    best = new Match(trigger, new Phrases.Slots(Phrases.number(said).orElse(0), "", ""), score >= 1,
+                            phrase);
                 }
             }
         }

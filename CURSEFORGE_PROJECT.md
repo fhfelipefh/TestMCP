@@ -45,6 +45,8 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 **Survival instincts:** eating, healing, fleeing and armor without any setup, plus respawn and item recovery after death.
 
+**Parameters and places:** `/ia store 3 oak planks in chest`, named places (`ai_place_set`, `ai_place_list`) and steps with `if` and `while`.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

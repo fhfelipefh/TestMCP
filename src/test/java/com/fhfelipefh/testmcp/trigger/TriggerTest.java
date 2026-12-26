@@ -79,7 +79,7 @@ class TriggerTest {
                 + "\"do\":[{\"action\":\"fell\",\"count\":\"{n}\",\"deliver\":true}]}");
         assertEquals(0, wood.actions().getFirst().count());
         assertTrue(wood.actions().getFirst().deliver());
-        assertEquals(14, Phrases.match(wood.when().phrases(), "Pegue 14 madeiras!").orElseThrow());
+        assertEquals(14, Phrases.match(wood.when().phrases(), "Pegue 14 madeiras!").orElseThrow().number());
         assertTrue(Phrases.match(wood.when().phrases(), "pegue algumas madeiras").isEmpty());
         assertTrue(Phrases.match(List.of(Phrases.normalize("Poção")), "pocao").isPresent());
     }
@@ -97,5 +97,18 @@ class TriggerTest {
         assertEquals("pegue {n} madeiras", routine.when().phrases().getFirst());
         assertEquals(1, routine.actions().size());
         assertEquals(0, routine.actions().getFirst().count());
+    }
+
+    @Test
+    void fillsItemAndPlaceSlotsAndReadsStepConditions() {
+        Phrases.Slots slots = Phrases.match(List.of("guarde {n} {item} no {place}"),
+                "Guarde 3 tábuas de carvalho no baú").orElseThrow();
+        assertEquals("tabuas de carvalho", slots.item());
+        assertEquals("bau", slots.place());
+        Trigger trigger = parse("{\"name\":\"a\",\"when\":{\"type\":\"night\"},\"do\":[{\"action\":\"take\","
+                + "\"item\":\"{item}\",\"place\":\"{place}\",\"if\":{\"type\":\"item_below\",\"target\":\"bread\","
+                + "\"value\":1}}]}");
+        assertEquals("{item}", trigger.actions().getFirst().item());
+        assertEquals("minecraft:bread", trigger.actions().getFirst().only().target());
     }
 }

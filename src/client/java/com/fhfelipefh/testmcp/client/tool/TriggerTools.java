@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
+import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CompletableFuture;
 import java.util.StringJoiner;
@@ -28,7 +30,9 @@ public final class TriggerTools {
                 + TriggerParser.CONDITIONS + ". command runs when the owner types a phrase after /ia; {n} in a phrase "
                 + "is a number, used by steps with count \"{n}\". do is a list of {action, item?, count?, x?, y?, z?, "
                 + "message?, deliver?}, actions " + TriggerParser.ACTIONS + ". mine and collect take the block in item, "
-                + "fill_bucket takes lava or water",
+                + "fill_bucket takes lava or water. Phrases may also use {item} and {place}, used by item \"{item}\" and "
+                + "place \"{place}\". goto, deposit and take accept place instead of x y z. A step may have if (run only when) "
+                + "and while (repeat while), each a state condition",
                 ToolSpec.schema("name!:string", "when!:object", "do!:array", "priority:integer",
                         "cooldown_seconds:integer"), true, Consent.COMPANION, (minecraft, arguments) -> {
                     Trigger trigger = TriggerParser.parse(arguments);
@@ -57,16 +61,30 @@ public final class TriggerTools {
                     return ToolResult.ok(lines.toString());
                 }));
         Tools.inWorld(runtime, "ai_trigger_run", "Run a saved routine now with one call. number fills {n}",
-                ToolSpec.schema("name!:string", "number:integer"), true, Consent.COMPANION,
+                ToolSpec.schema("name!:string", "number:integer", "item:string", "place:string"), true, Consent.COMPANION,
                 (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> engine.store()
                         .forWorld(server.getWorldData().getLevelName()).stream()
                         .filter(trigger -> trigger.name().equals(Tools.text(arguments, "name"))).findFirst()
                         .map(trigger -> runtime.companion().routine(server, trigger,
-                                Tools.integer(arguments, "number", 0)))
+                                new Phrases.Slots(Tools.integer(arguments, "number", 0),
+                                        arguments.has("item") ? Tools.text(arguments, "item") : "",
+                                        arguments.has("place") ? Phrases.normalize(Tools.text(arguments, "place"))
+                                                : "")))
                         .orElseGet(() -> CompletableFuture.completedFuture(
                                 ToolResult.fail("No routine with that name"))))
                         .thenCompose(future -> future.thenApply(result -> result).completeOnTimeout(
                                 ToolResult.ok("Still running"), RUN_WAIT_SECONDS, TimeUnit.SECONDS)));
+        Tools.inWorld(runtime, "ai_place_set", "Name a position of this world, such as home, mine or furnace, so "
+                + "routines can use it", ToolSpec.schema("name!:string", "x!:integer", "y!:integer", "z!:integer"),
+                true, Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
+                    engine.places().put(server.getWorldData().getLevelName(), Tools.text(arguments, "name"),
+                            new PlaceStore.Place(Tools.integer(arguments, "x", 0),
+                                    Tools.integer(arguments, "y", 0), Tools.integer(arguments, "z", 0)));
+                    return ToolResult.ok("Saved");
+                }));
+        Tools.inWorld(runtime, "ai_place_list", "Named positions of this world", ToolSpec.schema(), false,
+                Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft, server ->
+                        ToolResult.ok(GSON.toJson(engine.places().forWorld(server.getWorldData().getLevelName())))));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

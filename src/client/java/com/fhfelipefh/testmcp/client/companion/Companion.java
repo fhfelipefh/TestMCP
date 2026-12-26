@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.Phrases;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
@@ -122,9 +123,9 @@ public class Companion {
         return origin;
     }
 
-    public CompletableFuture<ToolResult> routine(MinecraftServer server, Trigger trigger, int number) {
+    public CompletableFuture<ToolResult> routine(MinecraftServer server, Trigger trigger, Phrases.Slots slots) {
         ToolResult joined = spawn(server);
-        return joined.error() ? CompletableFuture.completedFuture(joined) : triggers.run(trigger, number);
+        return joined.error() ? CompletableFuture.completedFuture(joined) : triggers.run(trigger, slots);
     }
 
     public ToolResult remove(MinecraftServer server, String reason) {
