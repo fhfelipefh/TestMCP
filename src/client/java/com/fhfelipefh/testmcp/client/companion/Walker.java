@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -92,7 +93,7 @@ public class Walker {
         player.setXRot(0);
         player.zza = 1.0F;
         player.xxa = 0.0F;
-        player.setSprinting(path.size() - index > 6);
+        player.setSprinting(player.level().dimension() != Level.NETHER && path.size() - index > 6);
         player.setJumping(player.isInWater() && rise > -0.5
                 || rise > 0.6 && horizontal < 1.4
                 || player.horizontalCollision && player.onGround());

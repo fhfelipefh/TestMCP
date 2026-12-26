@@ -169,8 +169,12 @@ public class Companion {
         } else if (task != null) {
             runTask();
         }
+        if (player.isChangingDimension()) {
+            player.hasChangedDimension();
+        }
         player.connection.resetPosition();
         player.doTick();
+        player.level().getChunkSource().move(player);
     }
 
     private void runTask() {

@@ -21,7 +21,7 @@ public final class TriggerTools {
     public static void register(TestMcpRuntime runtime) {
         TriggerEngine engine = runtime.companion().triggers();
         Tools.inWorld(runtime, "ai_trigger_set", "Create or replace a reflex that your player runs by itself, without "
-                + "you, in this world. when is {type, target?, radius?, value?} with type " + TriggerParser.CONDITIONS
+                + "you, in this world. when is {type, target? (entity id or hostile), radius?, value?, around? (self or owner)} with type " + TriggerParser.CONDITIONS
                 + ". do is a list of {action, item?, count?, x?, y?, z?, message?} with action " + TriggerParser.ACTIONS
                 + ". It pauses the current task and resumes it afterwards. Higher priority interrupts lower. Needs "
                 + "ai_spawn to run. Check results later with ai_trigger_list",

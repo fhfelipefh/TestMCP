@@ -12,9 +12,10 @@ public final class TriggerParser {
 
     public static final String ENTITY_VISIBLE = "entity_visible";
     public static final Set<String> CONDITIONS = Set.of(ENTITY_VISIBLE, "health_below", "food_below", "item_below",
-            "inventory_full", "night", "owner_far", "owner_health_below");
+            "inventory_full", "night", "owner_far", "owner_health_below", "owner_hurt");
+    public static final String HOSTILE = "hostile";
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
-            "flee", "goto_owner", "goto", "deposit", "say");
+            "flee", "goto_owner", "goto", "deposit", "say", "heal_owner");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below");
@@ -39,19 +40,22 @@ public final class TriggerParser {
         }
         require(!steps.isEmpty() && steps.size() <= MAX_STEPS, "do needs 1 to " + MAX_STEPS + " actions");
         return new Trigger(name, condition, List.copyOf(steps), Math.clamp(number(json, "priority", 0), 0, 100),
-                Math.clamp(number(json, "cooldown_seconds", 5), 1, 3600));
+                Math.clamp(number(json, "cooldown_seconds", 5), 0, 3600));
     }
 
     private static Trigger.Condition condition(JsonObject json) {
         String type = text(json, "type", "");
         require(CONDITIONS.contains(type), "Unknown condition, use one of " + CONDITIONS);
-        String target = identifier(text(json, "target", ""));
+        String raw = text(json, "target", "");
+        String target = raw.equals(HOSTILE) ? raw : identifier(raw);
+        String around = text(json, "around", "self");
+        require(around.equals("self") || around.equals("owner"), "around is self or owner");
         require(!type.equals(ENTITY_VISIBLE) && !type.equals("item_below") || !target.isEmpty(),
                 type + " needs target");
         require(!type.equals(ENTITY_VISIBLE) || !target.equals("minecraft:player"), "Players cannot be targeted");
         require(!VALUED.contains(type) || json.has("value"), type + " needs value");
         return new Trigger.Condition(type, target, Math.clamp(number(json, "radius", 16), 2, 32),
-                number(json, "value", 0));
+                number(json, "value", 0), around);
     }
 
     private static Trigger.Step step(JsonObject json, Trigger.Condition condition) {

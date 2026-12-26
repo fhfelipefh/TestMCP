@@ -3,7 +3,7 @@ package com.fhfelipefh.testmcp.trigger;
 import java.util.Map;
 
 public record Situation(float health, int food, Map<String, Integer> items, boolean inventoryFull, boolean night,
-                        double ownerDistance, float ownerHealth) {
+                        double ownerDistance, float ownerHealth, boolean ownerHurt) {
 
     public boolean matches(Trigger.Condition condition) {
         return switch (condition.type()) {
@@ -14,6 +14,7 @@ public record Situation(float health, int food, Map<String, Integer> items, bool
             case "night" -> night;
             case "owner_far" -> ownerDistance > condition.radius();
             case "owner_health_below" -> ownerHealth >= 0 && ownerHealth < condition.value();
+            case "owner_hurt" -> ownerHurt;
             default -> false;
         };
     }

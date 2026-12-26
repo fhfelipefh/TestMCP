@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.5.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.5.0/testmcp-0.5.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.6.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.6.0/testmcp-0.6.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -79,7 +79,7 @@ As notas ficam em `testmcp/notes.json`, persistem entre sessões e aparecem no m
 
 ### Jogador próprio da IA / AI companion (consentimento COMPANION)
 A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
-`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `wait_for_request`, `reply_request`
+`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
 
 Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
 
@@ -105,11 +105,14 @@ Reagir pela IA é lento e gasta tokens. Com um gatilho ela pensa uma vez e o mod
 }
 ```
 
-- Condições: `entity_visible`, `health_below`, `food_below`, `item_below`, `inventory_full`, `night`, `owner_far`, `owner_health_below`.
-- Ações: `equip`, `attack`, `collect_drops`, `give_owner`, `eat`, `flee`, `goto_owner`, `goto`, `deposit`, `say`.
+- Condições: `entity_visible`, `health_below`, `food_below`, `item_below`, `inventory_full`, `night`, `owner_far`, `owner_health_below`, `owner_hurt`.
+- Ações: `equip`, `attack`, `collect_drops`, `give_owner`, `eat`, `flee`, `goto_owner`, `goto`, `deposit`, `say`, `heal_owner` (precisa de poção de cura arremessável).
+- Para proteger você: `"when": {"type": "entity_visible", "target": "hostile", "around": "owner"}` com `"cooldown_seconds": 0`.
 - O gatilho pausa a tarefa atual e ela continua depois. `priority` decide qual interrompe qual e `cooldown_seconds` evita repetição.
 - São apenas dados: nenhum código é executado. F8, somente leitura e retirar a permissão param tudo, e jogadores nunca são alvo.
 - No jogo: `/testmcp triggers` lista e `/testmcp untrigger <nome>` apaga.
+
+Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poção de cura em mim`, `/ia mate os inimigos ao meu redor enquanto eu minero`, `/ia pegue 14 madeiras e me entregue`, `/ia minere um ferro`, `/ia traga um balde de lava do nether e ponha na fornalha`. Mods podem trocar receitas (o SandStorm, por exemplo, exige um Núcleo de Dados Antigo para as picaretas).
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

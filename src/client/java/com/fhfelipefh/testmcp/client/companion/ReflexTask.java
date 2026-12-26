@@ -9,6 +9,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -81,6 +84,7 @@ public class ReflexTask implements Task {
             case "collect_drops" -> collect(player, step);
             case "give_owner" -> give(player, step);
             case "eat" -> eat(player, step);
+            case "heal_owner" -> heal(player);
             case "flee" -> flee(player);
             case "goto_owner" -> approach(player, owner(player), NEAR_OWNER);
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
@@ -162,6 +166,33 @@ public class ReflexTask implements Task {
         ItemStack food = player.getMainHandItem();
         player.gameMode.useItem(player, player.level(), food, InteractionHand.MAIN_HAND);
         return player.isUsingItem() ? null : ToolResult.ok("not hungry");
+    }
+
+    private ToolResult heal(AiPlayer player) {
+        ServerPlayer owner = owner(player);
+        ToolResult moved = approach(player, owner, NEAR_OWNER);
+        if (moved == null || moved.error()) {
+            return moved;
+        }
+        if (!Items.hold(player, ReflexTask::healing)) {
+            return ToolResult.fail("no splash healing potion in the inventory");
+        }
+        Actions.face(player, owner.position());
+        player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+        return ToolResult.ok("threw a healing potion");
+    }
+
+    private static boolean healing(ItemStack stack) {
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+        if (contents == null || !Items.id(stack.getItem()).equals("minecraft:splash_potion")) {
+            return false;
+        }
+        for (MobEffectInstance effect : contents.getAllEffects()) {
+            if (effect.is(MobEffects.INSTANT_HEALTH)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private ToolResult flee(AiPlayer player) {

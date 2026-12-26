@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.6.0] - 2026-12-26
+
+- New tools: `ai_fell` (whole trees, delivery to the owner), `ai_mine` (ore, tunnelling, crafts a stone pickaxe or points to a chest), `ai_portal` (nearest nether portal), `ai_fill_bucket` (lava or water).
+- Triggers: `owner_hurt` condition, `heal_owner` action (splash healing potion), `hostile` target and `around: owner` to guard the owner.
+- Safer walking: keeps away from lava edges and magma blocks, no sprinting in the Nether.
+- Crafting failures now show the recipe the game actually uses, including modded ones.
+
 ## [0.5.0] - 2026-12-26
 
 - AI triggers: the AI defines a reaction once and the mod runs it by itself (`ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`, `/testmcp triggers`, `/testmcp untrigger`).

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Comparator;
@@ -47,6 +48,7 @@ public class TriggerEngine {
     private final Map<String, Stats> stats = new HashMap<>();
     private final Map<String, Long> blockedUntil = new HashMap<>();
     private ReflexTask reflex;
+    private float ownerHealth = -1;
     private long now;
 
     public TriggerEngine(TriggerStore store, EventLog events) {
@@ -106,10 +108,8 @@ public class TriggerEngine {
         String world = player.level().getServer().getWorldData().getLevelName();
         List<Trigger> triggers = store.forWorld(world).stream()
                 .sorted(Comparator.comparingInt(Trigger::priority).reversed()).toList();
-        if (triggers.isEmpty()) {
-            return;
-        }
         Situation situation = situation(player);
+        ownerHealth = situation.ownerHealth();
         for (Trigger trigger : triggers) {
             if (reflex != null && trigger.priority() <= reflex.trigger().priority()) {
                 return;
@@ -155,21 +155,26 @@ public class TriggerEngine {
     }
 
     private static Entity visible(AiPlayer player, Trigger.Condition condition) {
-        return player.level().getEntities(player, player.getBoundingBox().inflate(condition.radius()),
+        ServerPlayer owner = Companion.owner(player.level().getServer());
+        LivingEntity center = "owner".equals(condition.around()) && owner != null && owner.level() == player.level()
+                ? owner : player;
+        return player.level().getEntities(player, center.getBoundingBox().inflate(condition.radius()),
                         entity -> entity instanceof LivingEntity living && living.isAlive()
                                 && !(entity instanceof Player)
-                                && BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString()
-                                .equals(condition.target())
-                                && player.distanceTo(entity) <= condition.radius()
-                                && player.hasLineOfSight(entity)).stream()
+                                && (condition.target().equals(TriggerParser.HOSTILE) ? entity instanceof Enemy
+                                : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString()
+                                .equals(condition.target()))
+                                && center.distanceTo(entity) <= condition.radius()
+                                && center.hasLineOfSight(entity)).stream()
                 .min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
     }
 
-    private static Situation situation(AiPlayer player) {
+    private Situation situation(AiPlayer player) {
         ServerPlayer owner = Companion.owner(player.level().getServer());
         boolean sameLevel = owner != null && owner.level() == player.level();
         return new Situation(player.getHealth(), player.getFoodData().getFoodLevel(), Items.contents(player),
                 player.getInventory().getFreeSlot() < 0, player.level().isDarkOutside(),
-                sameLevel ? player.distanceTo(owner) : 0, owner == null ? -1 : owner.getHealth());
+                sameLevel ? player.distanceTo(owner) : 0, owner == null ? -1 : owner.getHealth(),
+                owner != null && owner.getHealth() < ownerHealth);
     }
 }

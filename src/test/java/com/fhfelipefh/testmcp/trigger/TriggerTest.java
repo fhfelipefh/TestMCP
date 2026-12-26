@@ -42,11 +42,23 @@ class TriggerTest {
 
     @Test
     void matchesStateConditions() {
-        Situation situation = new Situation(8, 20, Map.of("minecraft:bread", 2), false, true, 30, 20);
-        assertTrue(situation.matches(new Trigger.Condition("health_below", "", 16, 10)));
-        assertTrue(situation.matches(new Trigger.Condition("item_below", "minecraft:bread", 16, 3)));
-        assertTrue(situation.matches(new Trigger.Condition("owner_far", "", 16, 0)));
-        assertFalse(situation.matches(new Trigger.Condition("food_below", "", 16, 10)));
+        Situation situation = new Situation(8, 20, Map.of("minecraft:bread", 2), false, true, 30, 20, true);
+        assertTrue(situation.matches(new Trigger.Condition("health_below", "", 16, 10, "self")));
+        assertTrue(situation.matches(new Trigger.Condition("item_below", "minecraft:bread", 16, 3, "self")));
+        assertTrue(situation.matches(new Trigger.Condition("owner_far", "", 16, 0, "self")));
+        assertFalse(situation.matches(new Trigger.Condition("food_below", "", 16, 10, "self")));
+    }
+
+    @Test
+    void acceptsHostilesAroundTheOwnerAndOwnerDamage() {
+        Trigger guard = parse("{\"name\":\"guard\",\"when\":{\"type\":\"entity_visible\",\"target\":\"hostile\","
+                + "\"around\":\"owner\"},\"cooldown_seconds\":0,\"do\":[{\"action\":\"attack\"}]}");
+        assertEquals("hostile", guard.when().target());
+        assertEquals("owner", guard.when().around());
+        assertEquals(0, guard.cooldownSeconds());
+        assertTrue(new Situation(20, 20, Map.of(), false, false, 0, 10, true)
+                .matches(parse("{\"name\":\"heal\",\"when\":{\"type\":\"owner_hurt\"},"
+                        + "\"do\":[{\"action\":\"heal_owner\"}]}").when()));
     }
 
     @Test

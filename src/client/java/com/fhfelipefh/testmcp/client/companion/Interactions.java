@@ -8,6 +8,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.LinkedHashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 public final class Interactions {
 
@@ -32,9 +39,13 @@ public final class Interactions {
                 .anyMatch(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE));
         int before = Items.count(player, item);
         boolean needsTable = false;
+        Set<String> wanted = new LinkedHashSet<>();
         for (Recipes.Recipe recipe : Recipes.crafting(player.level().getServer())) {
             if (recipe.sample().getItem() != item && !recipe.id().endsWith(Items.id(item).split(":")[1])) {
                 continue;
+            }
+            if (recipe.sample().getItem() == item) {
+                wanted.add(ingredients(recipe));
             }
             if (recipe.needsTable() && !table) {
                 needsTable = true;
@@ -52,7 +63,13 @@ public final class Interactions {
         }
         return ToolResult.fail("Crafted " + made + " of " + count
                 + (needsTable ? ", a recipe needs a crafting table within 4 blocks" : ", missing ingredients")
-                + ". Inventory: " + Items.contents(player));
+                + ". Recipes in this game: " + wanted + ". Inventory: " + Items.contents(player));
+    }
+
+    private static String ingredients(Recipes.Recipe recipe) {
+        return recipe.slots().stream().flatMap(Optional::stream)
+                .map(slot -> slot.items().findFirst().map(holder -> Items.id(holder.value())).orElse("?"))
+                .collect(Collectors.groupingBy(id -> id, TreeMap::new, Collectors.counting())).toString();
     }
 
     public static ToolResult give(AiPlayer player, Player owner, Item item, int count) {
@@ -64,7 +81,10 @@ public final class Interactions {
         while (given < count && Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == item)) {
             ItemStack held = player.getMainHandItem();
             int amount = Math.min(held.getCount(), count - given);
-            player.drop(held.split(amount), false, Prediction.SERVER_ONLY);
+            ItemEntity tossed = player.drop(held.split(amount), false, Prediction.SERVER_ONLY);
+            if (tossed != null) {
+                tossed.setTarget(owner.getUUID());
+            }
             given += amount;
         }
         return given > 0 ? ToolResult.ok("Tossed " + given) : ToolResult.fail("You do not have that item");

@@ -33,6 +33,10 @@ public class BreakTask implements Task {
                 && center.distanceTo(new Vec3(cell.x() + 0.5, cell.y() + EYE, cell.z() + 0.5)) <= REACH, aim);
     }
 
+    BlockPos target() {
+        return target;
+    }
+
     @Override
     public void resume() {
         walker = reaching(target);

@@ -3,6 +3,10 @@ package com.fhfelipefh.testmcp.client.tool;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.companion.AiPlayer;
 import com.fhfelipefh.testmcp.client.companion.BreakTask;
+import com.fhfelipefh.testmcp.client.companion.FellTask;
+import com.fhfelipefh.testmcp.client.companion.MineTask;
+import com.fhfelipefh.testmcp.client.companion.PortalTask;
+import com.fhfelipefh.testmcp.client.companion.BucketTask;
 import com.fhfelipefh.testmcp.client.companion.BuildTask;
 import com.fhfelipefh.testmcp.client.companion.CollectTask;
 import com.fhfelipefh.testmcp.client.companion.Companion;
@@ -97,6 +101,20 @@ public final class CompanionTools {
                 + "true. Survival uses inventory items",
                 ToolSpec.schema("blocks:array", "fills:array", "replace:boolean"),
                 arguments -> new BuildTask(placements(arguments), Tools.flag(arguments, "replace")));
+        task(runtime, "ai_fell", "Cut down whole natural trees, leaving no floating logs, until count logs are "
+                + "gathered. deliver true brings them to the owner",
+                ToolSpec.schema("count!:integer", "deliver:boolean"),
+                arguments -> new FellTask(Math.clamp(Tools.integer(arguments, "count", 1), 1, 256),
+                        Tools.flag(arguments, "deliver")));
+        task(runtime, "ai_mine", "Mine count ore blocks, digging a tunnel to buried ones. Crafts a stone pickaxe if "
+                + "needed, otherwise says which chest has one",
+                ToolSpec.schema("block!:string", "count:integer"),
+                arguments -> new MineTask(Items.block(Tools.text(arguments, "block")),
+                        Math.clamp(Tools.integer(arguments, "count", 1), 1, 64)));
+        task(runtime, "ai_portal", "Walk into the nearest nether portal and go to the other dimension",
+                ToolSpec.schema(), arguments -> new PortalTask());
+        task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
+                ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
         act(runtime, "ai_craft", "Craft count of an item from your inventory. 3x3 recipes need a crafting table near",
                 ToolSpec.schema("item!:string", "count:integer"), true,
                 (player, arguments) -> Interactions.craft(player, Items.item(Tools.text(arguments, "item")),
