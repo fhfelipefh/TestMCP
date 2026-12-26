@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.5.0] - 2026-12-26
+
+- AI triggers: the AI defines a reaction once and the mod runs it by itself (`ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`, `/testmcp triggers`, `/testmcp untrigger`).
+- Triggers pause the current task and resume it afterwards.
+- Fixed the builder stalling when out of blocks or standing in the last gap, and the missing block count in its report.
+
 ## [0.4.0] - 2026-12-25
 
 - Jogador próprio da IA (`IA_TestMCP`) em mundo single player ou LAN, com consentimento na tela F9.
