@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.path.PathFinder;
@@ -109,6 +110,11 @@ public class Companion {
             }
         }
         return origin;
+    }
+
+    public CompletableFuture<ToolResult> routine(MinecraftServer server, Trigger trigger, int number) {
+        ToolResult joined = spawn(server);
+        return joined.error() ? CompletableFuture.completedFuture(joined) : triggers.run(trigger, number);
     }
 
     public ToolResult remove(MinecraftServer server, String reason) {

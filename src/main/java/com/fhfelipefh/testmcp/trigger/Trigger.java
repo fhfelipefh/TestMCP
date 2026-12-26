@@ -4,9 +4,21 @@ import java.util.List;
 
 public record Trigger(String name, Condition when, List<Step> actions, int priority, int cooldownSeconds) {
 
-    public record Condition(String type, String target, int radius, int value, String around) {
+    public record Condition(String type, String target, int radius, int value, String around, List<String> phrases) {
+
+        public Condition {
+            phrases = phrases == null ? List.of() : List.copyOf(phrases);
+        }
+
+        public Condition(String type, String target, int radius, int value, String around) {
+            this(type, target, radius, value, around, List.of());
+        }
     }
 
-    public record Step(String action, String item, int count, int x, int y, int z, String message) {
+    public record Step(String action, String item, int count, int x, int y, int z, String message, boolean deliver) {
+    }
+
+    public boolean command() {
+        return when.type().equals(TriggerParser.COMMAND);
     }
 }

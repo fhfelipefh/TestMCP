@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 public class McpHttpServer implements AutoCloseable {
 
     public static final String PATH = "/mcp";
+    private static final String COMPANION_PATH = PATH + "/companion";
     private static final int MAX_BODY = 1 << 20;
 
     private final HttpServer server;
@@ -71,7 +72,8 @@ public class McpHttpServer implements AutoCloseable {
                 exchange.sendResponseHeaders(413, -1);
                 return;
             }
-            Optional<String> response = protocol.handle(new String(body, StandardCharsets.UTF_8));
+            Optional<String> response = protocol.handle(new String(body, StandardCharsets.UTF_8),
+                    exchange.getRequestURI().getPath().equals(COMPANION_PATH));
             if (response.isEmpty()) {
                 exchange.sendResponseHeaders(202, -1);
                 return;

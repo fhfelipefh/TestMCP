@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.trigger;
 
+import java.util.OptionalInt;
+import java.util.Optional;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -28,6 +30,21 @@ public class TriggerStore {
 
     public synchronized List<Trigger> forWorld(String world) {
         return all().getOrDefault(world, List.of());
+    }
+
+    public record Match(Trigger trigger, int number) {
+    }
+
+    public synchronized Optional<Match> command(String world, String said) {
+        for (Trigger trigger : forWorld(world)) {
+            if (trigger.command()) {
+                OptionalInt number = Phrases.match(trigger.when().phrases(), said);
+                if (number.isPresent()) {
+                    return Optional.of(new Match(trigger, number.getAsInt()));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     public synchronized void put(String world, Trigger trigger) {

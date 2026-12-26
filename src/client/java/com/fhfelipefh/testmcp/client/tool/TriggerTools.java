@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CompletableFuture;
+import java.util.StringJoiner;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.companion.TriggerEngine;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -8,23 +11,24 @@ import com.fhfelipefh.testmcp.security.Consent;
 import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 public final class TriggerTools {
 
     private static final Gson GSON = new Gson();
+
+    private static final int RUN_WAIT_SECONDS = 45;
 
     private TriggerTools() {
     }
 
     public static void register(TestMcpRuntime runtime) {
         TriggerEngine engine = runtime.companion().triggers();
-        Tools.inWorld(runtime, "ai_trigger_set", "Create or replace a reflex that your player runs by itself, without "
-                + "you, in this world. when is {type, target? (entity id or hostile), radius?, value?, around? (self or owner)} with type " + TriggerParser.CONDITIONS
-                + ". do is a list of {action, item?, count?, x?, y?, z?, message?} with action " + TriggerParser.ACTIONS
-                + ". It pauses the current task and resumes it afterwards. Higher priority interrupts lower. Needs "
-                + "ai_spawn to run. Check results later with ai_trigger_list",
+        Tools.inWorld(runtime, "ai_trigger_set", "Save a reflex or routine that runs without you and costs no "
+                + "tokens. when {type, target?, radius?, value?, around? self|owner, phrases?}, types "
+                + TriggerParser.CONDITIONS + ". command runs when the owner types a phrase after /ia; {n} in a phrase "
+                + "is a number, used by steps with count \"{n}\". do is a list of {action, item?, count?, x?, y?, z?, "
+                + "message?, deliver?}, actions " + TriggerParser.ACTIONS + ". mine and collect take the block in item, "
+                + "fill_bucket takes lava or water",
                 ToolSpec.schema("name!:string", "when!:object", "do!:array", "priority:integer",
                         "cooldown_seconds:integer"), true, Consent.COMPANION, (minecraft, arguments) -> {
                     Trigger trigger = TriggerParser.parse(arguments);
@@ -34,23 +38,35 @@ public final class TriggerTools {
                         return ToolResult.ok("Trigger " + trigger.name() + " saved");
                     });
                 });
-        Tools.inWorld(runtime, "ai_trigger_list", "List the triggers of this world with how often they fired and the "
-                + "last result", ToolSpec.schema(), false, Consent.COMPANION,
-                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
-                    JsonArray list = new JsonArray();
+        Tools.inWorld(runtime, "ai_trigger_list", "One line per routine: name, condition, runs, failures, last "
+                + "result. name returns its full definition", ToolSpec.schema("name:string"), false,
+                Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
+                    StringJoiner lines = new StringJoiner(System.lineSeparator());
+                    lines.setEmptyValue("No routines");
                     for (Trigger trigger : engine.store().forWorld(server.getWorldData().getLevelName())) {
-                        JsonObject entry = GSON.toJsonTree(trigger).getAsJsonObject();
+                        if (arguments.has("name")) {
+                            if (trigger.name().equals(Tools.text(arguments, "name"))) {
+                                return ToolResult.ok(GSON.toJson(trigger));
+                            }
+                            continue;
+                        }
                         TriggerEngine.Stats stats = engine.stats(trigger.name());
-                        entry.addProperty("fired", stats.fired());
-                        entry.addProperty("failed", stats.failed());
-                        entry.addProperty("lastResult", stats.last());
-                        list.add(entry);
+                        lines.add(trigger.name() + " | " + trigger.when().type() + " | " + stats.fired() + " | "
+                                + stats.failed() + " | " + stats.last());
                     }
-                    JsonObject json = new JsonObject();
-                    json.addProperty("running", engine.active());
-                    json.add("triggers", list);
-                    return ToolResult.json(json);
+                    return ToolResult.ok(lines.toString());
                 }));
+        Tools.inWorld(runtime, "ai_trigger_run", "Run a saved routine now with one call. number fills {n}",
+                ToolSpec.schema("name!:string", "number:integer"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> engine.store()
+                        .forWorld(server.getWorldData().getLevelName()).stream()
+                        .filter(trigger -> trigger.name().equals(Tools.text(arguments, "name"))).findFirst()
+                        .map(trigger -> runtime.companion().routine(server, trigger,
+                                Tools.integer(arguments, "number", 0)))
+                        .orElseGet(() -> CompletableFuture.completedFuture(
+                                ToolResult.fail("No routine with that name"))))
+                        .thenCompose(future -> future.thenApply(result -> result).completeOnTimeout(
+                                ToolResult.ok("Still running"), RUN_WAIT_SECONDS, TimeUnit.SECONDS)));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

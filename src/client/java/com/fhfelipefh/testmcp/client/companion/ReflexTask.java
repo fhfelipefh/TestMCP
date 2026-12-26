@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.concurrent.CompletableFuture;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.trigger.Trigger;
@@ -28,25 +29,43 @@ public class ReflexTask implements Task {
     private static final double NEAR_OWNER = 3.0;
     private static final double DROP_RADIUS = 8.0;
     private static final int STEP_TIMEOUT = 600;
+    private static final int ERRAND_TIMEOUT = 12000;
+    private static final int DEFAULT_COUNT = 1;
     private static final int DROP_DELAY = 10;
     private static final int EAT_TICKS = 40;
     private static final int REPATH_TICKS = 10;
 
     private final Trigger trigger;
     private final Entity target;
+    private final int number;
+    private final CompletableFuture<ToolResult> outcome = new CompletableFuture<>();
+    private Task errand;
     private BlockPos scene;
     private Walker walker;
     private int index;
     private int ticks;
     private final StringBuilder notes = new StringBuilder();
 
-    ReflexTask(Trigger trigger, Entity target) {
+    ReflexTask(Trigger trigger, Entity target, int number) {
+        this.number = number;
         this.trigger = trigger;
         this.target = target;
     }
 
     Trigger trigger() {
         return trigger;
+    }
+
+    CompletableFuture<ToolResult> outcome() {
+        return outcome;
+    }
+
+    @Override
+    public void resume() {
+        walker = null;
+        if (errand != null) {
+            errand.resume();
+        }
     }
 
     @Override
@@ -60,7 +79,7 @@ public class ReflexTask implements Task {
             scene = target == null ? player.blockPosition() : target.blockPosition();
         }
         Trigger.Step step = trigger.actions().get(index);
-        if (ticks++ > STEP_TIMEOUT) {
+        if (ticks++ > (errand == null ? STEP_TIMEOUT : ERRAND_TIMEOUT)) {
             return ToolResult.fail(step.action() + " took too long");
         }
         ToolResult result = run(player, step);
@@ -72,6 +91,7 @@ public class ReflexTask implements Task {
         }
         notes.append(step.action()).append(": ").append(result.text()).append("; ");
         walker = null;
+        errand = null;
         ticks = 0;
         Walker.halt(player);
         return ++index < trigger.actions().size() ? null : ToolResult.ok(notes.toString());
@@ -89,8 +109,30 @@ public class ReflexTask implements Task {
             case "goto_owner" -> approach(player, owner(player), NEAR_OWNER);
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket" -> errand(player, step);
+            case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
         };
+    }
+
+    private int count(Trigger.Step step) {
+        if (step.count() > 0) {
+            return step.count();
+        }
+        return number > 0 ? number : DEFAULT_COUNT;
+    }
+
+    private ToolResult errand(AiPlayer player, Trigger.Step step) {
+        if (errand == null) {
+            errand = switch (step.action()) {
+                case "fell" -> new FellTask(Math.min(count(step), 256), step.deliver());
+                case "mine" -> new MineTask(Items.block(step.item()), Math.min(count(step), 64));
+                case "collect" -> new CollectTask(Items.block(step.item()), Math.min(count(step), 256));
+                case "fill_bucket" -> new BucketTask(step.item().substring(step.item().indexOf(':') + 1));
+                default -> new PortalTask();
+            };
+        }
+        return errand.tick(player);
     }
 
     private static ServerPlayer owner(AiPlayer player) {
@@ -151,7 +193,7 @@ public class ReflexTask implements Task {
         if (moved == null || moved.error()) {
             return moved;
         }
-        return Interactions.give(player, owner(player), Items.item(step.item()), step.count());
+        return Interactions.give(player, owner(player), Items.item(step.item()), count(step));
     }
 
     private ToolResult eat(AiPlayer player, Trigger.Step step) {
@@ -223,7 +265,7 @@ public class ReflexTask implements Task {
             }
             return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("cannot reach the chest") : null;
         }
-        return Interactions.container(player, chest, "put", Items.item(step.item()), step.count());
+        return Interactions.container(player, chest, "put", Items.item(step.item()), count(step));
     }
 
     private static ToolResult say(AiPlayer player, Trigger.Step step) {

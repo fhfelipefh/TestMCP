@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.trigger;
 
+import java.util.List;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -70,5 +71,16 @@ class TriggerTest {
         assertTrue(reopened.forWorld("other").isEmpty());
         assertTrue(reopened.remove("world", "hunter"));
         assertTrue(new TriggerStore(file).forWorld("world").isEmpty());
+    }
+
+    @Test
+    void matchesSpokenPhrasesWithNumbersAndFillsTheStepCount() {
+        Trigger wood = parse("{\"name\":\"wood\",\"when\":{\"type\":\"command\",\"phrases\":[\"pegue {n} madeiras\"]},"
+                + "\"do\":[{\"action\":\"fell\",\"count\":\"{n}\",\"deliver\":true}]}");
+        assertEquals(0, wood.actions().getFirst().count());
+        assertTrue(wood.actions().getFirst().deliver());
+        assertEquals(14, Phrases.match(wood.when().phrases(), "Pegue 14 madeiras!").orElseThrow());
+        assertTrue(Phrases.match(wood.when().phrases(), "pegue algumas madeiras").isEmpty());
+        assertTrue(Phrases.match(List.of(Phrases.normalize("Poção")), "pocao").isPresent());
     }
 }

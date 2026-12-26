@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import java.util.stream.Collectors;
+import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.companion.AiPlayer;
 import com.fhfelipefh.testmcp.client.companion.BreakTask;
@@ -142,7 +144,9 @@ public final class CompanionTools {
                 false, Consent.COMPANION, (minecraft, arguments) -> runtime.requests()
                         .take(TimeUnit.SECONDS.toMillis(Math.clamp(
                                 Tools.integer(arguments, "wait_seconds", WAIT_SECONDS), 1, WAIT_SECONDS)))
-                        .thenApply(text -> ToolResult.ok(text.isEmpty() ? "No request yet, call again" : text)));
+                        .thenCompose(text -> text.isEmpty()
+                        ? Tools.done(ToolResult.ok("No request yet, call again"))
+                        : onServer(minecraft, server -> ToolResult.ok(text + brief(server, companion)))));
         Tools.inWorld(runtime, "reply_request", "Answer the owner, shown only on their screen",
                 ToolSpec.schema("message!:string"), true, Consent.COMPANION, (minecraft, arguments) -> {
                     minecraft.player.sendSystemMessage(Component.translatable("testmcp.companion.reply",
@@ -237,6 +241,17 @@ public final class CompanionTools {
                 }
             }
         }
+    }
+
+    private static String brief(MinecraftServer server, Companion companion) {
+        ServerPlayer owner = Companion.owner(server);
+        AiPlayer player = companion.player();
+        String you = player == null ? "not spawned" : "hp " + Math.round(player.getHealth()) + " food "
+                + player.getFoodData().getFoodLevel() + " at " + player.blockPosition().toShortString();
+        String routines = companion.triggers().store().forWorld(server.getWorldData().getLevelName()).stream()
+                .map(Trigger::name).collect(Collectors.joining(","));
+        return " [you " + you + "; owner at " + (owner == null ? "?" : owner.blockPosition().toShortString())
+                + "; routines " + (routines.isEmpty() ? "none" : routines) + "]";
     }
 
     private static ToolResult status(MinecraftServer server, Companion companion) {

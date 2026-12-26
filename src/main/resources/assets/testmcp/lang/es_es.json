@@ -37,5 +37,7 @@
   "testmcp.trigger.removed": "[TestMCP] Disparador eliminado",
   "testmcp.trigger.missing": "[TestMCP] No hay disparador con ese nombre",
   "testmcp.trigger.none": "[TestMCP] No hay disparadores en este mundo",
-  "testmcp.trigger.line": "[TestMCP] %s: cuando %s %s, activado %s veces"
+  "testmcp.trigger.line": "[TestMCP] %s: cuando %s %s, activado %s veces",
+  "testmcp.routine.started": "[TestMCP] Ejecutando tu rutina guardada",
+  "testmcp.tokens": "[TestMCP] La IA usó unos %s tokens en %s llamadas; %s rutinas se ejecutaron sin IA"
 }

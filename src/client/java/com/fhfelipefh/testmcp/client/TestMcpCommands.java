@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client;
 
+import java.util.Optional;
+import com.fhfelipefh.testmcp.trigger.TriggerStore;
 import com.fhfelipefh.testmcp.client.companion.AiPlayer;
 import com.fhfelipefh.testmcp.client.companion.TriggerEngine;
 import com.fhfelipefh.testmcp.memory.NoteStore;
@@ -74,6 +76,12 @@ final class TestMcpCommands {
                             }, runtime);
                             return 1;
                         }))
+                        .then(literal("tokens").executes(context -> {
+                            context.getSource().sendFeedback(Component.translatable("testmcp.tokens",
+                                    runtime.session().tokens(), runtime.session().calls(),
+                                    runtime.companion().triggers().localRuns()));
+                            return 1;
+                        }))
                         .then(literal("untrigger").then(argument("name", StringArgumentType.word()).executes(context -> {
                             String name = StringArgumentType.getString(context, "name");
                             onTriggers((triggers, world, player) -> {
@@ -126,9 +134,24 @@ final class TestMcpCommands {
         }
     }
 
+    private static boolean routine(TestMcpRuntime runtime, String text) {
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        if (server == null || runtime.control().paused() || runtime.control().readOnly()) {
+            return false;
+        }
+        Optional<TriggerStore.Match> match = runtime.companion().triggers().store()
+                .command(server.getWorldData().getLevelName(), text);
+        match.ifPresent(found -> server.execute(() -> runtime.companion()
+                .routine(server, found.trigger(), found.number())));
+        return match.isPresent();
+    }
+
     private static String request(TestMcpRuntime runtime, String text) {
         if (!runtime.control().granted(Consent.COMPANION)) {
             return "testmcp.companion.consent";
+        }
+        if (routine(runtime, text)) {
+            return "testmcp.routine.started";
         }
         if (runtime.requests().offer(text)) {
             return "testmcp.companion.sent";

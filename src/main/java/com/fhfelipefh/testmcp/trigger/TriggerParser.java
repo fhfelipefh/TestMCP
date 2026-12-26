@@ -11,15 +11,17 @@ import java.util.regex.Pattern;
 public final class TriggerParser {
 
     public static final String ENTITY_VISIBLE = "entity_visible";
+    public static final String COMMAND = "command";
     public static final Set<String> CONDITIONS = Set.of(ENTITY_VISIBLE, "health_below", "food_below", "item_below",
-            "inventory_full", "night", "owner_far", "owner_health_below", "owner_hurt");
+            "inventory_full", "night", "owner_far", "owner_health_below", "owner_hurt", COMMAND);
     public static final String HOSTILE = "hostile";
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
-            "flee", "goto_owner", "goto", "deposit", "say", "heal_owner");
+            "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below");
-    private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit");
+    private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit", "mine", "collect",
+            "craft", "fill_bucket");
     private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit");
     private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
     private static final int MAX_STEPS = 10;
@@ -54,8 +56,15 @@ public final class TriggerParser {
                 type + " needs target");
         require(!type.equals(ENTITY_VISIBLE) || !target.equals("minecraft:player"), "Players cannot be targeted");
         require(!VALUED.contains(type) || json.has("value"), type + " needs value");
+        List<String> phrases = new ArrayList<>();
+        if (json.has("phrases")) {
+            json.getAsJsonArray("phrases").forEach(phrase -> phrases.add(Phrases.normalize(phrase.getAsString())));
+        }
+        phrases.removeIf(String::isEmpty);
+        require(!type.equals(COMMAND) || !phrases.isEmpty() && phrases.size() <= MAX_STEPS,
+                "command needs 1 to " + MAX_STEPS + " phrases");
         return new Trigger.Condition(type, target, Math.clamp(number(json, "radius", 16), 2, 32),
-                number(json, "value", 0), around);
+                number(json, "value", 0), around, phrases);
     }
 
     private static Trigger.Step step(JsonObject json, Trigger.Condition condition) {
@@ -69,9 +78,14 @@ public final class TriggerParser {
                 "attack only works with an entity_visible condition");
         String message = text(json, "message", "");
         require(!action.equals("say") || !message.isEmpty(), "say needs message");
-        return new Trigger.Step(action, item, Math.clamp(number(json, "count", 2304), 1, 2304), number(json, "x", 0),
+        boolean spoken = json.has("count") && json.get("count").getAsString().equals(Phrases.NUMBER);
+        int fallback = action.equals("fell") || action.equals("mine") || action.equals("collect")
+                || action.equals("craft") ? 1 : 2304;
+        return new Trigger.Step(action, item, spoken ? 0 : Math.clamp(number(json, "count", fallback), 1, 2304),
+                number(json, "x", 0),
                 number(json, "y", 0), number(json, "z", 0),
-                message.substring(0, Math.min(message.length(), MAX_MESSAGE)));
+                message.substring(0, Math.min(message.length(), MAX_MESSAGE)),
+                json.has("deliver") && json.get("deliver").getAsBoolean());
     }
 
     private static String identifier(String id) {

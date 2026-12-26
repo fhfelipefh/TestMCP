@@ -37,5 +37,7 @@
   "testmcp.trigger.removed": "[TestMCP] Trigger deleted",
   "testmcp.trigger.missing": "[TestMCP] No trigger with that name",
   "testmcp.trigger.none": "[TestMCP] No triggers in this world",
-  "testmcp.trigger.line": "[TestMCP] %s: when %s %s, fired %s times"
+  "testmcp.trigger.line": "[TestMCP] %s: when %s %s, fired %s times",
+  "testmcp.routine.started": "[TestMCP] Running your saved routine",
+  "testmcp.tokens": "[TestMCP] AI used about %s tokens in %s calls; %s routines ran without AI"
 }

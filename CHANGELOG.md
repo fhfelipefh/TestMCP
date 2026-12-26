@@ -1,5 +1,16 @@
 # Changelog - TestMCP
 
+## [0.7.0] - 2026-12-26
+
+Spend fewer AI tokens.
+
+- Phrase routines: a trigger of type `command` runs when the owner types `/ia <phrase>`, with no model call. `{n}` carries a number.
+- Routines can chain `fell`, `mine`, `collect`, `craft`, `portal` and `fill_bucket`, and are resumed after a reflex interrupts them.
+- New tool `ai_trigger_run`; `ai_trigger_list` answers with one line per routine.
+- `wait_for_request` includes a short state, so no extra status call is needed.
+- Lighter tool list at `/mcp/companion` (25 tools, less than half the size).
+- `/testmcp tokens` shows estimated usage and how many routines ran without AI.
+
 ## [0.6.0] - 2026-12-26
 
 - New tools: `ai_fell` (whole trees, delivery to the owner), `ai_mine` (ore, tunnelling, crafts a stone pickaxe or points to a chest), `ai_portal` (nearest nether portal), `ai_fill_bucket` (lava or water).

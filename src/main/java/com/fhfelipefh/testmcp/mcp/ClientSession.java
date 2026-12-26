@@ -36,4 +36,20 @@ public class ClientSession {
         }
         return Optional.of(new Client(name, connections, (clock.getAsLong() - lastRequest) / 1000));
     }
+
+    private long characters;
+    private long calls;
+
+    public synchronized void spent(int length) {
+        characters += length;
+        calls++;
+    }
+
+    public synchronized long tokens() {
+        return characters / 4;
+    }
+
+    public synchronized long calls() {
+        return calls;
+    }
 }

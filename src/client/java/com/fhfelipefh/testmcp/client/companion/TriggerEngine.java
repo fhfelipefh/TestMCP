@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.Deque;
+import java.util.ArrayList;
+import java.util.ArrayDeque;
 import com.fhfelipefh.testmcp.event.EventLog;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.trigger.Situation;
@@ -24,6 +28,8 @@ public class TriggerEngine {
     private static final int CHECK_TICKS = 5;
     private static final int FAILURE_COOLDOWN_SECONDS = 30;
     private static final int TICKS_PER_SECOND = 20;
+    private static final int COMMAND_PRIORITY = -1;
+    private static final int QUEUE_LIMIT = 8;
 
     public static final class Stats {
         private int fired;
@@ -48,6 +54,9 @@ public class TriggerEngine {
     private final Map<String, Stats> stats = new HashMap<>();
     private final Map<String, Long> blockedUntil = new HashMap<>();
     private ReflexTask reflex;
+    private final Deque<ReflexTask> suspended = new ArrayDeque<>();
+    private final Deque<ReflexTask> asked = new ArrayDeque<>();
+    private int localRuns;
     private float ownerHealth = -1;
     private long now;
 
@@ -68,12 +77,33 @@ public class TriggerEngine {
         return reflex == null ? "" : reflex.describe();
     }
 
+    public int localRuns() {
+        return localRuns;
+    }
+
+    public CompletableFuture<ToolResult> run(Trigger trigger, int number) {
+        if (asked.size() >= QUEUE_LIMIT) {
+            return CompletableFuture.completedFuture(ToolResult.fail("Too many routines waiting"));
+        }
+        ReflexTask task = new ReflexTask(trigger, null, number);
+        asked.add(task);
+        localRuns++;
+        return task.outcome();
+    }
+
     void cancel(AiPlayer player) {
+        boolean stopped = reflex != null;
+        List<ReflexTask> dropped = new ArrayList<>(suspended);
+        dropped.addAll(asked);
         if (reflex != null) {
-            reflex = null;
-            if (player != null) {
-                Walker.halt(player);
-            }
+            dropped.add(reflex);
+        }
+        reflex = null;
+        suspended.clear();
+        asked.clear();
+        dropped.forEach(task -> task.outcome().complete(ToolResult.fail("Stopped")));
+        if (stopped && player != null) {
+            Walker.halt(player);
         }
     }
 
@@ -81,13 +111,32 @@ public class TriggerEngine {
         if (reflex != null && reflex.trigger().name().equals(name)) {
             cancel(player);
         }
+        suspended.removeIf(task -> task.trigger().name().equals(name));
+        asked.removeIf(task -> task.trigger().name().equals(name));
         stats.remove(name);
         blockedUntil.remove(name);
+    }
+
+    private static int priority(Trigger trigger) {
+        return trigger.command() ? COMMAND_PRIORITY : trigger.priority();
+    }
+
+    private void start(AiPlayer player, ReflexTask next) {
+        Walker.halt(player);
+        player.stopUsingItem();
+        reflex = next;
+        String name = next.trigger().name();
+        stats.computeIfAbsent(name, ignored -> new Stats()).fired++;
+        events.add("trigger", name + " fired");
+        announce(player, "testmcp.trigger.fired", name);
     }
 
     boolean tick(AiPlayer player) {
         if (++now % CHECK_TICKS == 0) {
             evaluate(player);
+        }
+        if (reflex == null && !asked.isEmpty()) {
+            start(player, asked.poll());
         }
         if (reflex == null) {
             return false;
@@ -107,11 +156,11 @@ public class TriggerEngine {
     private void evaluate(AiPlayer player) {
         String world = player.level().getServer().getWorldData().getLevelName();
         List<Trigger> triggers = store.forWorld(world).stream()
-                .sorted(Comparator.comparingInt(Trigger::priority).reversed()).toList();
+                .sorted(Comparator.comparingInt(TriggerEngine::priority).reversed()).toList();
         Situation situation = situation(player);
         ownerHealth = situation.ownerHealth();
         for (Trigger trigger : triggers) {
-            if (reflex != null && trigger.priority() <= reflex.trigger().priority()) {
+            if (reflex != null && priority(trigger) <= priority(reflex.trigger())) {
                 return;
             }
             if (blockedUntil.getOrDefault(trigger.name(), 0L) > now) {
@@ -120,12 +169,10 @@ public class TriggerEngine {
             boolean visual = trigger.when().type().equals(TriggerParser.ENTITY_VISIBLE);
             Entity seen = visual ? visible(player, trigger.when()) : null;
             if (visual ? seen != null : situation.matches(trigger.when())) {
-                Walker.halt(player);
-                player.stopUsingItem();
-                reflex = new ReflexTask(trigger, seen);
-                stats.computeIfAbsent(trigger.name(), ignored -> new Stats()).fired++;
-                events.add("trigger", trigger.name() + " fired");
-                announce(player, "testmcp.trigger.fired", trigger.name());
+                if (reflex != null) {
+                    suspended.push(reflex);
+                }
+                start(player, new ReflexTask(trigger, seen, 0));
                 return;
             }
         }
@@ -144,7 +191,11 @@ public class TriggerEngine {
         events.add("trigger", trigger.name() + (result.error() ? " failed: " : " done: ") + result.text());
         blockedUntil.put(trigger.name(), now + (long) cooldown * TICKS_PER_SECOND);
         Walker.halt(player);
-        reflex = null;
+        reflex.outcome().complete(result);
+        reflex = suspended.poll();
+        if (reflex != null) {
+            reflex.resume();
+        }
     }
 
     private static void announce(AiPlayer player, String key, String name) {

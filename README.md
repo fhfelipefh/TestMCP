@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.6.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.6.0/testmcp-0.6.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.7.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.7.0/testmcp-0.7.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -88,7 +88,15 @@ Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique a
 No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não dá dano de queda, não usa fornalha sozinha e não funciona em servidor de terceiros.
 
 ### Gatilhos / Triggers (consentimento COMPANION)
-`ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`
+`ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`, `ai_trigger_run`
+
+#### Gastar menos tokens / Spend fewer tokens
+- **Rotinas por frase:** `"when": {"type": "command", "phrases": ["pegue {n} madeiras"]}` faz `/ia pegue 14 madeiras` rodar no próprio jogo, sem acordar a IA. `{n}` preenche passos com `"count": "{n}"`.
+- **Vários passos:** `do` aceita `fell`, `mine`, `collect`, `craft`, `portal`, `fill_bucket`, `deposit` e os demais, até 10 passos.
+- **Um toque só:** `ai_trigger_run` executa uma rotina salva com uma chamada.
+- **Respostas curtas:** `wait_for_request` já traz vida, fome, posições e rotinas; `ai_trigger_list` usa uma linha por rotina.
+- **Menos ferramentas:** conecte em `http://127.0.0.1:<porta>/mcp/companion` para carregar só as ferramentas de companhia.
+- **Medidor:** `/testmcp tokens` mostra o consumo estimado e quantas rotinas rodaram sem IA.
 
 Reagir pela IA é lento e gasta tokens. Com um gatilho ela pensa uma vez e o mod executa sozinho, mesmo com o agente desconectado. Peça, por exemplo: `/ia se aparecer um zumbi, mate com a espada de ferro, pegue a carne e me entregue`.
 
