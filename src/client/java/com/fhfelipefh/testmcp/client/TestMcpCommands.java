@@ -1,11 +1,14 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.AiPlayer;
+import com.fhfelipefh.testmcp.client.companion.TriggerEngine;
 import com.fhfelipefh.testmcp.memory.NoteStore;
 import com.fhfelipefh.testmcp.scenario.VisualComparison;
 import com.fhfelipefh.testmcp.security.Consent;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
@@ -59,6 +62,28 @@ final class TestMcpCommands {
                                     removed ? "testmcp.note.removed" : "testmcp.note.missing"));
                             return 1;
                         })))
+                        .then(literal("triggers").executes(context -> {
+                            onTriggers((triggers, world, player) -> {
+                                if (triggers.store().forWorld(world).isEmpty()) {
+                                    context.getSource().sendFeedback(Component.translatable("testmcp.trigger.none"));
+                                }
+                                triggers.store().forWorld(world).forEach(trigger -> context.getSource().sendFeedback(
+                                        Component.translatable("testmcp.trigger.line", trigger.name(),
+                                                trigger.when().type(), trigger.when().target(),
+                                                triggers.stats(trigger.name()).fired())));
+                            }, runtime);
+                            return 1;
+                        }))
+                        .then(literal("untrigger").then(argument("name", StringArgumentType.word()).executes(context -> {
+                            String name = StringArgumentType.getString(context, "name");
+                            onTriggers((triggers, world, player) -> {
+                                triggers.forget(name, player);
+                                context.getSource().sendFeedback(Component.translatable(
+                                        triggers.store().remove(world, name)
+                                                ? "testmcp.trigger.removed" : "testmcp.trigger.missing"));
+                            }, runtime);
+                            return 1;
+                        })))
                         .then(literal("scenarios").executes(context -> {
                             context.getSource().sendFeedback(Component.literal(
                                     String.join(", ", runtime.scenarios().library().ids())));
@@ -87,6 +112,18 @@ final class TestMcpCommands {
                                     }
                                     return 1;
                                 }))))));
+    }
+
+    private interface TriggerAction {
+        void apply(TriggerEngine triggers, String world, AiPlayer player);
+    }
+
+    private static void onTriggers(TriggerAction action, TestMcpRuntime runtime) {
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> action.apply(runtime.companion().triggers(), server.getWorldData().getLevelName(),
+                    runtime.companion().player()));
+        }
     }
 
     private static String request(TestMcpRuntime runtime, String text) {

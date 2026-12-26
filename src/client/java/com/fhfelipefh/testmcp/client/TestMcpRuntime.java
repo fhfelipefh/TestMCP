@@ -1,6 +1,7 @@
 package com.fhfelipefh.testmcp.client;
 
 import com.fhfelipefh.testmcp.client.companion.Companion;
+import com.fhfelipefh.testmcp.client.companion.TriggerEngine;
 import com.fhfelipefh.testmcp.client.control.InputController;
 import com.fhfelipefh.testmcp.client.gui.SetupScreen;
 import com.fhfelipefh.testmcp.client.testing.ScenarioService;
@@ -11,6 +12,7 @@ import com.fhfelipefh.testmcp.client.tool.GuiTools;
 import com.fhfelipefh.testmcp.client.tool.KnowledgeTools;
 import com.fhfelipefh.testmcp.client.tool.PerceptionTools;
 import com.fhfelipefh.testmcp.client.tool.TestTools;
+import com.fhfelipefh.testmcp.client.tool.TriggerTools;
 import com.fhfelipefh.testmcp.event.EventLog;
 import com.fhfelipefh.testmcp.mcp.ClientSession;
 import com.fhfelipefh.testmcp.mcp.McpHttpServer;
@@ -22,6 +24,7 @@ import com.fhfelipefh.testmcp.security.AccessToken;
 import com.fhfelipefh.testmcp.security.Consent;
 import com.fhfelipefh.testmcp.security.ControlState;
 import com.fhfelipefh.testmcp.security.TestMcpSettings;
+import com.fhfelipefh.testmcp.trigger.TriggerStore;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -60,7 +63,8 @@ public final class TestMcpRuntime {
     private final NoteMarkers markers = new NoteMarkers(notes);
     private final ClientSession session = new ClientSession(System::currentTimeMillis);
     private long announcedConnection;
-    private final Companion companion = new Companion(control);
+    private final Companion companion = new Companion(control,
+            new TriggerEngine(new TriggerStore(dataDirectory.resolve("triggers.json")), events));
     private final RequestQueue requests = new RequestQueue();
     private McpHttpServer server;
     private String lastScreen = "";
@@ -86,6 +90,7 @@ public final class TestMcpRuntime {
         ChatTools.register(this);
         TestTools.register(this);
         CompanionTools.register(this);
+        TriggerTools.register(this);
         KnowledgeTools.register(this);
         companion.register();
         TestMcpCommands.register(this);

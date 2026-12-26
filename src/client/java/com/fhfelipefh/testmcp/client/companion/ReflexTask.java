@@ -1,0 +1,233 @@
+package com.fhfelipefh.testmcp.client.companion;
+
+import com.fhfelipefh.testmcp.mcp.ToolResult;
+import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.trigger.Trigger;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.List;
+
+public class ReflexTask implements Task {
+
+    private static final double MELEE = 3.0;
+    private static final double NEAR_OWNER = 3.0;
+    private static final double DROP_RADIUS = 8.0;
+    private static final int STEP_TIMEOUT = 600;
+    private static final int DROP_DELAY = 10;
+    private static final int EAT_TICKS = 40;
+    private static final int REPATH_TICKS = 10;
+
+    private final Trigger trigger;
+    private final Entity target;
+    private BlockPos scene;
+    private Walker walker;
+    private int index;
+    private int ticks;
+    private final StringBuilder notes = new StringBuilder();
+
+    ReflexTask(Trigger trigger, Entity target) {
+        this.trigger = trigger;
+        this.target = target;
+    }
+
+    Trigger trigger() {
+        return trigger;
+    }
+
+    @Override
+    public String describe() {
+        return "trigger " + trigger.name() + ", action " + trigger.actions().get(index).action();
+    }
+
+    @Override
+    public ToolResult tick(AiPlayer player) {
+        if (scene == null) {
+            scene = target == null ? player.blockPosition() : target.blockPosition();
+        }
+        Trigger.Step step = trigger.actions().get(index);
+        if (ticks++ > STEP_TIMEOUT) {
+            return ToolResult.fail(step.action() + " took too long");
+        }
+        ToolResult result = run(player, step);
+        if (result == null) {
+            return null;
+        }
+        if (result.error()) {
+            return ToolResult.fail(step.action() + ": " + result.text());
+        }
+        notes.append(step.action()).append(": ").append(result.text()).append("; ");
+        walker = null;
+        ticks = 0;
+        Walker.halt(player);
+        return ++index < trigger.actions().size() ? null : ToolResult.ok(notes.toString());
+    }
+
+    private ToolResult run(AiPlayer player, Trigger.Step step) {
+        return switch (step.action()) {
+            case "equip" -> equip(player, step);
+            case "attack" -> attack(player);
+            case "collect_drops" -> collect(player, step);
+            case "give_owner" -> give(player, step);
+            case "eat" -> eat(player, step);
+            case "flee" -> flee(player);
+            case "goto_owner" -> approach(player, owner(player), NEAR_OWNER);
+            case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
+            case "deposit" -> deposit(player, step);
+            default -> say(player, step);
+        };
+    }
+
+    private static ServerPlayer owner(AiPlayer player) {
+        return Companion.owner(player.level().getServer());
+    }
+
+    private static ToolResult equip(AiPlayer player, Trigger.Step step) {
+        return Items.hold(player, stack -> !stack.isEmpty() && Items.id(stack.getItem()).equals(step.item()))
+                ? ToolResult.ok(step.item()) : ToolResult.fail("no " + step.item() + " in the inventory");
+    }
+
+    private ToolResult attack(AiPlayer player) {
+        if (target instanceof Player) {
+            return ToolResult.fail("players are never attacked");
+        }
+        if (target.isRemoved() || !target.isAlive()) {
+            return ToolResult.ok(target.isAlive() ? "target lost" : "killed");
+        }
+        scene = target.blockPosition();
+        if (player.distanceTo(target) > MELEE) {
+            ToolResult moved = approach(player, target, MELEE - 0.5);
+            return moved != null && moved.error() ? moved : null;
+        }
+        Walker.halt(player);
+        walker = null;
+        Actions.face(player, target.getEyePosition());
+        if (player.getAttackStrengthScale(0.5F) >= 1.0F) {
+            player.attack(target);
+            player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        }
+        return null;
+    }
+
+    private ToolResult collect(AiPlayer player, Trigger.Step step) {
+        List<ItemEntity> drops = player.level().getEntitiesOfClass(ItemEntity.class,
+                player.getBoundingBox().inflate(DROP_RADIUS), drop -> drop.isAlive()
+                        && (step.item().isEmpty() || Items.id(drop.getItem().getItem()).equals(step.item()))
+                        && Vec3.atCenterOf(scene).distanceTo(drop.position()) <= DROP_RADIUS);
+        if (drops.isEmpty()) {
+            return ticks > DROP_DELAY ? ToolResult.ok("ground is clear") : null;
+        }
+        ItemEntity drop = drops.stream().min(Comparator.comparingDouble(player::distanceTo)).orElseThrow();
+        if (Math.hypot(drop.getX() - player.getX(), drop.getZ() - player.getZ()) < 1.6) {
+            walker = null;
+            Actions.face(player, drop.position());
+            player.zza = 0.6F;
+            return null;
+        }
+        ToolResult moved = approach(player, drop, 1.0);
+        return moved != null && moved.error() ? moved : null;
+    }
+
+    private ToolResult give(AiPlayer player, Trigger.Step step) {
+        if (Items.count(player, Items.item(step.item())) == 0) {
+            return ToolResult.ok("no " + step.item() + " to deliver");
+        }
+        ToolResult moved = approach(player, owner(player), NEAR_OWNER);
+        if (moved == null || moved.error()) {
+            return moved;
+        }
+        return Interactions.give(player, owner(player), Items.item(step.item()), step.count());
+    }
+
+    private ToolResult eat(AiPlayer player, Trigger.Step step) {
+        if (ticks > 1) {
+            return ticks > EAT_TICKS && !player.isUsingItem() ? ToolResult.ok("ate") : null;
+        }
+        boolean held = Items.hold(player, stack -> !stack.isEmpty() && stack.has(DataComponents.FOOD)
+                && (step.item().isEmpty() || Items.id(stack.getItem()).equals(step.item())));
+        if (!held) {
+            return ToolResult.fail("no food");
+        }
+        ItemStack food = player.getMainHandItem();
+        player.gameMode.useItem(player, player.level(), food, InteractionHand.MAIN_HAND);
+        return player.isUsingItem() ? null : ToolResult.ok("not hungry");
+    }
+
+    private ToolResult flee(AiPlayer player) {
+        Vec3 threat = target != null && target.isAlive() ? target.position() : Vec3.atCenterOf(scene);
+        double wanted = trigger.when().radius();
+        if (player.position().distanceTo(threat) >= wanted) {
+            return ToolResult.ok("away");
+        }
+        if (walker == null) {
+            Vec3 away = player.position().subtract(threat).multiply(1, 0, 1);
+            Vec3 heading = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
+            Vec3 goal = threat.add(heading.scale(wanted + 2));
+            Cell aim = new Cell((int) Math.floor(goal.x), player.getBlockY(), (int) Math.floor(goal.z));
+            walker = new Walker(cell -> Math.hypot(cell.x() + 0.5 - threat.x, cell.z() + 0.5 - threat.z) >= wanted,
+                    aim);
+        }
+        return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("no way out") : null;
+    }
+
+    private ToolResult deposit(AiPlayer player, Trigger.Step step) {
+        BlockPos chest = new BlockPos(step.x(), step.y(), step.z());
+        if (Items.count(player, Items.item(step.item())) == 0) {
+            return ToolResult.ok("no " + step.item() + " to store");
+        }
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > 4.5) {
+            if (walker == null) {
+                walker = BreakTask.reaching(chest);
+            }
+            return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("cannot reach the chest") : null;
+        }
+        return Interactions.container(player, chest, "put", Items.item(step.item()), step.count());
+    }
+
+    private static ToolResult say(AiPlayer player, Trigger.Step step) {
+        ServerPlayer owner = owner(player);
+        if (owner != null) {
+            owner.sendSystemMessage(Component.translatable("testmcp.companion.reply", step.message()));
+        }
+        return ToolResult.ok("said");
+    }
+
+    private ToolResult approach(AiPlayer player, Entity goal, double distance) {
+        if (goal == null || goal.level() != player.level()) {
+            return ToolResult.fail("not in this dimension");
+        }
+        if (player.distanceTo(goal) <= distance) {
+            Walker.halt(player);
+            walker = null;
+            return ToolResult.ok("there");
+        }
+        Cell aim = new Cell(goal.getBlockX(), goal.getBlockY(), goal.getBlockZ());
+        if (walker == null || ticks % REPATH_TICKS == 0) {
+            walker = new Walker(cell -> cell.distance(aim) <= Math.max(1.0, distance - 1), aim);
+        }
+        return walker.tick(player) == Walker.State.FAILED
+                ? ToolResult.fail("no path to " + BuiltInRegistries.ENTITY_TYPE.getKey(goal.getType())) : null;
+    }
+
+    private ToolResult walk(AiPlayer player, Cell aim, double distance) {
+        if (walker == null) {
+            walker = new Walker(cell -> cell.distance(aim) <= distance, aim);
+        }
+        return switch (walker.tick(player)) {
+            case MOVING -> null;
+            case ARRIVED -> ToolResult.ok("arrived");
+            case FAILED -> ToolResult.fail("no path");
+        };
+    }
+}

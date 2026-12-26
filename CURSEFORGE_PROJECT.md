@@ -33,6 +33,8 @@ The mod has no built-in AI: you connect the agent you choose (for example Claude
 
 **AI companion (needs consent):** the AI joins a single player world, or a LAN world you host, as a second player named `IA_TestMCP`, with its own body and inventory: `ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_container`, `ai_attack`, `wait_for_request`, `reply_request`. In survival it only uses what it carries; in creative its blocks are replenished. It takes no fall damage, does not use furnaces by itself and does not work on third-party servers.
 
+**Triggers (same consent):** instead of reacting through the model every time, the AI defines a reflex once and the mod runs it by itself, for example "when a zombie is in sight, fight it with the iron sword, pick up the rotten flesh and bring it to me": `ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`. Triggers are plain data from a fixed list of conditions and actions, never code. They pause the current task and resume it, stop with F8, never target players, and you can list or delete them with `/testmcp triggers` and `/testmcp untrigger <name>`.
+
 **Learning mods:** `list_mods`, `learn_mod`, `search_items`, `item_info`
 
 **Testing:** `list_scenarios`, `run_scenario`, `get_scenario_status`, `compare_runs`, `fuzz`, `scan_localization`
@@ -63,3 +65,5 @@ Mod de cliente que abre um servidor MCP local para um agente de IA jogar como um
 Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
 
 Muitos servidores multiplayer proíbem automação nas regras deles. Você é responsável por respeitá-las.
+
+Gatilhos: a IA define uma reação uma única vez ("se aparecer um zumbi, mate, pegue a carne e me entregue") e o mod executa sozinho, sem gastar tokens: `ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`.

@@ -6,10 +6,15 @@ import com.fhfelipefh.testmcp.path.Cell;
 public class GotoTask implements Task {
 
     private final Cell target;
-    private final Walker walker;
+    private Walker walker;
 
     public GotoTask(Cell target) {
         this.target = target;
+        resume();
+    }
+
+    @Override
+    public void resume() {
         walker = new Walker(cell -> cell.x() == target.x() && cell.z() == target.z()
                 && Math.abs(cell.y() - target.y()) <= 1, target);
     }

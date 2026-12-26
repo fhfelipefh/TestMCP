@@ -31,5 +31,11 @@
   "testmcp.companion.reply": "[IA] %s",
   "testmcp.companion.consent": "[TestMCP] Permite primero el jugador IA en la pantalla F9",
   "testmcp.companion.sent": "[TestMCP] La IA ha recibido tu petición",
-  "testmcp.companion.queued": "[TestMCP] Guardado. Ningún agente está esperando todavía"
+  "testmcp.companion.queued": "[TestMCP] Guardado. Ningún agente está esperando todavía",
+  "testmcp.trigger.fired": "Disparador de la IA en acción: %s",
+  "testmcp.trigger.failed": "El disparador de la IA falló: %s",
+  "testmcp.trigger.removed": "[TestMCP] Disparador eliminado",
+  "testmcp.trigger.missing": "[TestMCP] No hay disparador con ese nombre",
+  "testmcp.trigger.none": "[TestMCP] No hay disparadores en este mundo",
+  "testmcp.trigger.line": "[TestMCP] %s: cuando %s %s, activado %s veces"
 }

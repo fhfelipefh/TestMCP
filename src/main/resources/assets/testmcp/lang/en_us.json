@@ -31,5 +31,11 @@
   "testmcp.companion.reply": "[AI] %s",
   "testmcp.companion.consent": "[TestMCP] Allow the AI player in the F9 screen first",
   "testmcp.companion.sent": "[TestMCP] The AI received your request",
-  "testmcp.companion.queued": "[TestMCP] Saved. No agent is waiting yet"
+  "testmcp.companion.queued": "[TestMCP] Saved. No agent is waiting yet",
+  "testmcp.trigger.fired": "AI trigger running: %s",
+  "testmcp.trigger.failed": "AI trigger failed: %s",
+  "testmcp.trigger.removed": "[TestMCP] Trigger deleted",
+  "testmcp.trigger.missing": "[TestMCP] No trigger with that name",
+  "testmcp.trigger.none": "[TestMCP] No triggers in this world",
+  "testmcp.trigger.line": "[TestMCP] %s: when %s %s, fired %s times"
 }

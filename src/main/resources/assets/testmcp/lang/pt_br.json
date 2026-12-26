@@ -31,5 +31,11 @@
   "testmcp.companion.reply": "[IA] %s",
   "testmcp.companion.consent": "[TestMCP] Libere o jogador IA na tela F9 primeiro",
   "testmcp.companion.sent": "[TestMCP] A IA recebeu o seu pedido",
-  "testmcp.companion.queued": "[TestMCP] Guardado. Nenhum agente está esperando ainda"
+  "testmcp.companion.queued": "[TestMCP] Guardado. Nenhum agente está esperando ainda",
+  "testmcp.trigger.fired": "Gatilho da IA em ação: %s",
+  "testmcp.trigger.failed": "Gatilho da IA falhou: %s",
+  "testmcp.trigger.removed": "[TestMCP] Gatilho apagado",
+  "testmcp.trigger.missing": "[TestMCP] Nenhum gatilho com esse nome",
+  "testmcp.trigger.none": "[TestMCP] Nenhum gatilho neste mundo",
+  "testmcp.trigger.line": "[TestMCP] %s: quando %s %s, disparou %s vezes"
 }

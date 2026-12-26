@@ -33,6 +33,13 @@ public class CollectTask implements Task {
     }
 
     @Override
+    public void resume() {
+        if (breaking != null) {
+            breaking.resume();
+        }
+    }
+
+    @Override
     public String describe() {
         return "collecting " + block.getDescriptionId() + " " + collected + "/" + wanted;
     }

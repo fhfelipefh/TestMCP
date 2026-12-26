@@ -33,9 +33,12 @@ public class Companion {
     private CompletableFuture<ToolResult> future;
     private String lastResult = "";
     private boolean pauseOnLostFocus;
+    private boolean interrupted;
+    private final TriggerEngine triggers;
 
-    public Companion(ControlState control) {
+    public Companion(ControlState control, TriggerEngine triggers) {
         this.control = control;
+        this.triggers = triggers;
     }
 
     public void register() {
@@ -45,6 +48,10 @@ public class Companion {
 
     public AiPlayer player() {
         return player;
+    }
+
+    public TriggerEngine triggers() {
+        return triggers;
     }
 
     public Task task() {
@@ -116,13 +123,18 @@ public class Companion {
     }
 
     public CompletableFuture<ToolResult> start(Task next) {
-        cancel("Replaced by a new task");
+        drop("Replaced by a new task");
         task = next;
         future = new CompletableFuture<>();
         return future;
     }
 
     public void cancel(String reason) {
+        triggers.cancel(player);
+        drop(reason);
+    }
+
+    private void drop(String reason) {
         if (task != null) {
             finish(ToolResult.fail(reason + " while " + task.describe()));
         }
@@ -148,22 +160,33 @@ public class Companion {
             lastResult = "The AI player died";
             return;
         }
-        if (task != null && (control.paused() || control.readOnly() || !control.granted(Consent.COMPANION))) {
-            cancel("Stopped by the player");
-        }
-        if (task != null) {
-            try {
-                ToolResult result = task.tick(player);
-                if (result != null) {
-                    Walker.halt(player);
-                    finish(result);
-                }
-            } catch (RuntimeException exception) {
-                Walker.halt(player);
-                finish(ToolResult.fail(String.valueOf(exception.getMessage())));
+        if (control.paused() || control.readOnly() || !control.granted(Consent.COMPANION)) {
+            if (task != null || !triggers.active().isEmpty()) {
+                cancel("Stopped by the player");
             }
+        } else if (triggers.tick(player)) {
+            interrupted = true;
+        } else if (task != null) {
+            runTask();
         }
         player.connection.resetPosition();
         player.doTick();
+    }
+
+    private void runTask() {
+        try {
+            if (interrupted) {
+                interrupted = false;
+                task.resume();
+            }
+            ToolResult result = task.tick(player);
+            if (result != null) {
+                Walker.halt(player);
+                finish(result);
+            }
+        } catch (RuntimeException exception) {
+            Walker.halt(player);
+            finish(ToolResult.fail(String.valueOf(exception.getMessage())));
+        }
     }
 }

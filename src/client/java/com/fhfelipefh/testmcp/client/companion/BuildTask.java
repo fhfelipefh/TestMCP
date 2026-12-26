@@ -26,12 +26,15 @@ public class BuildTask implements Task {
 
     private static final double REACH = 4.4;
     private static final int PAUSE_TICKS = 3;
+    private static final int PLACEMENT_TICKS = 200;
     private static final Direction[] SUPPORTS = {Direction.DOWN, Direction.NORTH, Direction.SOUTH,
             Direction.EAST, Direction.WEST, Direction.UP};
 
     private final List<Placement> queue = new ArrayList<>();
     private final List<Placement> deferred = new ArrayList<>();
     private final Map<String, Integer> problems = new TreeMap<>();
+    private final Map<String, Integer> pending = new TreeMap<>();
+    private final List<String> unfinished = new ArrayList<>();
     private final int total;
     private final boolean replace;
     private int placed;
@@ -40,6 +43,8 @@ public class BuildTask implements Task {
     private int pause;
     private Walker walker;
     private BreakTask clearing;
+    private Placement current;
+    private int attempts;
 
     public BuildTask(List<Placement> placements, boolean replace) {
         this.replace = replace;
@@ -48,6 +53,14 @@ public class BuildTask implements Task {
                 .thenComparingInt(placement -> placement.pos().getX())
                 .thenComparingInt(placement -> placement.pos().getZ()));
         total = queue.size();
+    }
+
+    @Override
+    public void resume() {
+        walker = null;
+        if (clearing != null) {
+            clearing.resume();
+        }
     }
 
     @Override
@@ -67,7 +80,8 @@ public class BuildTask implements Task {
             }
             queue.addAll(deferred);
             deferred.clear();
-            problems.clear();
+            pending.clear();
+            unfinished.clear();
             placedThisPass = 0;
         }
         Placement next = queue.getFirst();
@@ -86,9 +100,27 @@ public class BuildTask implements Task {
         if (clearing != null || !state.canBeReplaced()) {
             return clear(player, next);
         }
-        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(next.pos())) > REACH + 0.4
-                || player.getBoundingBox().intersects(Vec3.atLowerCornerOf(next.pos()),
-                Vec3.atLowerCornerOf(next.pos().offset(1, 1, 1)))) {
+        Item needed = next.block().asItem();
+        if (!player.gameMode.isCreative() && next.block() != Blocks.AIR && Items.count(player, needed) == 0) {
+            return skip("missing item " + Items.id(needed), false);
+        }
+        if (next != current) {
+            current = next;
+            attempts = 0;
+        }
+        if (attempts++ > PLACEMENT_TICKS) {
+            Walker.halt(player);
+            current = null;
+            return skip("out of reach", true);
+        }
+        boolean far = player.getEyePosition().distanceTo(Vec3.atCenterOf(next.pos())) > REACH + 0.4;
+        boolean inside = player.getBoundingBox().intersects(Vec3.atLowerCornerOf(next.pos()),
+                Vec3.atLowerCornerOf(next.pos().offset(1, 1, 1)));
+        if (inside && !far) {
+            stepAway(player, next.pos());
+            return null;
+        }
+        if (far) {
             if (walker == null) {
                 walker = BreakTask.reaching(next.pos());
             }
@@ -96,6 +128,13 @@ public class BuildTask implements Task {
         }
         Walker.halt(player);
         return place(player, next);
+    }
+
+    private static void stepAway(AiPlayer player, BlockPos pos) {
+        Vec3 away = player.position().subtract(Vec3.atCenterOf(pos));
+        Actions.face(player, player.getEyePosition().add(away.x, 0, away.z == 0 && away.x == 0 ? 1 : away.z));
+        player.zza = 0.5F;
+        player.setJumping(player.horizontalCollision && player.onGround());
     }
 
     private ToolResult clear(AiPlayer player, Placement next) {
@@ -159,14 +198,17 @@ public class BuildTask implements Task {
         walker = null;
         if (retry) {
             deferred.add(placement);
+            unfinished.add(placement.pos().toShortString());
         }
-        problems.merge(reason, 1, Integer::sum);
+        (retry ? pending : problems).merge(reason, 1, Integer::sum);
         return null;
     }
 
     private ToolResult report() {
+        pending.forEach((reason, count) -> problems.merge(reason, count, Integer::sum));
         String text = "Placed " + placed + ", already there " + already + ", of " + total
-                + (problems.isEmpty() ? "" : ". Problems: " + problems);
+                + (problems.isEmpty() ? "" : ". Problems: " + problems)
+                + (unfinished.isEmpty() ? "" : ". Unfinished at " + unfinished.stream().limit(8).toList());
         return placed + already >= total ? ToolResult.ok(text) : ToolResult.fail(text);
     }
 }

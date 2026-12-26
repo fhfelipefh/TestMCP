@@ -7,4 +7,7 @@ public interface Task {
     String describe();
 
     ToolResult tick(AiPlayer player);
+
+    default void resume() {
+    }
 }

@@ -87,6 +87,30 @@ Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique a
 
 No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não dá dano de queda, não usa fornalha sozinha e não funciona em servidor de terceiros.
 
+### Gatilhos / Triggers (consentimento COMPANION)
+`ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`
+
+Reagir pela IA é lento e gasta tokens. Com um gatilho ela pensa uma vez e o mod executa sozinho, mesmo com o agente desconectado. Peça, por exemplo: `/ia se aparecer um zumbi, mate com a espada de ferro, pegue a carne e me entregue`.
+
+```json
+{
+  "name": "cacador",
+  "when": {"type": "entity_visible", "target": "minecraft:zombie", "radius": 16},
+  "do": [
+    {"action": "equip", "item": "minecraft:iron_sword"},
+    {"action": "attack"},
+    {"action": "collect_drops", "item": "minecraft:rotten_flesh"},
+    {"action": "give_owner", "item": "minecraft:rotten_flesh"}
+  ]
+}
+```
+
+- Condições: `entity_visible`, `health_below`, `food_below`, `item_below`, `inventory_full`, `night`, `owner_far`, `owner_health_below`.
+- Ações: `equip`, `attack`, `collect_drops`, `give_owner`, `eat`, `flee`, `goto_owner`, `goto`, `deposit`, `say`.
+- O gatilho pausa a tarefa atual e ela continua depois. `priority` decide qual interrompe qual e `cooldown_seconds` evita repetição.
+- São apenas dados: nenhum código é executado. F8, somente leitura e retirar a permissão param tudo, e jogadores nunca são alvo.
+- No jogo: `/testmcp triggers` lista e `/testmcp untrigger <nome>` apaga.
+
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`
 
@@ -130,9 +154,9 @@ Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beac
 
 ## Estado e próximos passos
 
-Testado em jogo com um agente real: a IA entrar no mundo, andar contornando paredes, construir uma casa no criativo a partir de um pedido, craftar no sobrevivência e aprender o SandStorm.
+Testado em jogo com um agente real: a IA entrar no mundo, andar contornando paredes, construir uma casa no criativo a partir de um pedido, craftar no sobrevivência, aprender o SandStorm, entregar itens, atacar e o gatilho do zumbi (matar, recolher e entregar a carne, inclusive interrompendo uma construção e retomando).
 
-Ainda falta testar em jogo: seguir o jogador, entregar itens, usar blocos e containers, atacar, construir no sobrevivência e jogar em LAN.
+Ainda falta testar em jogo: seguir o jogador, usar blocos e containers, jogar em LAN e os gatilhos de vida, fome, noite, dono longe e depósito em baú.
 
 Planejado para a próxima versão: fornalha e demais estações, coleta e construção autônomas no sobrevivência, dano de queda, replay de sessões, matriz de compatibilidade, comparação entre modelos e modo de acessibilidade.
 

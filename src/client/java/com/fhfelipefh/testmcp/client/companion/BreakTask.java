@@ -17,7 +17,7 @@ public class BreakTask implements Task {
     private static final double EYE = 1.62;
 
     private final BlockPos target;
-    private final Walker walker;
+    private Walker walker;
     private float progress;
     private int ticks;
 
@@ -31,6 +31,13 @@ public class BreakTask implements Task {
         Vec3 center = Vec3.atCenterOf(target);
         return new Walker(cell -> !cell.equals(aim) && !cell.offset(0, 1, 0).equals(aim)
                 && center.distanceTo(new Vec3(cell.x() + 0.5, cell.y() + EYE, cell.z() + 0.5)) <= REACH, aim);
+    }
+
+    @Override
+    public void resume() {
+        walker = reaching(target);
+        ticks = 0;
+        progress = 0;
     }
 
     @Override

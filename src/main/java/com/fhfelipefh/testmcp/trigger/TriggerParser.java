@@ -1,0 +1,90 @@
+package com.fhfelipefh.testmcp.trigger;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+public final class TriggerParser {
+
+    public static final String ENTITY_VISIBLE = "entity_visible";
+    public static final Set<String> CONDITIONS = Set.of(ENTITY_VISIBLE, "health_below", "food_below", "item_below",
+            "inventory_full", "night", "owner_far", "owner_health_below");
+    public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
+            "flee", "goto_owner", "goto", "deposit", "say");
+
+    private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
+            "owner_health_below");
+    private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit");
+    private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit");
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
+    private static final int MAX_STEPS = 10;
+    private static final int MAX_MESSAGE = 200;
+
+    private TriggerParser() {
+    }
+
+    public static Trigger parse(JsonObject json) {
+        String name = text(json, "name", "");
+        require(NAME.matcher(name).matches(), "name must be 1 to 32 of a-z, 0-9, _ or -");
+        require(json.has("when") && json.get("when").isJsonObject(), "when must be an object");
+        require(json.has("do") && json.get("do").isJsonArray(), "do must be a list of actions");
+        Trigger.Condition condition = condition(json.getAsJsonObject("when"));
+        List<Trigger.Step> steps = new ArrayList<>();
+        for (JsonElement element : json.getAsJsonArray("do")) {
+            steps.add(step(element.getAsJsonObject(), condition));
+        }
+        require(!steps.isEmpty() && steps.size() <= MAX_STEPS, "do needs 1 to " + MAX_STEPS + " actions");
+        return new Trigger(name, condition, List.copyOf(steps), Math.clamp(number(json, "priority", 0), 0, 100),
+                Math.clamp(number(json, "cooldown_seconds", 5), 1, 3600));
+    }
+
+    private static Trigger.Condition condition(JsonObject json) {
+        String type = text(json, "type", "");
+        require(CONDITIONS.contains(type), "Unknown condition, use one of " + CONDITIONS);
+        String target = identifier(text(json, "target", ""));
+        require(!type.equals(ENTITY_VISIBLE) && !type.equals("item_below") || !target.isEmpty(),
+                type + " needs target");
+        require(!type.equals(ENTITY_VISIBLE) || !target.equals("minecraft:player"), "Players cannot be targeted");
+        require(!VALUED.contains(type) || json.has("value"), type + " needs value");
+        return new Trigger.Condition(type, target, Math.clamp(number(json, "radius", 16), 2, 32),
+                number(json, "value", 0));
+    }
+
+    private static Trigger.Step step(JsonObject json, Trigger.Condition condition) {
+        String action = text(json, "action", "");
+        require(ACTIONS.contains(action), "Unknown action, use one of " + ACTIONS);
+        String item = identifier(text(json, "item", ""));
+        require(!NEEDS_ITEM.contains(action) || !item.isEmpty(), action + " needs item");
+        require(!NEEDS_POSITION.contains(action) || json.has("x") && json.has("y") && json.has("z"),
+                action + " needs x, y and z");
+        require(!action.equals("attack") || condition.type().equals(ENTITY_VISIBLE),
+                "attack only works with an entity_visible condition");
+        String message = text(json, "message", "");
+        require(!action.equals("say") || !message.isEmpty(), "say needs message");
+        return new Trigger.Step(action, item, Math.clamp(number(json, "count", 2304), 1, 2304), number(json, "x", 0),
+                number(json, "y", 0), number(json, "z", 0),
+                message.substring(0, Math.min(message.length(), MAX_MESSAGE)));
+    }
+
+    private static String identifier(String id) {
+        return id.isEmpty() || id.contains(":") ? id : "minecraft:" + id;
+    }
+
+    private static String text(JsonObject json, String key, String fallback) {
+        return json.has(key) ? json.get(key).getAsString() : fallback;
+    }
+
+    private static int number(JsonObject json, String key, int fallback) {
+        return json.has(key) ? json.get(key).getAsInt() : fallback;
+    }
+
+    private static void require(boolean valid, String message) {
+        if (!valid) {
+            throw new IllegalArgumentException(message);
+        }
+    }
+}
