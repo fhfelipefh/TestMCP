@@ -43,6 +43,8 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 **Teach once:** after the AI handles a request, `/ia save` turns it into a routine. Synonyms are understood, and a failing routine hands only the failed step back to the AI.
 
+**Survival instincts:** eating, healing, fleeing and armor without any setup, plus respawn and item recovery after death.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

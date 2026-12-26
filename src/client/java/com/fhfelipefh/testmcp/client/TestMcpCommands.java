@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import java.util.Set;
 import com.google.gson.JsonObject;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
@@ -81,6 +82,9 @@ final class TestMcpCommands {
                             }, runtime);
                             return 1;
                         }))
+                        .then(literal("instincts")
+                                .then(literal("on").executes(context -> instincts(runtime, context.getSource(), true)))
+                                .then(literal("off").executes(context -> instincts(runtime, context.getSource(), false))))
                         .then(literal("tokens").executes(context -> {
                             context.getSource().sendFeedback(Component.translatable("testmcp.tokens",
                                     runtime.session().tokens(), runtime.session().calls(),
@@ -125,6 +129,16 @@ final class TestMcpCommands {
                                     }
                                     return 1;
                                 }))))));
+    }
+
+    private static int instincts(TestMcpRuntime runtime, FabricClientCommandSource source, boolean enabled) {
+        try {
+            runtime.companion().triggers().instincts().enable(enabled);
+            source.sendFeedback(Component.translatable(enabled ? "testmcp.instincts.on" : "testmcp.instincts.off"));
+        } catch (IOException exception) {
+            source.sendError(Component.literal(exception.getMessage()));
+        }
+        return 1;
     }
 
     private interface TriggerAction {

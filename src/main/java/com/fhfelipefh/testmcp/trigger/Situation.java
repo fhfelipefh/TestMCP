@@ -15,6 +15,7 @@ public record Situation(float health, int food, Map<String, Integer> items, bool
             case "owner_far" -> ownerDistance > condition.radius();
             case "owner_health_below" -> ownerHealth >= 0 && ownerHealth < condition.value();
             case "owner_hurt" -> ownerHurt;
+            case "instinct" -> true;
             default -> false;
         };
     }

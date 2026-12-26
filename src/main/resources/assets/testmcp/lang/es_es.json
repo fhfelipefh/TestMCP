@@ -42,5 +42,7 @@
   "testmcp.tokens": "[TestMCP] La IA usó unos %s tokens en %s llamadas; %s rutinas se ejecutaron sin IA",
   "testmcp.routine.saved": "[TestMCP] Rutina guardada para \"%s\": %s pasos, %s no grabables",
   "testmcp.routine.nothing": "[TestMCP] Todavía no hay nada que guardar",
-  "testmcp.routine.suggest": "[TestMCP] ¿Quisiste decir \"%s\"? Escribe /ia si o /ia no"
+  "testmcp.routine.suggest": "[TestMCP] ¿Quisiste decir \"%s\"? Escribe /ia si o /ia no",
+  "testmcp.instincts.on": "[TestMCP] Instintos de supervivencia activados",
+  "testmcp.instincts.off": "[TestMCP] Instintos de supervivencia desactivados"
 }

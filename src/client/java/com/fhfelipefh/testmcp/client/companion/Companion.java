@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.BlockPos;
 import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
@@ -41,6 +44,12 @@ public class Companion {
         this.control = control;
         this.triggers = triggers;
     }
+
+    private static final int REVIVE_TICKS = 100;
+    private int reviveIn;
+    private BlockPos deathSpot;
+    private Level deathLevel;
+    private GameType deathMode;
 
     public void register() {
         ServerTickEvents.END_SERVER_TICK.register(this::tick);
@@ -90,6 +99,7 @@ public class Companion {
                 owner.getYRot(), 0, true);
         spawned.setGameMode(owner.gameMode.getGameModeForPlayer());
         spawned.setHealth(spawned.getMaxHealth());
+        spawned.deathTime = 0;
         player = spawned;
         Minecraft client = Minecraft.getInstance();
         pauseOnLostFocus = client.options.pauseOnLostFocus;
@@ -118,6 +128,7 @@ public class Companion {
     }
 
     public ToolResult remove(MinecraftServer server, String reason) {
+        reviveIn = 0;
         if (player == null) {
             return ToolResult.ok("No AI player in the world");
         }
@@ -159,11 +170,19 @@ public class Companion {
 
     private void tick(MinecraftServer server) {
         if (player == null) {
+            revive(server);
             return;
         }
         if (player.isDeadOrDying()) {
+            BlockPos spot = player.blockPosition();
+            Level level = player.level();
+            GameType mode = player.gameMode.getGameModeForPlayer();
             remove(server, "The AI player died");
             lastResult = "The AI player died";
+            deathSpot = spot;
+            deathLevel = level;
+            deathMode = mode;
+            reviveIn = REVIVE_TICKS;
             return;
         }
         if (control.paused() || control.readOnly() || !control.granted(Consent.COMPANION)) {
@@ -181,6 +200,17 @@ public class Companion {
         player.connection.resetPosition();
         player.doTick();
         player.level().getChunkSource().move(player);
+    }
+
+    private void revive(MinecraftServer server) {
+        if (reviveIn == 0 || --reviveIn > 0 || control.paused() || control.readOnly()
+                || !control.granted(Consent.COMPANION) || !triggers.instincts().enabled()) {
+            return;
+        }
+        if (!spawn(server).error()) {
+            player.setGameMode(deathMode);
+            start(new RecoverTask(deathSpot, deathLevel));
+        }
     }
 
     private void runTask() {

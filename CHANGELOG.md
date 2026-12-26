@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.9.0] - 2026-12-26
+
+- Survival instincts, on by default: eats when hungry, eats a golden apple when hurt, flees when nearly dead and wears the best armor it carries. `/testmcp instincts off` turns them off.
+- After dying, the AI player comes back next to you and goes to recover its items.
+
 ## [0.8.0] - 2026-12-26
 
 - `/ia save` (`/ia salvar`) turns what the AI just did into a routine, with numbers as parameters.

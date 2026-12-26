@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.8.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.8.0/testmcp-0.8.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.9.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.9.0/testmcp-0.9.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -126,6 +126,10 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Depois de a IA atender um pedido, digite `/ia salvar`: vira rotina, e o número vira `{n}`.
 - Sinônimos funcionam ("me arruma 10 madeiras"). Se houver dúvida, o jogo pergunta; responda `/ia sim` ou `/ia nao`.
 - Se uma rotina falhar, a IA recebe só o passo que falhou.
+
+#### Sobrevivência (0.9.0)
+- Ela come, usa maçã dourada quando ferida, foge quando está quase morrendo e veste a melhor armadura que tiver.
+- Se morrer, volta ao seu lado e vai buscar os itens. Desligue com `/testmcp instincts off`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

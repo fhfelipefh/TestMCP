@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.stream.Stream;
 import java.util.function.Consumer;
 import java.util.concurrent.CompletableFuture;
 import java.util.Deque;
@@ -31,6 +32,7 @@ public class TriggerEngine {
     private static final int TICKS_PER_SECOND = 20;
     private static final int COMMAND_PRIORITY = -1;
     private static final int QUEUE_LIMIT = 8;
+    private static final int DRESS_TICKS = 40;
 
     public static final class Stats {
         private int fired;
@@ -63,7 +65,10 @@ public class TriggerEngine {
     private float ownerHealth = -1;
     private long now;
 
-    public TriggerEngine(TriggerStore store, EventLog events) {
+    private final Instincts instincts;
+
+    public TriggerEngine(TriggerStore store, EventLog events, Instincts instincts) {
+        this.instincts = instincts;
         this.store = store;
         this.events = events;
     }
@@ -138,7 +143,14 @@ public class TriggerEngine {
         announce(player, "testmcp.trigger.fired", name);
     }
 
+    public Instincts instincts() {
+        return instincts;
+    }
+
     boolean tick(AiPlayer player) {
+        if (now % DRESS_TICKS == 0) {
+            instincts.dress(player);
+        }
         if (++now % CHECK_TICKS == 0) {
             evaluate(player);
         }
@@ -162,7 +174,7 @@ public class TriggerEngine {
 
     private void evaluate(AiPlayer player) {
         String world = player.level().getServer().getWorldData().getLevelName();
-        List<Trigger> triggers = store.forWorld(world).stream()
+        List<Trigger> triggers = Stream.concat(store.forWorld(world).stream(), instincts.reflexes(player).stream())
                 .sorted(Comparator.comparingInt(TriggerEngine::priority).reversed()).toList();
         Situation situation = situation(player);
         ownerHealth = situation.ownerHealth();

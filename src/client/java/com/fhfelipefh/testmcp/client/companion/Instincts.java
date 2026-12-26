@@ -1,0 +1,109 @@
+package com.fhfelipefh.testmcp.client.companion;
+
+import com.fhfelipefh.testmcp.trigger.Trigger;
+import com.fhfelipefh.testmcp.trigger.TriggerParser;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
+
+import java.nio.file.Path;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Instincts {
+
+    private static final int HUNGRY = 15;
+    private static final int HURT = 10;
+    private static final int DANGER = 6;
+    private static final int MAIN = 36;
+    private static final String GOLDEN_APPLE = "minecraft:golden_apple";
+
+    private final Path offSwitch;
+
+    public Instincts(Path offSwitch) {
+        this.offSwitch = offSwitch;
+    }
+
+    public boolean enabled() {
+        return !Files.exists(offSwitch);
+    }
+
+    public void enable(boolean enabled) throws IOException {
+        if (enabled) {
+            Files.deleteIfExists(offSwitch);
+        } else if (enabled()) {
+            Files.createDirectories(offSwitch.getParent());
+            Files.createFile(offSwitch);
+        }
+    }
+
+    List<Trigger> reflexes(AiPlayer player) {
+        List<Trigger> reflexes = new ArrayList<>();
+        if (!enabled()) {
+            return reflexes;
+        }
+        if (player.getHealth() < DANGER) {
+            reflexes.add(reflex("instinct_flee", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
+                    TriggerParser.HOSTILE, 10, 0, "self"), "flee", "", 70));
+        }
+        if (player.getHealth() < HURT && Items.count(player, Items.item(GOLDEN_APPLE)) > 0) {
+            reflexes.add(reflex("instinct_heal", always(), "eat", GOLDEN_APPLE, 60));
+        }
+        if (player.getFoodData().getFoodLevel() < HUNGRY && hasFood(player)) {
+            reflexes.add(reflex("instinct_eat", always(), "eat", "", 40));
+        }
+        return reflexes;
+    }
+
+    void dress(AiPlayer player) {
+        if (!enabled()) {
+            return;
+        }
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < MAIN; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+            if (equippable == null || !equippable.slot().isArmor()) {
+                continue;
+            }
+            ItemStack worn = player.getItemBySlot(equippable.slot());
+            if (armor(stack, equippable.slot()) > armor(worn, equippable.slot())) {
+                player.setItemSlot(equippable.slot(), stack.copy());
+                inventory.setItem(slot, worn.copy());
+            }
+        }
+    }
+
+    private static double armor(ItemStack stack, EquipmentSlot slot) {
+        double[] total = {0};
+        stack.forEachModifier(slot, (attribute, modifier) -> {
+            if (attribute.equals(Attributes.ARMOR)) {
+                total[0] += modifier.amount();
+            }
+        });
+        return total[0];
+    }
+
+    private static boolean hasFood(AiPlayer player) {
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < MAIN; slot++) {
+            if (inventory.getItem(slot).has(DataComponents.FOOD)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Trigger.Condition always() {
+        return new Trigger.Condition("instinct", "", 16, 0, "self");
+    }
+
+    private static Trigger reflex(String name, Trigger.Condition condition, String action, String item, int priority) {
+        return new Trigger(name, condition, List.of(new Trigger.Step(action, item, 1, 0, 0, 0, "", false)), priority, 5);
+    }
+}

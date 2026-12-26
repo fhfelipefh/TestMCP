@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.Instincts;
 import com.fhfelipefh.testmcp.trigger.Recorder;
 import com.fhfelipefh.testmcp.client.companion.Companion;
 import com.fhfelipefh.testmcp.client.companion.TriggerEngine;
@@ -65,7 +66,8 @@ public final class TestMcpRuntime {
     private final ClientSession session = new ClientSession(System::currentTimeMillis);
     private long announcedConnection;
     private final Companion companion = new Companion(control,
-            new TriggerEngine(new TriggerStore(dataDirectory.resolve("triggers.json")), events));
+            new TriggerEngine(new TriggerStore(dataDirectory.resolve("triggers.json")), events,
+                    new Instincts(dataDirectory.resolve("instincts.off"))));
     private final RequestQueue requests = new RequestQueue();
     private final Recorder recorder = new Recorder();
     private McpHttpServer server;

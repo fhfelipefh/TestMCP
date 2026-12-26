@@ -42,5 +42,7 @@
   "testmcp.tokens": "[TestMCP] AI used about %s tokens in %s calls; %s routines ran without AI",
   "testmcp.routine.saved": "[TestMCP] Routine saved for \"%s\": %s steps, %s not recordable",
   "testmcp.routine.nothing": "[TestMCP] Nothing to save yet",
-  "testmcp.routine.suggest": "[TestMCP] Did you mean \"%s\"? Type /ia yes or /ia no"
+  "testmcp.routine.suggest": "[TestMCP] Did you mean \"%s\"? Type /ia yes or /ia no",
+  "testmcp.instincts.on": "[TestMCP] Survival instincts on",
+  "testmcp.instincts.off": "[TestMCP] Survival instincts off"
 }
