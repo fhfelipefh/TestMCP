@@ -282,6 +282,11 @@ final class TestMcpCommands {
         if (timed.isPresent() && schedule(runtime, server, timed.get())) {
             return Component.translatable("testmcp.schedule.saved", timed.get().task());
         }
+        Optional<Component> blueprint = local ? BlueprintCommands.handle(runtime, server, word)
+                : Optional.empty();
+        if (blueprint.isPresent()) {
+            return blueprint.get();
+        }
         Matcher asked = WHERE.matcher(word);
         if (local && asked.matches()) {
             List<String> found = runtime.chests().find(server.getWorldData().getLevelName(), asked.group(1));

@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.tool.BlueprintTools;
+import com.fhfelipefh.testmcp.client.companion.Blueprints;
 import com.fhfelipefh.testmcp.client.companion.Teacher;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import com.fhfelipefh.testmcp.client.companion.ChestWatcher;
@@ -103,6 +105,7 @@ public final class TestMcpRuntime {
         TestTools.register(this);
         CompanionTools.register(this);
         TriggerTools.register(this);
+        BlueprintTools.register(this);
         KnowledgeTools.register(this);
         companion.register();
         teacher.register();
@@ -168,6 +171,10 @@ public final class TestMcpRuntime {
 
     public Recorder recorder() {
         return recorder;
+    }
+
+    public ChestMemory chestMemory() {
+        return chestMemory;
     }
 
     public ChestWatcher chests() {
@@ -297,6 +304,10 @@ public final class TestMcpRuntime {
     public long savedTokens() {
         long calls = session().calls();
         return companion().triggers().savedTokens(calls == 0 ? 400 : Math.max(1, session().tokens() / calls));
+    }
+
+    public Blueprints blueprints() {
+        return new Blueprints(configDirectory().resolve("blueprints"));
     }
 
     public Path configDirectory() {

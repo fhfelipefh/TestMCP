@@ -87,6 +87,9 @@ Run a saved routine at a time of the game day or on an interval: `/ia every morn
 
 `/ia guard the base` patrols your saved places, warns you and fights hostile mobs (tool `ai_guard`). `/ia stop` ends it. Never attacks players.
 
+## Blueprints
+Read `.litematic`, `.schem` and `.nbt` files and list materials and what is missing: `ai_blueprint_list`, `ai_blueprint_info`.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

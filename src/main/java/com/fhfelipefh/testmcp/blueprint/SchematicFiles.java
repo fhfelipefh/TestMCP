@@ -1,0 +1,255 @@
+package com.fhfelipefh.testmcp.blueprint;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.StringJoiner;
+import java.util.TreeMap;
+
+public final class SchematicFiles {
+
+    public static final List<String> EXTENSIONS = List.of(".litematic", ".schem", ".nbt");
+
+    private static final int LITEMATIC_VERSION = 6;
+
+    private SchematicFiles() {
+    }
+
+    public static Schematic read(InputStream source, String fileName) throws IOException {
+        Map<String, Object> root = Nbt.read(source);
+        try {
+            if (fileName.endsWith(".litematic")) {
+                return litematic(root);
+            }
+            if (fileName.endsWith(".schem")) {
+                return sponge(root);
+            }
+            if (fileName.endsWith(".nbt")) {
+                return structure(root);
+            }
+        } catch (ClassCastException | NullPointerException | IndexOutOfBoundsException exception) {
+            throw new IOException("Damaged or unsupported file " + fileName);
+        }
+        throw new IOException("Use a " + String.join(", ", EXTENSIONS) + " file");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> map(Object value) {
+        return (Map<String, Object>) value;
+    }
+
+    private static List<?> list(Object value) {
+        return (List<?>) value;
+    }
+
+    private static int number(Object value) {
+        return ((Number) value).intValue();
+    }
+
+    private static String state(Object entry) {
+        Map<String, Object> values = map(entry);
+        String name = (String) values.get("Name");
+        if (values.get("Properties") == null) {
+            return name;
+        }
+        StringJoiner properties = new StringJoiner(",", "[", "]");
+        new TreeMap<>(map(values.get("Properties"))).forEach((key, value) -> properties.add(key + "=" + value));
+        return name + properties;
+    }
+
+    private static void volume(long x, long y, long z) throws IOException {
+        if (x <= 0 || y <= 0 || z <= 0 || x > Schematic.MAX_VOLUME || y > Schematic.MAX_VOLUME
+                || z > Schematic.MAX_VOLUME || x * y > Schematic.MAX_VOLUME || x * y * z > Schematic.MAX_VOLUME) {
+            throw new IOException("Blueprint volume is too large or empty");
+        }
+    }
+
+    static int bits(int paletteSize) {
+        return Math.max(2, 32 - Integer.numberOfLeadingZeros(paletteSize - 1));
+    }
+
+    private static int packed(long[] data, int bits, long index) {
+        long start = index * bits;
+        int word = (int) (start >>> 6);
+        int offset = (int) (start & 63);
+        long value = data[word] >>> offset;
+        if (offset + bits > 64) {
+            value |= data[word + 1] << 64 - offset;
+        }
+        return (int) (value & (1L << bits) - 1);
+    }
+
+    private static Schematic litematic(Map<String, Object> root) throws IOException {
+        List<Schematic.Voxel> voxels = new ArrayList<>();
+        for (Object value : map(root.get("Regions")).values()) {
+            Map<String, Object> region = map(value);
+            Map<String, Object> size = map(region.get("Size"));
+            Map<String, Object> position = map(region.get("Position"));
+            int[] low = new int[3];
+            int[] length = new int[3];
+            String[] axes = {"x", "y", "z"};
+            for (int axis = 0; axis < 3; axis++) {
+                int signed = number(size.get(axes[axis]));
+                length[axis] = Math.abs(signed);
+                low[axis] = number(position.get(axes[axis])) + (signed < 0 ? signed + 1 : 0);
+            }
+            volume(length[0], length[1], length[2]);
+            List<?> palette = list(region.get("BlockStatePalette"));
+            long[] data = (long[]) region.get("BlockStates");
+            int bits = bits(palette.size());
+            for (int y = 0; y < length[1]; y++) {
+                for (int z = 0; z < length[2]; z++) {
+                    for (int x = 0; x < length[0]; x++) {
+                        long index = ((long) y * length[2] + z) * length[0] + x;
+                        String state = state(palette.get(packed(data, bits, index)));
+                        add(voxels, low[0] + x, low[1] + y, low[2] + z, state);
+                    }
+                }
+            }
+        }
+        Object author = root.get("Metadata") == null ? null : map(root.get("Metadata")).get("Author");
+        return normalized(author == null ? "" : author.toString(), voxels);
+    }
+
+    private static Schematic sponge(Map<String, Object> root) throws IOException {
+        Map<String, Object> schematic = root.containsKey("Schematic") ? map(root.get("Schematic")) : root;
+        Map<String, Object> blocks = schematic.containsKey("Blocks") ? map(schematic.get("Blocks")) : schematic;
+        int width = number(schematic.get("Width")) & 0xffff;
+        int height = number(schematic.get("Height")) & 0xffff;
+        int length = number(schematic.get("Length")) & 0xffff;
+        volume(width, height, length);
+        Map<Integer, String> palette = new LinkedHashMap<>();
+        map(blocks.get("Palette")).forEach((state, index) -> palette.put(number(index), state));
+        byte[] data = (byte[]) (blocks.containsKey("Data") ? blocks.get("Data") : blocks.get("BlockData"));
+        List<Schematic.Voxel> voxels = new ArrayList<>();
+        int cursor = 0;
+        for (int index = 0; index < width * height * length; index++) {
+            int value = 0;
+            int shift = 0;
+            byte next;
+            do {
+                next = data[cursor++];
+                value |= (next & 0x7f) << shift;
+                shift += 7;
+            } while ((next & 0x80) != 0 && shift < 35);
+            add(voxels, index % width, index / (width * length), index / width % length, palette.get(value));
+        }
+        Object author = schematic.get("Metadata") == null ? null : map(schematic.get("Metadata")).get("Author");
+        return normalized(author == null ? "" : author.toString(), voxels);
+    }
+
+    private static Schematic structure(Map<String, Object> root) throws IOException {
+        List<?> palette = root.containsKey("palettes") ? list(list(root.get("palettes")).getFirst())
+                : list(root.get("palette"));
+        List<Schematic.Voxel> voxels = new ArrayList<>();
+        for (Object value : list(root.get("blocks"))) {
+            Map<String, Object> block = map(value);
+            List<?> position = list(block.get("pos"));
+            add(voxels, number(position.get(0)), number(position.get(1)), number(position.get(2)),
+                    state(palette.get(number(block.get("state")))));
+        }
+        return normalized(root.get("author") == null ? "" : root.get("author").toString(), voxels);
+    }
+
+    private static void add(List<Schematic.Voxel> voxels, int x, int y, int z, String state) throws IOException {
+        if (state == null) {
+            throw new IOException("Damaged palette");
+        }
+        if (!Schematic.air(state)) {
+            if (voxels.size() >= Schematic.MAX_BLOCKS) {
+                throw new IOException("More than " + Schematic.MAX_BLOCKS + " blocks");
+            }
+            voxels.add(new Schematic.Voxel(x, y, z, state));
+        }
+    }
+
+    public static Schematic normalized(String author, List<Schematic.Voxel> voxels) throws IOException {
+        if (voxels.isEmpty()) {
+            throw new IOException("The blueprint has no blocks");
+        }
+        int[] low = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE};
+        int[] high = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (Schematic.Voxel voxel : voxels) {
+            int[] point = {voxel.x(), voxel.y(), voxel.z()};
+            for (int axis = 0; axis < 3; axis++) {
+                low[axis] = Math.min(low[axis], point[axis]);
+                high[axis] = Math.max(high[axis], point[axis]);
+            }
+        }
+        List<Schematic.Voxel> moved = voxels.stream().map(voxel -> new Schematic.Voxel(voxel.x() - low[0],
+                voxel.y() - low[1], voxel.z() - low[2], voxel.state())).toList();
+        return new Schematic(author, high[0] - low[0] + 1, high[1] - low[1] + 1, high[2] - low[2] + 1, moved);
+    }
+
+    public static void writeLitematic(OutputStream target, Schematic schematic, String name, int dataVersion,
+                                      long time) throws IOException {
+        Map<String, Integer> indices = new LinkedHashMap<>();
+        indices.put("minecraft:air", 0);
+        schematic.voxels().forEach(voxel -> indices.putIfAbsent(voxel.state(), indices.size()));
+        int bits = bits(indices.size());
+        long volume = (long) schematic.sizeX() * schematic.sizeY() * schematic.sizeZ();
+        long[] data = new long[(int) ((volume * bits + 63) / 64)];
+        for (Schematic.Voxel voxel : schematic.voxels()) {
+            long index = ((long) voxel.y() * schematic.sizeZ() + voxel.z()) * schematic.sizeX() + voxel.x();
+            long start = index * bits;
+            int word = (int) (start >>> 6);
+            int offset = (int) (start & 63);
+            long value = indices.get(voxel.state());
+            data[word] |= value << offset;
+            if (offset + bits > 64) {
+                data[word + 1] |= value >>> 64 - offset;
+            }
+        }
+        Map<String, Object> region = new LinkedHashMap<>();
+        region.put("Position", vector(0, 0, 0));
+        region.put("Size", vector(schematic.sizeX(), schematic.sizeY(), schematic.sizeZ()));
+        region.put("BlockStatePalette", indices.keySet().stream().map(SchematicFiles::entry).toList());
+        region.put("BlockStates", data);
+        for (String empty : List.of("Entities", "TileEntities", "PendingBlockTicks", "PendingFluidTicks")) {
+            region.put(empty, List.of());
+        }
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("Name", name);
+        metadata.put("Author", schematic.author());
+        metadata.put("Description", "");
+        metadata.put("RegionCount", 1);
+        metadata.put("TotalBlocks", schematic.voxels().size());
+        metadata.put("TotalVolume", (int) volume);
+        metadata.put("EnclosingSize", vector(schematic.sizeX(), schematic.sizeY(), schematic.sizeZ()));
+        metadata.put("TimeCreated", time);
+        metadata.put("TimeModified", time);
+        Map<String, Object> root = new LinkedHashMap<>();
+        root.put("MinecraftDataVersion", dataVersion);
+        root.put("Version", LITEMATIC_VERSION);
+        root.put("Metadata", metadata);
+        root.put("Regions", Map.of(name, region));
+        Nbt.write(target, root);
+    }
+
+    private static Map<String, Object> vector(int x, int y, int z) {
+        Map<String, Object> vector = new LinkedHashMap<>();
+        vector.put("x", x);
+        vector.put("y", y);
+        vector.put("z", z);
+        return vector;
+    }
+
+    private static Map<String, Object> entry(String state) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("Name", Schematic.block(state));
+        int bracket = state.indexOf('[');
+        if (bracket >= 0) {
+            Map<String, Object> properties = new LinkedHashMap<>();
+            for (String pair : state.substring(bracket + 1, state.length() - 1).split(",")) {
+                String[] parts = pair.split("=", 2);
+                properties.put(parts[0], parts[1]);
+            }
+            entry.put("Properties", properties);
+        }
+        return entry;
+    }
+}

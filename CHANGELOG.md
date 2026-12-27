@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.23.0] - 2026-12-27
+
+### Added
+- Blueprints: reads `.litematic`, `.schem` and `.nbt` files from `config/testmcp/blueprints`, lists materials and what is missing. `ai_blueprint_list`, `ai_blueprint_info`, `/ia materials <name>`.
+
 ## [0.22.0] - 2026-12-26
 
 ### Added

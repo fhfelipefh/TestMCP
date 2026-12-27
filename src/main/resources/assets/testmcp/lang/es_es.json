@@ -59,5 +59,6 @@
   "testmcp.learn.cancelled": "[TestMCP] Dejé de observar",
   "testmcp.schedule.saved": "[TestMCP] Programado: %s. Quítalo con /testmcp triggers y /testmcp untrigger",
   "testmcp.guard.alert": "[TestMCP] Vi %s en %s",
-  "testmcp.routine.stopped": "[TestMCP] Me detuve"
+  "testmcp.routine.stopped": "[TestMCP] Me detuve",
+  "testmcp.blueprint.reading": "[TestMCP] Leyendo %s..."
 }
