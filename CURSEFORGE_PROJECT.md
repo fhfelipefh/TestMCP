@@ -108,6 +108,8 @@ Orientation is kept block by block, redstone components included.
 
 Doors and repeaters are restored when a build pauses too.
 
+A redstone dust dot stays a dot when copied.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

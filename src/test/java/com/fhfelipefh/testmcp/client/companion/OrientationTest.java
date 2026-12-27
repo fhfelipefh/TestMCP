@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.state.properties.RedstoneSide;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import com.fhfelipefh.testmcp.blueprint.Schematic;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -82,6 +84,18 @@ class OrientationTest {
         List<BuildTask.Placement> placements = new ArrayList<>(List.of(door, roof, ladder, beam, wall, floor));
         placements.sort(BuildTask.order());
         assertEquals(List.of(floor, wall, beam, ladder, roof, door), placements);
+    }
+
+    @Test
+    void redstoneDotIsNotACross() {
+        BlockState dot = Blocks.REDSTONE_WIRE.defaultBlockState();
+        BlockState cross = dot.setValue(RedstoneWireBlock.NORTH, RedstoneSide.SIDE)
+                .setValue(RedstoneWireBlock.EAST, RedstoneSide.SIDE)
+                .setValue(RedstoneWireBlock.SOUTH, RedstoneSide.SIDE)
+                .setValue(RedstoneWireBlock.WEST, RedstoneSide.SIDE);
+        assertTrue(Placing.dot(dot));
+        assertFalse(Placing.matches(dot, cross));
+        assertTrue(Placing.matches(cross, cross));
     }
 
     private static BuildTask.Placement at(int y, BlockState state) {

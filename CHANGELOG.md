@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.33.0] - 2026-12-27
+
+### Fixed
+- A redstone dust dot is no longer copied as a cross.
+
 ## [0.32.0] - 2026-12-27
 
 ### Fixed

@@ -19,6 +19,10 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 
 ## Sobrevivência
 
+- [x] Porta de pistão pequena (alavanca, pó, repetidor, dois pistões aderentes) copiada e funcionando, em criativo e sobrevivência.
+- [x] Pó de redstone em "ponto" era copiado como "cruz".
+- [ ] Circuitos grandes (portas maiores, computadores) seguem sem teste.
+- [ ] Ela não coloca bloco onde o jogador está parado, e o aviso diz só "no support or not placeable".
 - [ ] Topo de telhado alto fica fora de alcance (4 blocos da cumeeira no teste). Aumentar a área de busca do andaime não resolveu.
 - [ ] A companheira não se defende enquanto constrói; no teste, um slime a matou.
 - [ ] A bancada de trabalho usada para fabricar fica no chão.

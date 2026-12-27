@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.state.properties.RedstoneSide;
+import java.util.stream.Stream;
 import java.util.Set;
 import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.SignBlock;
@@ -95,7 +97,14 @@ final class Placing {
         return got.is(wanted.getBlock()) && wanted.getProperties().stream().allMatch(property ->
                 !(AIMED.contains(property.getName()) || SHAPED_BY_NEIGHBORS.contains(property.getName())
                         || STACKED.contains(property.getName()) || clicked(wanted, property))
-                        || same(wanted, got, property));
+                        || same(wanted, got, property))
+                && (!dot(wanted) || dot(got));
+    }
+
+    static boolean dot(BlockState state) {
+        return state.getBlock() instanceof RedstoneWireBlock && Stream.of(RedstoneWireBlock.NORTH,
+                        RedstoneWireBlock.EAST, RedstoneWireBlock.SOUTH, RedstoneWireBlock.WEST)
+                .allMatch(side -> state.getValue(side) == RedstoneSide.NONE);
     }
 
     static int dependency(BlockState wanted) {
@@ -130,7 +139,8 @@ final class Placing {
             boolean stack = stacked(got) < stacked(wanted)
                     && player.getMainHandItem().getItem() == wanted.getBlock().asItem();
             boolean use = wanted.getProperties().stream()
-                    .anyMatch(property -> clicked(wanted, property) && !same(wanted, got, property));
+                    .anyMatch(property -> clicked(wanted, property) && !same(wanted, got, property))
+                    || dot(wanted) != dot(got) && wanted.getBlock() instanceof RedstoneWireBlock && click == 0;
             if (!stack && !use) {
                 return;
             }
