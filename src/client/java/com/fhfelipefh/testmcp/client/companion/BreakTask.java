@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.function.Predicate;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import net.minecraft.core.BlockPos;
@@ -14,23 +15,29 @@ import net.minecraft.world.phys.Vec3;
 public class BreakTask implements Task {
 
     private static final double REACH = 4.4;
+    private static final int WALK_TICKS = 600;
     private static final double EYE = 1.62;
 
     private final BlockPos target;
     private Walker walker;
     private float progress;
     private int ticks;
+    private int walking;
 
     public BreakTask(BlockPos target) {
         this.target = target;
         walker = reaching(target);
     }
 
-    static Walker reaching(BlockPos target) {
+    static Predicate<Cell> within(BlockPos target) {
         Cell aim = new Cell(target.getX(), target.getY(), target.getZ());
         Vec3 center = Vec3.atCenterOf(target);
-        return new Walker(cell -> !cell.equals(aim) && !cell.offset(0, 1, 0).equals(aim)
-                && center.distanceTo(new Vec3(cell.x() + 0.5, cell.y() + EYE, cell.z() + 0.5)) <= REACH, aim);
+        return cell -> !cell.equals(aim) && !cell.offset(0, 1, 0).equals(aim)
+                && center.distanceTo(new Vec3(cell.x() + 0.5, cell.y() + EYE, cell.z() + 0.5)) <= REACH;
+    }
+
+    static Walker reaching(BlockPos target) {
+        return new Walker(within(target), new Cell(target.getX(), target.getY(), target.getZ()));
     }
 
     BlockPos target() {
@@ -40,6 +47,7 @@ public class BreakTask implements Task {
     @Override
     public void resume() {
         walker = reaching(target);
+        walking = 0;
         ticks = 0;
         progress = 0;
     }
@@ -60,6 +68,10 @@ public class BreakTask implements Task {
             return ToolResult.ok("Broken " + target.toShortString());
         }
         if (player.getEyePosition().distanceTo(Vec3.atCenterOf(target)) > REACH + 0.4) {
+            if (walking++ > WALK_TICKS) {
+                Walker.halt(player);
+                return ToolResult.fail("Cannot reach " + target.toShortString());
+            }
             return switch (walker.tick(player)) {
                 case MOVING, ARRIVED -> null;
                 case FAILED -> ToolResult.fail("Cannot reach " + target.toShortString());

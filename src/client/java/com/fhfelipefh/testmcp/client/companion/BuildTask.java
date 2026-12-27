@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -71,6 +73,7 @@ public class BuildTask implements Task {
     private BreakTask clearing;
     private final Scaffold scaffold;
     private boolean climbing;
+    private BlockPos crossing;
     private final Set<BlockPos> waited = new HashSet<>();
     private Placement current;
     private int attempts;
@@ -147,6 +150,10 @@ public class BuildTask implements Task {
                 && !Placing.doubleSlab(state);
         if (!halfSlab && (state.is(next.block()) || next.block() == Blocks.AIR && state.isAir())) {
             if (next.state() != null && !Placing.matches(next.state(), state)) {
+                Placing.adjust(player, next.pos(), next.state());
+                state = level.getBlockState(next.pos());
+            }
+            if (next.state() != null && !Placing.matches(next.state(), state)) {
                 misaligned.put(next, next.pos().toShortString() + " wanted " + next.state() + " got " + state);
             }
             already++;
@@ -199,8 +206,11 @@ public class BuildTask implements Task {
             if (climbed == Scaffold.State.FAILED) {
                 return skip("out of reach", true);
             }
+            crossing = next.pos();
+            attempts = 0;
+            walker = null;
         }
-        if (far && scaffold.standing()) {
+        if (far && scaffold.standing() && !next.pos().equals(crossing)) {
             scaffold.dismantle(player);
             return null;
         }
@@ -219,6 +229,7 @@ public class BuildTask implements Task {
                 return null;
             }
             walker = null;
+            crossing = null;
             if (next.pos().getY() <= player.getBlockY() + 1) {
                 return skip("out of reach", true);
             }
@@ -434,7 +445,9 @@ public class BuildTask implements Task {
                 return null;
             }
         }
-        return skip("no support or not placeable", true);
+        boolean occupied = !player.level().getEntitiesOfClass(Player.class, new AABB(next.pos()),
+                other -> other != player).isEmpty();
+        return skip(occupied ? "a player is standing there" : "no support or not placeable", true);
     }
 
     private static boolean leaning(AiPlayer player, Placement next) {

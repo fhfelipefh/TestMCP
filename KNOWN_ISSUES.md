@@ -23,9 +23,12 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Pó de redstone em "ponto" era copiado como "cruz".
 - [ ] Circuitos grandes (portas maiores, computadores) seguem sem teste.
 - [ ] Ela não coloca bloco onde o jogador está parado, e o aviso diz só "no support or not placeable".
-- [ ] Topo de telhado alto fica fora de alcance (4 blocos da cumeeira no teste). Aumentar a área de busca do andaime não resolveu.
-- [ ] A companheira não se defende enquanto constrói; no teste, um slime a matou.
-- [ ] A bancada de trabalho usada para fabricar fica no chão.
+- [x] Topo de telhado alto: ela faz uma ponte de terra a partir do andaime (casa de 441 de 441 em sobrevivência).
+- [x] Defende-se de monstros próximos enquanto constrói (testado com um zumbi; creeper não testado; ignora mobs neutros).
+- [x] Recolhe a bancada que usou.
+- [x] Não fica mais presa tentando consertar uma porta que só precisava de um clique.
+- [ ] Fora de uma obra ela só se defende se houver gatilho para isso.
+- [ ] Ela não sobe nem desce escadas de mão; pode ter dificuldade para sair de um andar alto.
 
 ## Não testado no jogo
 

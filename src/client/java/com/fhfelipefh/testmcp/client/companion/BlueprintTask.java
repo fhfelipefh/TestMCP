@@ -1,5 +1,12 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.phys.Vec3;
+import com.fhfelipefh.testmcp.trigger.TriggerParser;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.BlockPos;
+import java.util.Optional;
 import net.minecraft.world.level.block.Blocks;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -19,6 +26,9 @@ public class BlueprintTask implements Task {
     private static final int BATCH_ITEMS = 8;
     private static final int SCAFFOLD_HEIGHT = 5;
     private static final int SCAFFOLD_DIRT = 16;
+    private static final double THREAT = 8;
+    private static final int LOOK_TICKS = 10;
+    private static final int FIGHT_TICKS = 200;
 
     private final Site site;
     private final ChestMemory memory;
@@ -35,6 +45,11 @@ public class BlueprintTask implements Task {
     private int stalled = -1;
     private String lastBuild = "";
     private boolean repaired;
+    private Task fight;
+    private Pickup pickup;
+    private BlockPos dropped;
+    private int fighting;
+    private int watch;
 
     public BlueprintTask(Site site, ChestMemory memory, IntConsumer progress, Runnable finished) {
         this.site = site;
@@ -69,6 +84,25 @@ public class BlueprintTask implements Task {
 
     @Override
     public ToolResult tick(AiPlayer player) {
+        if (fight != null) {
+            if (fight.tick(player) != null || ++fighting > FIGHT_TICKS) {
+                fight = null;
+                resume();
+            }
+            return null;
+        }
+        if (!player.gameMode.isCreative() && ++watch % LOOK_TICKS == 0 && threatened(player)) {
+            Walker.halt(player);
+            fight = new HuntTask(TriggerParser.HOSTILE, 1);
+            fighting = 0;
+            return null;
+        }
+        if (pickup != null) {
+            if (pickup.tick(player)) {
+                pickup = null;
+            }
+            return null;
+        }
         if (errand != null) {
             ToolResult result = errand.tick(player);
             if (result != null) {
@@ -76,6 +110,10 @@ public class BlueprintTask implements Task {
                     missing.add(Items.id(fetching));
                 }
                 errand = null;
+                if (dropped != null) {
+                    pickup = new Pickup(Vec3.atCenterOf(dropped), 4);
+                    dropped = null;
+                }
             }
             return null;
         }
@@ -104,6 +142,12 @@ public class BlueprintTask implements Task {
         return null;
     }
 
+    private static boolean threatened(AiPlayer player) {
+        return !player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(THREAT),
+                entity -> entity instanceof Enemy && !(entity instanceof NeutralMob) && entity.isAlive()
+                        && player.hasLineOfSight(entity)).isEmpty();
+    }
+
     private void report(AiPlayer player) {
         int percent = (int) (100 * placements.stream().filter(placement -> done(player, placement)).count()
                 / placements.size());
@@ -130,6 +174,15 @@ public class BlueprintTask implements Task {
                 return null;
             }
             settle(player);
+            Optional<BlockPos> table = player.stations.stream()
+                    .filter(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE)).findFirst();
+            if (table.isPresent()) {
+                player.stations.remove(table.get());
+                fetching = null;
+                errand = new BreakTask(table.get());
+                dropped = table.get();
+                return null;
+            }
             finished.run();
             return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks");
         }
@@ -163,7 +216,7 @@ public class BlueprintTask implements Task {
         if (next.isEmpty() || left.size() == stalled) {
             settle(player);
             return ToolResult.fail(site.name() + " paused, " + left.size() + " of " + placements.size()
-                    + " blocks left" + (missing.isEmpty() ? ". " + lastBuild : ", missing " + missing)
+                    + " blocks left" + (missing.isEmpty() ? "" : ", missing " + missing) + ". " + lastBuild
                     + ". Say /ia continue after fixing it");
         }
         stalled = building == null && !lastBuild.isEmpty() ? left.size() : -1;

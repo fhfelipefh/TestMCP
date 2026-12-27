@@ -67,6 +67,7 @@ final class Toolsmith {
             if (player.level().getBlockState(spot).canBeReplaced()
                     && !player.level().getBlockState(spot.below()).canBeReplaced()
                     && !Interactions.use(player, spot.below(), Items.item(block)).error()) {
+                player.stations.add(spot);
                 return;
             }
         }

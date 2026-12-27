@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.34.0] - 2026-12-27
+
+### Fixed
+- High roof ridges are reached with a temporary dirt bridge.
+- The companion defends itself while building, picks up its crafting table and no longer hangs on a door.
+
 ## [0.33.0] - 2026-12-27
 
 ### Fixed
