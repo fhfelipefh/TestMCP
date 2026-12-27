@@ -17,6 +17,7 @@ public class FishTask implements Task {
     private static final int SETTLE = 60;
     private static final int CAST_TIMEOUT = 1200;
     private static final int MISSES = 5;
+    private static final int LANDING = 40;
 
     private final int wanted;
     private BlockPos water;
@@ -24,6 +25,7 @@ public class FishTask implements Task {
     private int caught;
     private int misses;
     private int ticks;
+    private int landing;
 
     public FishTask(int wanted) {
         this.wanted = wanted;
@@ -42,6 +44,9 @@ public class FishTask implements Task {
     @Override
     public ToolResult tick(AiPlayer player) {
         if (caught >= wanted) {
+            if (landing++ < LANDING) {
+                return null;
+            }
             return ToolResult.ok("Caught " + caught + ". Inventory: " + Items.contents(player));
         }
         if (!Items.hold(player, stack -> !stack.isEmpty()

@@ -166,7 +166,8 @@ public class ReflexTask implements Task {
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
             case "take" -> withdraw(player, step);
-            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish" -> errand(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break" -> errand(player, step);
+            case "use" -> click(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
         };
@@ -187,6 +188,7 @@ public class ReflexTask implements Task {
                 case "collect" -> new CollectTask(Items.block(step.item()), Math.min(count(step), 256));
                 case "fill_bucket" -> new BucketTask(step.item().substring(step.item().indexOf(':') + 1));
                 case "farm" -> new FarmTask();
+                case "break" -> new BreakTask(new BlockPos(step.x(), step.y(), step.z()));
                 case "breed" -> new BreedTask(step.item(), count(step));
                 case "fish" -> new FishTask(count(step));
                 default -> new PortalTask();
@@ -312,6 +314,17 @@ public class ReflexTask implements Task {
                     aim);
         }
         return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("no way out") : null;
+    }
+
+    private ToolResult click(AiPlayer player, Trigger.Step step) {
+        BlockPos pos = new BlockPos(step.x(), step.y(), step.z());
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > 4.5) {
+            if (walker == null) {
+                walker = BreakTask.reaching(pos);
+            }
+            return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("cannot reach the block") : null;
+        }
+        return Interactions.use(player, pos, step.item().isEmpty() ? null : Items.item(step.item()));
     }
 
     private ToolResult deposit(AiPlayer player, Trigger.Step step) {

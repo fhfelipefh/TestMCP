@@ -11,8 +11,7 @@ import java.util.Set;
 
 public class Recorder {
 
-    private static final Set<String> UNSUPPORTED = Set.of("ai_break", "ai_build", "ai_use", "ai_attack",
-            "ai_follow");
+    private static final Set<String> UNSUPPORTED = Set.of("ai_build", "ai_attack", "ai_follow");
     private static final int MAX_NAME = 32;
 
     private final List<JsonObject> steps = new ArrayList<>();
@@ -46,6 +45,14 @@ public class Recorder {
             case "ai_craft" -> add("craft", arguments);
             case "ai_portal" -> add("portal", arguments);
             case "ai_farm" -> add("farm", arguments);
+            case "ai_break" -> add("break", arguments);
+            case "ai_use" -> {
+                if (arguments.has("x")) {
+                    add("use", arguments);
+                } else {
+                    skipped++;
+                }
+            }
             case "ai_fish" -> add("fish", arguments);
             case "ai_breed" -> {
                 JsonObject copy = arguments.deepCopy();

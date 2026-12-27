@@ -53,6 +53,8 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 **Recipe checks:** scenarios can assert recipes, and `sandstorm-recipes` validates the SandStorm progression with no AI calls.
 
+**Fewer limits:** farming tills dirt near water, item recovery can cross a nether portal, and recorded routines keep breaking and using blocks.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.trigger;
 
+import java.util.stream.Collectors;
 import java.util.Optional;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,6 +31,8 @@ public final class Phrases {
             Set.of("guarde", "guarda", "deposite", "deposita", "store"),
             Set.of("minere", "minera", "mine", "mina"),
             Set.of("faz", "faca", "fabrique", "fabrica", "craft", "make", "haz"),
+            Set.of("ligue", "liga", "acione", "aciona"),
+            Set.of("quebre", "quebra", "break", "rompe"),
             Set.of("madeira", "tronco", "lenha", "wood", "log", "madera"));
 
     private Phrases() {
@@ -48,6 +51,10 @@ public final class Phrases {
 
     public static Optional<Slots> match(List<String> phrases, String said) {
         String text = normalize(said);
+        return exact(phrases, text).or(() -> loose(phrases, text));
+    }
+
+    private static Optional<Slots> exact(List<String> phrases, String text) {
         for (String phrase : phrases) {
             String template = normalize(phrase);
             Matcher slots = SLOT.matcher(template);
@@ -61,13 +68,54 @@ public final class Phrases {
             expression.append(Pattern.quote(template.substring(end)));
             Matcher matcher = Pattern.compile(expression.toString()).matcher(text);
             if (matcher.matches()) {
-                return Optional.of(new Slots(
-                        template.contains(NUMBER) ? Integer.parseInt(matcher.group("n")) : 0,
-                        template.contains(ITEM) ? matcher.group("item") : "",
-                        template.contains(PLACE) ? matcher.group("place") : ""));
+                return Optional.of(slots(template, matcher));
             }
         }
         return Optional.empty();
+    }
+
+    private static Optional<Slots> loose(List<String> phrases, String text) {
+        String fillers = "(?:(?:" + String.join("|", FILLERS) + ") )*";
+        for (String phrase : phrases) {
+            String template = normalize(phrase);
+            if (!open(template)) {
+                continue;
+            }
+            StringBuilder expression = new StringBuilder(fillers);
+            int literals = 0;
+            for (String word : template.split(" ")) {
+                Matcher slot = SLOT.matcher(word);
+                if (slot.matches()) {
+                    String value = slot.group(1).equals("n") ? "(?<n>[0-9]{1,4})" : "(?<" + slot.group(1) + ">.+?)";
+                    expression.append(value).append(' ').append(fillers);
+                } else if (!FILLERS.contains(word)) {
+                    expression.append(variants(word)).append(' ').append(fillers);
+                    literals++;
+                }
+            }
+            Matcher matcher = Pattern.compile(expression.toString()).matcher(text + " ");
+            if (literals > 0 && matcher.matches()) {
+                return Optional.of(slots(template, matcher));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static String variants(String word) {
+        String singular = singular(word);
+        Set<String> group = SYNONYMS.stream().filter(words -> words.contains(singular)).findFirst()
+                .orElse(Set.of(singular));
+        return group.stream().sorted().map(Pattern::quote).collect(Collectors.joining("|", "(?:", ")s?"));
+    }
+
+    private static String singular(String word) {
+        return word.length() > 3 && word.endsWith("s") ? word.substring(0, word.length() - 1) : word;
+    }
+
+    private static Slots slots(String template, Matcher matcher) {
+        return new Slots(template.contains(NUMBER) ? Integer.parseInt(matcher.group("n")) : 0,
+                template.contains(ITEM) ? matcher.group("item") : "",
+                template.contains(PLACE) ? matcher.group("place") : "");
     }
 
     public static boolean open(String phrase) {
@@ -102,7 +150,7 @@ public final class Phrases {
                 words.add("#");
                 continue;
             }
-            String singular = word.length() > 3 && word.endsWith("s") ? word.substring(0, word.length() - 1) : word;
+            String singular = singular(word);
             words.add(SYNONYMS.stream().filter(group -> group.contains(singular)).findFirst()
                     .map(group -> group.stream().sorted().findFirst().orElse(singular)).orElse(singular));
         }

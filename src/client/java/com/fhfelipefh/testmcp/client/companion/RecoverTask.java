@@ -15,6 +15,7 @@ public class RecoverTask implements Task {
     private final Level level;
     private Walker walker;
     private Pickup pickup;
+    private PortalTask portal;
 
     RecoverTask(BlockPos spot, Level level) {
         this.spot = spot;
@@ -24,6 +25,9 @@ public class RecoverTask implements Task {
     @Override
     public void resume() {
         walker = null;
+        if (portal != null) {
+            portal.resume();
+        }
     }
 
     @Override
@@ -34,7 +38,18 @@ public class RecoverTask implements Task {
     @Override
     public ToolResult tick(AiPlayer player) {
         if (player.level() != level) {
-            return ToolResult.fail("The items are in another dimension at " + spot.toShortString());
+            if (portal == null) {
+                portal = new PortalTask();
+            }
+            ToolResult crossed = portal.tick(player);
+            if (crossed == null) {
+                return null;
+            }
+            if (crossed.error() || player.level() != level) {
+                return ToolResult.fail("The items are in another dimension at " + spot.toShortString() + ". "
+                        + crossed.text());
+            }
+            return null;
         }
         if (pickup != null) {
             return pickup.tick(player) ? ToolResult.ok("Recovered. Inventory: " + Items.contents(player)) : null;

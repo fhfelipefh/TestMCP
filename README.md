@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.13.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.13.0/testmcp-0.13.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.14.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.14.0/testmcp-0.14.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -146,6 +146,11 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 #### Validação do SandStorm (0.13.0)
 - `/testmcp run sandstorm-recipes` confere, sem IA, as receitas que usam o Núcleo de Dados Antigo e se o núcleo quebrado solta loot.
 - A asserção `{"type": "recipe", "item": ..., "ingredients": [...]}` serve para qualquer mod.
+
+#### Menos limitações (0.14.0)
+- A fazenda ara terra perto de água quando a IA tem enxada e sementes.
+- Depois de morrer no Nether, ela busca os itens pelo portal mais próximo.
+- A gravação guarda quebrar e usar blocos; frases com `{item}` e `{place}` aceitam sinônimos.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

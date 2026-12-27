@@ -120,7 +120,7 @@ public final class CompanionTools {
                 ToolSpec.schema(), arguments -> new PortalTask());
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
-        task(runtime, "ai_farm", "Harvest ripe crops nearby, pick them up and replant empty farmland",
+        task(runtime, "ai_farm", "Harvest ripe crops nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water",
                 ToolSpec.schema(), arguments -> new FarmTask());
         task(runtime, "ai_breed", "Feed pairs of nearby adult animals, for example cow, using food you carry",
                 ToolSpec.schema("animal!:string", "pairs:integer"),

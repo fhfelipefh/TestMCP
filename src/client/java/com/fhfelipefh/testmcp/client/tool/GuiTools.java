@@ -143,10 +143,18 @@ public final class GuiTools {
             y = Tools.number(arguments, "y", 0);
         }
         MouseButtonEvent event = new MouseButtonEvent(x, y,
-                new MouseButtonInfo(Tools.integer(arguments, "button", 0), 0));
+                new MouseButtonInfo(button(Tools.integer(arguments, "button", 0)), 0));
         boolean handled = screen.mouseClicked(event, false);
         screen.mouseReleased(event);
         return Tools.ok(handled ? "Clicked" : "Nothing handled the click");
+    }
+
+    private static int button(int asked) {
+        return switch (asked) {
+            case 1 -> InputConstants.MOUSE_BUTTON_RIGHT;
+            case 2 -> InputConstants.MOUSE_BUTTON_MIDDLE;
+            default -> InputConstants.MOUSE_BUTTON_LEFT;
+        };
     }
 
     private static CompletableFuture<ToolResult> type(Screen screen, JsonObject arguments) {

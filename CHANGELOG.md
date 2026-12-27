@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.14.0] - 2026-12-26
+
+- `ai_farm` tills dirt near water when carrying a hoe and seeds.
+- Items are recovered through a nearby nether portal after dying in another dimension.
+- Recording keeps breaking and using blocks (new `break` and `use` steps).
+- Phrases with `{item}` or `{place}` accept synonyms, plurals and filler words.
+- Fishing waits for the last catch to land.
+- Fixed: `gui_click` did not press buttons on Minecraft 26.3.
+
 ## [0.13.0] - 2026-12-26
 
 - New scenario assertion `recipe` (item and ingredients).
