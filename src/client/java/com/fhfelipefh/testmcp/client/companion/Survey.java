@@ -40,7 +40,8 @@ public final class Survey {
             if (found.is(placement.block())) {
                 right++;
                 if (!Placing.matches(placement.state(), found)) {
-                    turned.add(describe(placement.pos(), placement.block().defaultBlockState()));
+                    turned.add(BlockStateParser.serialize(found) + " instead of "
+                            + BlockStateParser.serialize(placement.state()) + " at " + placement.pos().toShortString());
                 }
             } else if (found.isAir()) {
                 missing.add(describe(placement.pos(), placement.state()));

@@ -124,6 +124,8 @@ public class BlueprintTask implements Task {
                 building = new BuildTask(turned, false);
                 return null;
             }
+            placements.stream().filter(placement -> placement.state() != null)
+                    .forEach(placement -> Placing.adjust(player, placement.pos(), placement.state()));
             finished.run();
             return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks");
         }
@@ -141,6 +143,17 @@ public class BlueprintTask implements Task {
             next.add(placement);
             if (next.size() >= BATCH_BLOCKS) {
                 break;
+            }
+        }
+        if ((next.isEmpty() || left.size() == stalled) && !repaired) {
+            List<BuildTask.Placement> turned = placements.stream().filter(placement -> placement.state() != null
+                    && done(player, placement)
+                    && !Placing.matches(placement.state(), player.level().getBlockState(placement.pos()))).toList();
+            if (!turned.isEmpty()) {
+                repaired = true;
+                batch = turned;
+                building = new BuildTask(turned, false);
+                return null;
             }
         }
         if (next.isEmpty() || left.size() == stalled) {

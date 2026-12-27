@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.item.StandingAndWallBlockItem;
@@ -183,8 +186,10 @@ public class BuildTask implements Task {
             return skip("out of reach", true);
         }
         boolean far = player.getEyePosition().distanceTo(Vec3.atCenterOf(next.pos())) > REACH + 0.4;
+        boolean tall = next.block() instanceof FenceGateBlock || next.block() instanceof FenceBlock
+                || next.block() instanceof WallBlock;
         boolean inside = player.getBoundingBox().intersects(Vec3.atLowerCornerOf(next.pos()),
-                Vec3.atLowerCornerOf(next.pos().offset(1, 1, 1)));
+                Vec3.atLowerCornerOf(next.pos().offset(1, tall ? 2 : 1, 1)));
         if (climbing) {
             Scaffold.State climbed = scaffold.climb(player, next.pos());
             if (climbed == Scaffold.State.WORKING) {
@@ -320,7 +325,7 @@ public class BuildTask implements Task {
     private boolean fly(AiPlayer player, BlockPos target) {
         for (BlockPos offset : BlockPos.withinManhattan(BlockPos.ZERO, 4)) {
             BlockPos spot = target.offset(offset.getX(), offset.getY() + 1, offset.getZ());
-            if (!spot.equals(target) && !spot.above().equals(target)
+            if ((offset.getX() != 0 || offset.getZ() != 0 || offset.getY() > 0)
                     && player.level().getBlockState(spot).getCollisionShape(player.level(), spot).isEmpty()
                     && player.level().getBlockState(spot.above())
                     .getCollisionShape(player.level(), spot.above()).isEmpty()) {
@@ -360,7 +365,7 @@ public class BuildTask implements Task {
                 }
             }
         }
-        return false;
+        return Placing.alone(player, next.state(), next.pos()) != null;
     }
 
     private static Direction[] supports(AiPlayer player, Placement next) {
@@ -391,6 +396,15 @@ public class BuildTask implements Task {
         }
         boolean wallVariant = next.facing() != null && item instanceof BlockItem blockItem
                 && blockItem.getBlock() != next.block();
+        Placing.Aim alone = next.state() == null || wallVariant || Placing.full(next.state()) == 0
+                || leaning(player, next) ? null : Placing.alone(player, next.state(), next.pos());
+        if (alone != null) {
+            Placing.face(player, alone.yaw(), alone.pitch());
+            ToolResult result = use(player, next, alone.hit());
+            if (result != null || queue.isEmpty() || queue.getFirst() != next) {
+                return null;
+            }
+        }
         for (Direction direction : wallVariant ? new Direction[]{next.facing().getOpposite()}
                 : supports(player, next)) {
             BlockPos support = next.pos().relative(direction);
@@ -415,34 +429,58 @@ public class BuildTask implements Task {
             if (allowed(next).length == 1) {
                 Placing.face(player, player.getYRot(), 90);
             }
-            player.setShiftKeyDown(true);
-            player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                    hit);
-            player.setShiftKeyDown(false);
-            BlockState result = player.level().getBlockState(next.pos());
-            if (result.is(next.block())) {
-                if (next.state() != null && Placing.doubleSlab(next.state()) && !Placing.doubleSlab(result)) {
-                    return null;
-                }
-                if (next.state() != null) {
-                    Placing.open(player, next.pos(), next.state());
-                    result = player.level().getBlockState(next.pos());
-                }
-                if (next.state() != null && !Placing.matches(next.state(), result)) {
-                    misaligned.put(next, next.pos().toShortString() + " wanted " + next.state() + " got " + result);
-                }
-                placed++;
-                placedThisPass++;
-                pause = PAUSE_TICKS;
-                return done();
-            }
-            if (!result.canBeReplaced()) {
-                redoing = null;
-                removing = new BreakTask(next.pos());
-                return skip("cannot stand on that support: " + next.pos().toShortString(), false);
+            ToolResult result = use(player, next, hit);
+            if (result != null || queue.isEmpty() || queue.getFirst() != next) {
+                return null;
             }
         }
         return skip("no support or not placeable", true);
+    }
+
+    private static boolean leaning(AiPlayer player, Placement next) {
+        for (Direction direction : allowed(next)) {
+            BlockPos support = next.pos().relative(direction);
+            Direction face = direction.getOpposite();
+            if (!player.level().getBlockState(support).canBeReplaced()) {
+                Placing.Aim none = new Placing.Aim(player.getYRot(), player.getXRot(),
+                        new BlockHitResult(Vec3.atCenterOf(support), face, support, false), 0);
+                if (Placing.aim(player, next.state(), none, support, face).score() >= Placing.full(next.state())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private ToolResult use(AiPlayer player, Placement next, BlockHitResult hit) {
+        player.setShiftKeyDown(true);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+        player.setShiftKeyDown(false);
+        BlockState result = player.level().getBlockState(next.pos());
+        if (result.is(next.block())) {
+            if (next.state() != null && Placing.doubleSlab(next.state()) && !Placing.doubleSlab(result)) {
+                return ToolResult.ok("half");
+            }
+            if (next.state() != null) {
+                Placing.adjust(player, next.pos(), next.state());
+                result = player.level().getBlockState(next.pos());
+            }
+            if (next.state() != null && !Placing.matches(next.state(), result)) {
+                misaligned.put(next, next.pos().toShortString() + " wanted " + next.state() + " got " + result);
+            }
+            placed++;
+            placedThisPass++;
+            pause = PAUSE_TICKS;
+            done();
+            return ToolResult.ok("placed");
+        }
+        if (!result.canBeReplaced()) {
+            redoing = null;
+            removing = new BreakTask(next.pos());
+            skip("cannot stand on that support: " + next.pos().toShortString(), false);
+            return ToolResult.fail("wrong block");
+        }
+        return null;
     }
 
     private ToolResult done() {

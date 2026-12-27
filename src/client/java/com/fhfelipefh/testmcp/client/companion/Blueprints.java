@@ -104,7 +104,7 @@ public record Blueprints(Path folder, Path schematics) {
             return 0;
         }
         return state.hasProperty(BlockStateProperties.SLAB_TYPE)
-                && state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE ? 2 : 1;
+                && state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE ? 2 : Placing.stacked(state);
     }
 
     public static Map<String, Integer> materials(Schematic schematic) {

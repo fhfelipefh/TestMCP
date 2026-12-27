@@ -1,0 +1,37 @@
+# Erros conhecidos e itens não testados
+
+Atualizado em 2026-12-27. Ordem de prioridade: orientação, sobrevivência, conteúdo, o resto.
+
+## Orientação de blocos
+
+Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no criativo: 292 certos; girada em 90 graus, 3076 de 3076 blocos, com uma porta aberta que agora é fechada no fim da obra.
+
+- [x] A conferência só comparava 9 propriedades; agora todas as que o jogador define, com teste que falha se surgir uma nova.
+- [x] Atraso do repetidor, modo do comparador, sensor de luz, bloco musical e alavanca ligada.
+- [x] Velas, neve em camadas e similares com a quantidade certa.
+- [x] Peça sem vizinho para apoiar (escada de cima solta, tronco deitado, funil, haste). A companheira clica no próprio espaço escolhendo a face, o que um jogador com cliente comum não faz.
+- [x] Portão fechado, trilho e botão no teto.
+- [ ] A matriz não foi repetida em sobrevivência.
+- [ ] Circuitos ligados durante a obra: pistões e outros podem se mexer antes do fim; nenhuma porta de pistão ou computador real foi testado.
+- [ ] Água dentro de bloco (waterlogged) não é reproduzida.
+- [ ] Trepadeiras, líquen brilhante e sculk em várias faces não são reproduzidos.
+- [ ] Texto de placas, padrões de estandarte e configuração de blocos de comando não são copiados.
+
+## Não testado no jogo
+
+- [ ] Casa grande e variada em sobrevivência.
+- [ ] Retomar a obra depois de fechar o jogo.
+- [ ] Construir no portal do Nether e em lugar salvo.
+- [ ] Arquivo `.nbt` real e `.litematic` feito pela Litematica.
+- [ ] Construção por foto com um agente externo.
+- [ ] Vaso com flor em sobrevivência.
+- [ ] `/ia aprender` e painel com mouse e teclado reais.
+
+## Falta implementar
+
+- [ ] Conteúdo de baús, quadros, suportes de armadura e animais na cópia.
+- [ ] Cópia de paredes de terra, pedra ou areia sem informar a área.
+- [ ] Água, lava e outros blocos sem item.
+- [ ] Formatos `.mcstructure` e `.schematic`.
+- [ ] Fabricar no cortador de pedra, na ferraria e poções.
+- [ ] Guardar tudo em baú que ainda não tem o item.

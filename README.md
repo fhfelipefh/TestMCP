@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.30.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.30.0/testmcp-0.30.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.31.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.31.0/testmcp-0.31.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -218,6 +218,9 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Apagar e renomear casas: `/ia apague a casa praia`, `/ia renomeie a casa praia para lago`. A casa apagada fica guardada em `config/testmcp/blueprints/apagadas`.
 - Delete and rename (`ai_house_delete`, `ai_house_rename`): `/ia delete house beach`, `/ia rename house beach to lake`.
+
+- Orientação de blocos: repetidores, comparadores, pistões, observadores, funis, trilhos, placas e outros saem na mesma posição do projeto. Ver `KNOWN_ISSUES.md`.
+- Block orientation now matches the blueprint, redstone components included.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

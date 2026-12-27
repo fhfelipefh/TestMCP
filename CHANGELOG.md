@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.31.0] - 2026-12-27
+
+### Fixed
+- Orientation: every player-defined block property is now placed and checked, including repeaters, comparators, pistons, observers, hoppers, rails, signs, candles and stairs with no neighbor.
+
 ## [0.30.0] - 2026-12-27
 
 ### Added

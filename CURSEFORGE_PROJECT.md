@@ -104,6 +104,8 @@ Named houses: `ai_blueprint_capture` saves them, `ai_house_list` lists them, and
 
 Houses can be deleted and renamed (`ai_house_delete`, `ai_house_rename`); deleted files are kept in a trash folder.
 
+Orientation is kept block by block, redstone components included.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.
