@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.HashSet;
@@ -139,8 +143,17 @@ public class BuildTask implements Task {
         boolean halfSlab = next.state() != null && Placing.doubleSlab(next.state()) && state.is(next.block())
                 && !Placing.doubleSlab(state);
         if (!halfSlab && (state.is(next.block()) || next.block() == Blocks.AIR && state.isAir())) {
+            if (next.state() != null && !Placing.matches(next.state(), state)) {
+                misaligned.put(next, next.pos().toShortString() + " wanted " + next.state() + " got " + state);
+            }
             already++;
             return done();
+        }
+        if (next.block() instanceof FlowerPotBlock pot && pot.getPotted() != Blocks.AIR) {
+            return pot(player, next, pot.getPotted().asItem(), state);
+        }
+        if (next.block() != Blocks.AIR && next.block().asItem() == Blocks.AIR.asItem()) {
+            return skip("cannot be placed by hand: " + BuiltInRegistries.BLOCK.getKey(next.block()), false);
         }
         if (!halfSlab && !replace && next.block() != Blocks.AIR && !state.canBeReplaced()) {
             return skip("occupied, pass replace true only if the owner wants it replaced", false);
@@ -218,13 +231,43 @@ public class BuildTask implements Task {
         return halfSlab ? topUp(player, next) : place(player, next);
     }
 
+    private ToolResult pot(AiPlayer player, Placement next, Item plant, BlockState state) {
+        if (!state.is(Blocks.FLOWER_POT)) {
+            queue.addFirst(new Placement(next.pos(), Blocks.FLOWER_POT, null));
+            return null;
+        }
+        if (player.gameMode.isCreative() && Items.count(player, plant) == 0) {
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(plant));
+        }
+        if (!Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == plant)) {
+            return skip("missing item " + Items.id(plant), false);
+        }
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(next.pos())) > REACH + 0.4) {
+            if (player.gameMode.isCreative() && fly(player, next.pos())) {
+                return null;
+            }
+            return skip("out of reach", true);
+        }
+        Vec3 point = Vec3.atCenterOf(next.pos());
+        Actions.face(player, point);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(point, Direction.UP, next.pos(), false));
+        if (!player.level().getBlockState(next.pos()).is(next.block())) {
+            return skip("could not plant", false);
+        }
+        placed++;
+        placedThisPass++;
+        pause = PAUSE_TICKS;
+        return done();
+    }
+
     private ToolResult redo(AiPlayer player) {
         ToolResult result = removing.tick(player);
         if (result == null) {
             return null;
         }
         removing = null;
-        if (!result.error()) {
+        if (redoing != null && !result.error()) {
             misaligned.remove(redoing);
             placed--;
             queue.add(redoing);
@@ -293,6 +336,11 @@ public class BuildTask implements Task {
         return false;
     }
 
+    private static Direction[] allowed(Placement next) {
+        return next.block().asItem() instanceof StandingAndWallBlockItem item && item.getBlock() == next.block()
+                && !(next.block() instanceof LanternBlock) ? new Direction[]{Direction.DOWN} : SUPPORTS;
+    }
+
     private static boolean fits(AiPlayer player, Placement next) {
         Item item = next.block().asItem();
         if (player.gameMode.isCreative() && Items.count(player, item) == 0) {
@@ -301,7 +349,7 @@ public class BuildTask implements Task {
         if (!Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == item)) {
             return true;
         }
-        for (Direction direction : SUPPORTS) {
+        for (Direction direction : allowed(next)) {
             BlockPos support = next.pos().relative(direction);
             Direction face = direction.getOpposite();
             if (!player.level().getBlockState(support).canBeReplaced()) {
@@ -317,10 +365,10 @@ public class BuildTask implements Task {
 
     private static Direction[] supports(AiPlayer player, Placement next) {
         if (next.state() == null) {
-            return SUPPORTS;
+            return allowed(next);
         }
         Map<Direction, Integer> scores = new EnumMap<>(Direction.class);
-        for (Direction direction : SUPPORTS) {
+        for (Direction direction : allowed(next)) {
             BlockPos support = next.pos().relative(direction);
             Direction face = direction.getOpposite();
             if (!player.level().getBlockState(support).canBeReplaced()) {
@@ -364,6 +412,9 @@ public class BuildTask implements Task {
                 Placing.face(player, aim.yaw(), aim.pitch());
                 hit = aim.hit();
             }
+            if (allowed(next).length == 1) {
+                Placing.face(player, player.getYRot(), 90);
+            }
             player.setShiftKeyDown(true);
             player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                     hit);
@@ -384,6 +435,11 @@ public class BuildTask implements Task {
                 placedThisPass++;
                 pause = PAUSE_TICKS;
                 return done();
+            }
+            if (!result.canBeReplaced()) {
+                redoing = null;
+                removing = new BreakTask(next.pos());
+                return skip("cannot stand on that support: " + next.pos().toShortString(), false);
             }
         }
         return skip("no support or not placeable", true);

@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.29.0] - 2026-12-27
+
+### Added
+- Many named houses: `/ia salve esta casa como praia`, `/ia minhas casas`, `/ia construa a casa praia em X,Y,Z`; `ai_house_list` for the agent.
+
+### Fixed
+- `check` with a location compared against the wrong rotation.
+- Saving a house no longer overwrites a previous one.
+
 ## [0.28.0] - 2026-12-27
 
 ### Added

@@ -65,5 +65,9 @@
   "testmcp.blueprint.protected": "[TestMCP] No voy a nivelar sobre estos bloques: %s",
   "testmcp.blueprint.started": "[TestMCP] Construyendo %s en %s",
   "testmcp.blueprint.nothing": "[TestMCP] Nada esperando confirmación",
-  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% construido"
+  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% construido",
+  "testmcp.house.saved": "Casa \"%s\" guardada: %s, %s bloques",
+  "testmcp.house.exists": "Ya tienes una casa llamada \"%s\". Elige otro nombre",
+  "testmcp.house.list": "Tus casas (%s): %s",
+  "testmcp.house.none": "Todavía no hay casas guardadas"
 }

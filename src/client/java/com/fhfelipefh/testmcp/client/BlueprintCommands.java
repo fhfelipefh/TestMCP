@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.blueprint.Houses;
 import net.minecraft.core.BlockPos;
 import java.util.function.Supplier;
 import java.util.Set;
@@ -22,7 +23,7 @@ final class BlueprintCommands {
 
     private static final Pattern BUILD = Pattern.compile("(?:(planifique|aplaine|aplane|nivele|nivela|level|flatten)"
             + "(?: (?:o solo|o terreno|o chao|the ground|el suelo|el terreno))?,? (?:e|and|y) )?"
-            + "(?:construa|construir|constroi|construya|construye|build) (?:(?:isso|a|o|the|la|el) )?(.+)");
+            + "(?:construa|construir|constroi|construya|construye|build) (?:(?:isso|a|o|the|la|el) )?(?:(?:minha|my|mi) )?(.+)");
     private static final Pattern TURN = Pattern.compile(
             "(?:girad[oa]|rotated|rotado|turned) (90|180|270)(?: graus| degrees| grados)?");
     private static final Set<String> YES = Set.of("sim", "yes", "si");
@@ -36,13 +37,6 @@ final class BlueprintCommands {
     private static final Pattern EXPORT = Pattern.compile(
             "(?:exporte|exportar|exporta|export) ([A-Za-z0-9_-]{1,40}) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+)",
             Pattern.CASE_INSENSITIVE);
-
-    private static final Pattern CAPTURE = Pattern.compile("(?:gere|gera|crie|cria|faca|faz|copie|copia|make|create|"
-            + "generate|genera|crea|copy) (?:(?:um|uma|a|an|un) )?(?:(?:schematic|esquema|projeto|blueprint|copia) "
-            + "(?:da|de|do|of) )?(?:(?:a|o|the|la) )?(?:(?:minha|meu|my|mi) )?(?:casa|construcao|house|building|"
-            + "construccion)(?:,? (?:e|and|y) (?:re)?(?:construa|construir|constroi|build|rebuild|construye|"
-            + "reconstrua|reconstruya)(?: (?:uma |a )?(?:igual|identica|the same))?(.*))?");
-    private static final String CAPTURED = "minha_casa";
 
     private BlueprintCommands() {
     }
@@ -78,22 +72,9 @@ final class BlueprintCommands {
                     new BlockPos(value[0], value[1], value[2]), new BlockPos(value[3], value[4], value[5])));
             return Optional.of(Component.translatable("testmcp.routine.started"));
         }
-        Matcher capture = CAPTURE.matcher(word);
-        if (capture.matches()) {
-            String where = capture.group(1) == null ? "" : capture.group(1).strip();
-            server.execute(() -> {
-                try {
-                    say(Component.literal(construction.capture(server, runtime.blueprints(), CAPTURED)));
-                    if (!where.isEmpty()) {
-                        say(construction.prepare(server, runtime.blueprints().load(CAPTURED), Anchor.parse(where),
-                                runtime.companion().triggers().places()
-                                        .forWorld(server.getWorldData().getLevelName()), 0, false));
-                    }
-                } catch (RuntimeException exception) {
-                    say(Component.literal(String.valueOf(exception.getMessage())));
-                }
-            });
-            return Optional.of(Component.translatable("testmcp.blueprint.reading", CAPTURED));
+        Optional<Houses.Request> house = Houses.parse(text);
+        if (house.isPresent()) {
+            return Optional.of(house(runtime, server, house.get()));
         }
         Matcher check = CHECK.matcher(word);
         if (check.matches()) {
@@ -146,6 +127,29 @@ final class BlueprintCommands {
                 say(Component.literal(String.valueOf(exception.getMessage())));
             }
         });
+    }
+
+    private static Component house(TestMcpRuntime runtime, IntegratedServer server, Houses.Request request) {
+        Construction construction = runtime.construction();
+        server.execute(() -> {
+            try {
+                if (request.list()) {
+                    say(construction.houses(runtime.blueprints()));
+                    return;
+                }
+                Construction.Captured captured = construction.capture(server, runtime.blueprints(), request.name(),
+                        false);
+                say(captured.message());
+                if (!request.where().isEmpty()) {
+                    say(construction.prepare(server, runtime.blueprints().load(captured.file()),
+                            Anchor.parse(request.where()), runtime.companion().triggers().places()
+                                    .forWorld(server.getWorldData().getLevelName()), 0, false));
+                }
+            } catch (RuntimeException exception) {
+                say(Component.literal(String.valueOf(exception.getMessage())));
+            }
+        });
+        return Component.translatable("testmcp.routine.started");
     }
 
     private static Optional<Component> build(TestMcpRuntime runtime, IntegratedServer server, String rest,

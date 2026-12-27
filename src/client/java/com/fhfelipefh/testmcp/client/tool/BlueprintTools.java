@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.Construction;
 import com.fhfelipefh.testmcp.blueprint.ReferenceImages;
 import com.fhfelipefh.testmcp.blueprint.LayeredBlueprint;
 import net.minecraft.core.BlockPos;
@@ -70,13 +71,21 @@ public final class BlueprintTools {
                                         Tools.integer(arguments, "z1", 0)),
                                 new BlockPos(Tools.integer(arguments, "x2", 0), Tools.integer(arguments, "y2", 0),
                                         Tools.integer(arguments, "z2", 0))))));
-        Tools.inWorld(runtime, "ai_blueprint_capture", "Make a blueprint of the building next to the owner, such "
-                + "as their house: it finds the connected placed blocks, ignoring terrain and trees, and keeps every "
-                + "orientation. Then call ai_blueprint_build with where x y z and rotation 0 to rebuild it the same",
-                ToolSpec.schema("name!:string"), true, Consent.COMPANION,
-                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
-                        runtime.construction().capture(server, runtime.blueprints(),
-                                Tools.text(arguments, "name")))));
+        Tools.inWorld(runtime, "ai_blueprint_capture", "Save the building next to the owner as one of their named "
+                + "houses: it finds the connected placed blocks, ignoring terrain and trees, and keeps every "
+                + "orientation. name is optional, replace overwrites a house with that name. Then call "
+                + "ai_blueprint_build with the returned file, where x y z and rotation 0 to rebuild it the same",
+                ToolSpec.schema("name:string", "replace:boolean"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
+                    Construction.Captured captured = runtime.construction().capture(server, runtime.blueprints(),
+                            arguments.has("name") ? Tools.text(arguments, "name") : "",
+                            Tools.flag(arguments, "replace"));
+                    return ToolResult.ok(captured.file() + ": " + captured.message().getString());
+                }));
+        Tools.inWorld(runtime, "ai_house_list", "The houses the owner saved, with size and block count",
+                ToolSpec.schema(), false, Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(
+                        minecraft, server -> ToolResult.ok(
+                                runtime.construction().houses(runtime.blueprints()).getString())));
         Tools.add(runtime, "get_reference_image", "A picture the owner put in config/testmcp/references, to "
                 + "build from. Without name it lists them. When the owner asks to build a picture: look at it, design "
                 + "it with ai_blueprint_save, say what you had to guess, then call ai_blueprint_build",

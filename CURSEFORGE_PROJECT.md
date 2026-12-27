@@ -100,6 +100,8 @@ Build from a picture through your AI agent: `get_reference_image`, `ai_blueprint
 
 Copy your house: `ai_blueprint_capture` reads the building next to you with every orientation, then it can be rebuilt at any coordinates.
 
+Named houses: `ai_blueprint_capture` saves them, `ai_house_list` lists them, and each can be rebuilt anywhere.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

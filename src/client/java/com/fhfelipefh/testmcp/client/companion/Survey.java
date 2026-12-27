@@ -66,6 +66,12 @@ public final class Survey {
                 + summary("turned", turned);
     }
 
+    static int right(ServerLevel level, Site site) {
+        return (int) site.placements().stream()
+                .filter(placement -> Placing.matches(placement.state(), level.getBlockState(placement.pos())))
+                .count();
+    }
+
     private static int index(Schematic schematic, int x, int y, int z) {
         return (y * schematic.sizeZ() + z) * schematic.sizeX() + x;
     }

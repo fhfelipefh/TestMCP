@@ -65,5 +65,9 @@
   "testmcp.blueprint.protected": "[TestMCP] I will not level over these blocks: %s",
   "testmcp.blueprint.started": "[TestMCP] Building %s at %s",
   "testmcp.blueprint.nothing": "[TestMCP] Nothing waiting for confirmation",
-  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% built"
+  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% built",
+  "testmcp.house.saved": "House \"%s\" saved: %s, %s blocks",
+  "testmcp.house.exists": "You already have a house named \"%s\". Choose another name",
+  "testmcp.house.list": "Your houses (%s): %s",
+  "testmcp.house.none": "No saved houses yet"
 }

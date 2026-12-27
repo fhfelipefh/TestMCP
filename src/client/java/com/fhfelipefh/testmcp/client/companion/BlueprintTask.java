@@ -34,6 +34,7 @@ public class BlueprintTask implements Task {
     private int reported;
     private int stalled = -1;
     private String lastBuild = "";
+    private boolean repaired;
 
     public BlueprintTask(Site site, ChestMemory memory, IntConsumer progress, Runnable finished) {
         this.site = site;
@@ -115,6 +116,14 @@ public class BlueprintTask implements Task {
     private ToolResult plan(AiPlayer player) {
         List<BuildTask.Placement> left = placements.stream().filter(placement -> !done(player, placement)).toList();
         if (left.isEmpty()) {
+            List<BuildTask.Placement> turned = placements.stream().filter(placement -> placement.state() != null
+                    && !Placing.matches(placement.state(), player.level().getBlockState(placement.pos()))).toList();
+            if (!repaired && !turned.isEmpty()) {
+                repaired = true;
+                batch = turned;
+                building = new BuildTask(turned, false);
+                return null;
+            }
             finished.run();
             return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks");
         }
@@ -127,7 +136,8 @@ public class BlueprintTask implements Task {
             if (!available || !needs.containsKey(item) && needs.size() >= BATCH_ITEMS) {
                 continue;
             }
-            needs.merge(item, Blueprints.cost(placement.state()), Integer::sum);
+            Blueprints.items(placement.state()).forEach(needed -> needs.merge(needed,
+                    Blueprints.cost(placement.state()), Integer::sum));
             next.add(placement);
             if (next.size() >= BATCH_BLOCKS) {
                 break;

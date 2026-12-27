@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.Blocks;
 import java.util.TreeSet;
 import com.fhfelipefh.testmcp.blueprint.Schematic;
 import com.fhfelipefh.testmcp.blueprint.SchematicFiles;
@@ -90,8 +92,15 @@ public record Blueprints(Path folder, Path schematics) {
                 && state.getValue(BlockStateProperties.BED_PART) == BedPart.HEAD;
     }
 
+    public static List<Item> items(BlockState state) {
+        if (state.getBlock() instanceof FlowerPotBlock pot && pot.getPotted() != Blocks.AIR) {
+            return List.of(Blocks.FLOWER_POT.asItem(), pot.getPotted().asItem());
+        }
+        return List.of(state.getBlock().asItem());
+    }
+
     public static int cost(BlockState state) {
-        if (secondHalf(state) || state.getBlock().asItem().getDefaultInstance().isEmpty()) {
+        if (secondHalf(state) || items(state).getFirst().getDefaultInstance().isEmpty()) {
             return 0;
         }
         return state.hasProperty(BlockStateProperties.SLAB_TYPE)
@@ -103,8 +112,8 @@ public record Blueprints(Path folder, Path schematics) {
         for (Schematic.Voxel voxel : schematic.voxels()) {
             state(voxel.state()).ifPresent(state -> {
                 if (cost(state) > 0) {
-                    Item item = state.getBlock().asItem();
-                    materials.merge(Items.id(item), cost(state), Integer::sum);
+                    items(state).forEach(item -> materials.merge(
+                            Items.id(item), cost(state), Integer::sum));
                 }
             });
         }

@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.28.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.28.0/testmcp-0.28.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.29.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.29.0/testmcp-0.29.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -212,6 +212,9 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Copiar uma construção: fique ao lado da sua casa e diga `/ia gere um schematic da minha casa e reconstrua igual nas coordenadas 100,-60,200`. As coordenadas são o centro da camada mais baixa. Blocos de terreno (terra, pedra, areia) e árvores não são copiados.
 - Copy a building (`ai_blueprint_capture`): stand next to your house and type `/ia make a schematic of my house and rebuild the same at 100,-60,200`. Terrain and trees are not copied.
+
+- Várias casas com nome: `/ia salve esta casa como praia`, `/ia minhas casas`, `/ia construa a casa praia em 100,-60,200`. Sem nome, elas são numeradas.
+- Named houses (`ai_blueprint_capture`, `ai_house_list`): `/ia save this house as lake`, `/ia list my houses`, `/ia build casa lake at 100,-60,200`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

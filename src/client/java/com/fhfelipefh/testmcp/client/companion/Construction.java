@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.stream.IntStream;
+import java.util.Comparator;
+import com.fhfelipefh.testmcp.blueprint.Houses;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import com.fhfelipefh.testmcp.blueprint.StructureScan;
 import java.nio.file.Files;
@@ -121,7 +124,10 @@ public class Construction {
         ServerPlayer owner = Companion.owner(server);
         Blueprints.Loaded loaded = blueprints.load(name);
         String world = owner.level().getServer().getWorldData().getLevelName();
-        Site site = anchor.map(where -> Site.at(loaded, owner, where, places, null, false))
+        Site site = anchor.map(where -> IntStream.range(0, 4)
+                        .mapToObj(turn -> Site.at(loaded, owner, where, places, turn, false))
+                        .max(Comparator.comparingInt(candidate -> Survey.right(owner.level(), candidate)))
+                        .orElseThrow())
                 .orElseGet(() -> jobs.get(world + BuildJobs.LAST + loaded.name())
                         .map(saved -> Site.restore(loaded, new BlockPos(saved.x(), saved.y(), saved.z()),
                                 saved.quarters(), false))
@@ -138,7 +144,10 @@ public class Construction {
         }
     }
 
-    public String capture(MinecraftServer server, Blueprints blueprints, String name) {
+    public record Captured(String file, Component message) {
+    }
+
+    public Captured capture(MinecraftServer server, Blueprints blueprints, String said, boolean replace) {
         ServerPlayer owner = Companion.owner(server);
         ServerLevel level = owner.level();
         BlockPos here = owner.blockPosition();
@@ -147,7 +156,33 @@ public class Construction {
             return level.hasChunkAt(pos) ? BlockStateParser.serialize(level.getBlockState(pos)) : "minecraft:air";
         }, here.getX(), here.getY(), here.getZ());
         try {
-            return save(blueprints, name, SchematicFiles.normalized(owner.getName().getString(), voxels));
+            List<String> files = blueprints.names();
+            String name = Houses.file(said, files);
+            String label = name.substring(Houses.PREFIX.length());
+            if (!replace && files.contains(name + ".litematic")) {
+                throw new IllegalArgumentException(
+                        Component.translatable("testmcp.house.exists", label).getString());
+            }
+            Schematic schematic = SchematicFiles.normalized(owner.getName().getString(), voxels);
+            save(blueprints, name, schematic);
+            return new Captured(name + ".litematic", Component.translatable("testmcp.house.saved", label,
+                    schematic.size(), schematic.voxels().size()));
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(exception.getMessage());
+        }
+    }
+
+    public Component houses(Blueprints blueprints) {
+        try {
+            List<String> names = Houses.names(blueprints.names());
+            if (names.isEmpty()) {
+                return Component.translatable("testmcp.house.none");
+            }
+            List<String> lines = names.stream().map(name -> {
+                Schematic schematic = blueprints.load(Houses.PREFIX + name + ".litematic").schematic();
+                return name + " (" + schematic.size() + ", " + schematic.voxels().size() + ")";
+            }).toList();
+            return Component.translatable("testmcp.house.list", names.size(), String.join("; ", lines));
         } catch (IOException exception) {
             throw new IllegalArgumentException(exception.getMessage());
         }
