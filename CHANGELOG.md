@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.15.0] - 2026-12-26
+
+### Added
+- `generate_recipe_tests` tool and `/testmcp recipetests <mod>`: writes a scenario asserting every current crafting, cooking and stonecutting recipe of any mod, including vanilla recipes the mod changed.
+### Changed
+- The `recipe` assertion also checks cooking and stonecutting recipes.
+
 ## [0.14.0] - 2026-12-26
 
 - `ai_farm` tills dirt near water when carrying a hoe and seeds.

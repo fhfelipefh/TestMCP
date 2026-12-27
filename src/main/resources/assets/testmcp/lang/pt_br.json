@@ -50,5 +50,6 @@
   "testmcp.panel.run": "Testar",
   "testmcp.panel.delete": "Apagar",
   "testmcp.panel.next": "Próxima página",
-  "testmcp.panel.instincts": "Instintos: %s"
+  "testmcp.panel.instincts": "Instintos: %s",
+  "testmcp.recipes.generated": "[TestMCP] Cenário de receitas criado: %s. Rode com /testmcp run"
 }

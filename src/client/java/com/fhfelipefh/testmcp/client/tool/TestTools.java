@@ -44,6 +44,11 @@ public final class TestTools {
                 (minecraft, arguments) -> Tools.ok(arguments.has("definition")
                         ? runtime.scenarios().start(ScenarioParser.parse(arguments.get("definition").toString()))
                         : runtime.scenarios().startById(Tools.text(arguments, "id"))));
+        Tools.inWorld(runtime, "generate_recipe_tests", "Write a scenario asserting every current recipe of a mod "
+                + "(namespace), to catch recipe regressions later with run_scenario",
+                ToolSpec.schema("namespace!:string"), true, Consent.NONE,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok("Scenario "
+                        + runtime.scenarios().generateRecipes(server, Tools.text(arguments, "namespace")))));
         Tools.add(runtime, "get_scenario_status", "Progress and result of the current or last scenario",
                 ToolSpec.schema(), false, Consent.NONE,
                 (minecraft, arguments) -> Tools.done(ToolResult.json(runtime.scenarios().status())));

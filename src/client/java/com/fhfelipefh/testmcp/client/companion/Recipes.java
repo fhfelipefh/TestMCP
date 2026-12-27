@@ -1,5 +1,10 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.stream.Collectors;
+import java.util.Set;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SingleItemRecipe;
+import com.fhfelipefh.testmcp.scenario.RecipeScenario;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Prediction;
@@ -62,6 +67,30 @@ public final class Recipes {
             slots.add(Optional.empty());
         }
         return new Recipe(id, crafting, width, height, slots);
+    }
+
+    public static List<RecipeScenario.Entry> entries(MinecraftServer server) {
+        List<RecipeScenario.Entry> entries = new ArrayList<>();
+        for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
+            String id = holder.id().identifier().toString();
+            if (holder.value() instanceof CraftingRecipe crafting && !crafting.placementInfo().isImpossibleToPlace()) {
+                Recipe recipe = describe(id, crafting);
+                add(entries, id, recipe.sample(), recipe.slots().stream().flatMap(Optional::stream).toList());
+            } else if (holder.value() instanceof SingleItemRecipe single) {
+                single.input().items().findFirst().ifPresent(item -> add(entries, id,
+                        single.assemble(new SingleRecipeInput(new ItemStack(item.value()))), List.of(single.input())));
+            }
+        }
+        return entries;
+    }
+
+    private static void add(List<RecipeScenario.Entry> entries, String id, ItemStack result,
+                            List<Ingredient> ingredients) {
+        List<Set<String>> slots = ingredients.stream().map(ingredient -> ingredient.items()
+                .map(holder -> Items.id(holder.value())).collect(Collectors.toSet())).toList();
+        if (!result.isEmpty() && slots.stream().noneMatch(Set::isEmpty)) {
+            entries.add(new RecipeScenario.Entry(id, Items.id(result.getItem()), slots));
+        }
     }
 
     public static boolean craftOnce(AiPlayer player, Recipe recipe, Item wanted, Level level) {

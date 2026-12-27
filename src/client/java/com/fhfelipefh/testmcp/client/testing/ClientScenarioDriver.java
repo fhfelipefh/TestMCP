@@ -1,11 +1,9 @@
 package com.fhfelipefh.testmcp.client.testing;
 
-import java.util.stream.Collectors;
+import com.fhfelipefh.testmcp.scenario.RecipeScenario;
 import java.util.TreeSet;
-import java.util.Optional;
 import java.util.ArrayList;
 import net.minecraft.client.server.IntegratedServer;
-import com.fhfelipefh.testmcp.client.companion.Items;
 import com.fhfelipefh.testmcp.client.companion.Recipes;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.tool.ChatTools;
@@ -90,17 +88,13 @@ class ClientScenarioDriver implements ScenarioDriver {
             return new Check(false, "recipes need a single player world");
         }
         List<String> found = new ArrayList<>();
-        for (Recipes.Recipe recipe : Recipes.crafting(server)) {
-            if (!Items.id(recipe.sample().getItem()).equals(item)) {
+        for (RecipeScenario.Entry entry : Recipes.entries(server)) {
+            if (!entry.result().equals(item)) {
                 continue;
             }
-            List<Set<String>> slots = recipe.slots().stream().flatMap(Optional::stream)
-                    .map(ingredient -> ingredient.items().map(holder -> Items.id(holder.value()))
-                            .collect(Collectors.toSet()))
-                    .toList();
             Set<String> used = new TreeSet<>();
-            slots.forEach(used::addAll);
-            boolean fits = slots.stream().allMatch(slot -> slot.stream().anyMatch(expected::contains))
+            entry.slots().forEach(used::addAll);
+            boolean fits = entry.slots().stream().allMatch(slot -> slot.stream().anyMatch(expected::contains))
                     && used.containsAll(expected);
             if (fits) {
                 return new Check(true, "recipe of " + item);

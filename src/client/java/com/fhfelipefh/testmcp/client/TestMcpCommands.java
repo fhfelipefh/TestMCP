@@ -138,6 +138,20 @@ final class TestMcpCommands {
                                     String.join(", ", runtime.scenarios().library().ids())));
                             return 1;
                         }))
+                        .then(literal("recipetests").then(argument("mod", StringArgumentType.word())
+                                .executes(context -> {
+                                    String mod = StringArgumentType.getString(context, "mod");
+                                    onTriggers((triggers, world, player) -> {
+                                        try {
+                                            context.getSource().sendFeedback(Component.translatable(
+                                                    "testmcp.recipes.generated", runtime.scenarios().generateRecipes(
+                                                            Minecraft.getInstance().getSingleplayerServer(), mod)));
+                                        } catch (IllegalArgumentException exception) {
+                                            context.getSource().sendError(Component.literal(exception.getMessage()));
+                                        }
+                                    }, runtime);
+                                    return 1;
+                                })))
                         .then(literal("run").then(argument("id", StringArgumentType.word()).executes(context -> {
                             String id = StringArgumentType.getString(context, "id");
                             Minecraft.getInstance().execute(() -> {

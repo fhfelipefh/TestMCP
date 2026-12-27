@@ -1,5 +1,12 @@
 package com.fhfelipefh.testmcp.client.testing;
 
+import java.nio.file.Files;
+import java.io.UncheckedIOException;
+import java.io.IOException;
+import net.minecraft.server.MinecraftServer;
+import com.fhfelipefh.testmcp.scenario.ScenarioParser;
+import com.fhfelipefh.testmcp.scenario.RecipeScenario;
+import com.fhfelipefh.testmcp.client.companion.Recipes;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.scenario.PerfBaseline;
 import com.fhfelipefh.testmcp.scenario.ReportWriter;
@@ -49,6 +56,21 @@ public class ScenarioService {
 
     public ScenarioLibrary library() {
         return new ScenarioLibrary(runtime.configDirectory().resolve("scenarios"));
+    }
+
+    public String generateRecipes(MinecraftServer server, String namespace) {
+        List<RecipeScenario.Entry> entries = Recipes.entries(server);
+        String json = RecipeScenario.json(namespace,
+                !namespace.equals("minecraft") && FabricLoader.getInstance().isModLoaded(namespace), entries);
+        ScenarioParser.parse(json);
+        Path file = runtime.configDirectory().resolve("scenarios").resolve(RecipeScenario.id(namespace) + ".json");
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, json);
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+        return RecipeScenario.id(namespace) + " (" + RecipeScenario.count(namespace, entries) + ")";
     }
 
     public Path reports() {

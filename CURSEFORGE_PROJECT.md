@@ -55,6 +55,10 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 **Fewer limits:** farming tills dirt near water, item recovery can cross a nether portal, and recorded routines keep breaking and using blocks.
 
+## Recipe tests for any mod
+
+`/testmcp recipetests <mod>` or the `generate_recipe_tests` tool writes a scenario asserting every current crafting, cooking and stonecutting recipe of that mod. Run it after each change to catch recipe regressions.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.
