@@ -131,9 +131,17 @@ public class Companion {
 
     public CompletableFuture<ToolResult> make(MinecraftServer server, String item, int count) {
         String id = Items.id(Items.item(item));
-        Trigger.Step step = new Trigger.Step("make", id, Math.clamp(count, 1, 256), 0, 0, 0, "", false);
-        return routine(server, new Trigger("make", new Trigger.Condition(TriggerParser.COMMAND, "", 16, 0, "self",
-                List.of("make")), List.of(step), 0, 0), Phrases.Slots.NONE);
+        return once(server, "make", id, Math.clamp(count, 1, 256));
+    }
+
+    public CompletableFuture<ToolResult> store(MinecraftServer server) {
+        return once(server, "store", "", 1);
+    }
+
+    private CompletableFuture<ToolResult> once(MinecraftServer server, String action, String item, int count) {
+        Trigger.Step step = new Trigger.Step(action, item, count, 0, 0, 0, "", false);
+        return routine(server, new Trigger(action, new Trigger.Condition(TriggerParser.COMMAND, "", 16, 0, "self",
+                List.of(action)), List.of(step), 0, 0), Phrases.Slots.NONE);
     }
 
     public ToolResult remove(MinecraftServer server, String reason) {

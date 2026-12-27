@@ -236,6 +236,8 @@ final class TestMcpCommands {
     private static final Pattern LEARN = Pattern.compile("(?:aprender|aprenda|aprende|learn) (.+)");
     private static final Set<String> READY = Set.of("pronto", "done", "listo");
     private static final Set<String> CANCEL = Set.of("cancelar", "cancel");
+    private static final Set<String> STORE = Set.of("guarde tudo", "guarda tudo", "guardar tudo", "store everything",
+            "store all", "guarda todo");
     private static final Pattern MAKE = Pattern.compile(
             "(?:fabrique|fabrica|craft|crafte|make|haz|fabricar) (?:(\\d{1,3}) )?(?:uma? |a |an |una? )?(.+)");
     private static TriggerStore.Match suggested;
@@ -281,6 +283,10 @@ final class TestMcpCommands {
         Optional<TriggerStore.Match> match = local ? runtime.companion().triggers().store()
                 .command(server.getWorldData().getLevelName(), text) : Optional.empty();
         if (match.isEmpty()) {
+            if (local && STORE.contains(word)) {
+                server.execute(() -> runtime.companion().store(server));
+                return Component.translatable("testmcp.routine.started");
+            }
             Matcher order = MAKE.matcher(word);
             if (local && order.matches()) {
                 try {

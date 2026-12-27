@@ -172,7 +172,7 @@ public class ReflexTask implements Task {
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
             case "take" -> withdraw(player, step);
-            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow" -> errand(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow", "store" -> errand(player, step);
             case "use" -> click(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
@@ -201,6 +201,7 @@ public class ReflexTask implements Task {
                 case "build" -> build(player, step);
                 case "hunt" -> new HuntTask(step.item(), Math.min(count(step), 64));
                 case "follow" -> new TimedTask(new FollowTask(() -> owner(player)), Math.min(count(step), 590));
+                case "store" -> new StoreTask(memory);
                 default -> new PortalTask();
             };
         }

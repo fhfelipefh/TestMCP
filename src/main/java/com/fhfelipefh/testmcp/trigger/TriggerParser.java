@@ -18,7 +18,7 @@ public final class TriggerParser {
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
             "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take", "farm", "breed", "fish",
             "break", "use", "make",
-            "build", "hunt", "follow");
+            "build", "hunt", "follow", "store");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below");

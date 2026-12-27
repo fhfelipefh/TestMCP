@@ -75,6 +75,10 @@ Saved routines also keep building (relative to where you stand), hunting a kind 
 
 `/ia learn <name>`, play the task yourself, `/ia done`. What you chopped, mined, placed, stored, pulled, killed and crafted becomes a routine your companion repeats. No AI, no tokens.
 
+## Store everything
+
+`/ia store everything` or `ai_store` sorts what your companion carries into the chests that already hold each item, using what it has seen in chests.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

@@ -111,6 +111,12 @@ public final class TriggerTools {
                         .make(server, Tools.text(arguments, "item"), Tools.integer(arguments, "count", 1)))
                         .thenCompose(future -> future.completeOnTimeout(ToolResult.ok("Still running"),
                                 RUN_WAIT_SECONDS, TimeUnit.SECONDS)));
+        Tools.inWorld(runtime, "ai_store", "Put everything you carry except tools, armor and food into the chests "
+                + "that already hold each item", ToolSpec.schema(), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> runtime.companion()
+                        .store(server))
+                        .thenCompose(future -> future.completeOnTimeout(ToolResult.ok("Still running"),
+                                RUN_WAIT_SECONDS, TimeUnit.SECONDS)));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

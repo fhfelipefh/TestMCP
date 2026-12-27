@@ -5,7 +5,6 @@ import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -18,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -107,28 +105,14 @@ public class MakeTask implements Task {
     private Optional<List<CraftPlanner.Step>> plan(AiPlayer player) {
         BlockPos origin = player.blockPosition();
         Set<String> blocks = new HashSet<>();
-        Map<String, Map<String, Integer>> chests = new LinkedHashMap<>(
-                memory.forWorld(player.level().getServer().getWorldData().getLevelName()));
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -SCAN, -SCAN),
                 origin.offset(SCAN, SCAN, SCAN))) {
-            if (!player.level().hasChunkAt(pos) || player.level().getBlockState(pos).isAir()) {
-                continue;
-            }
-            blocks.add(BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(pos).getBlock()).toString()
-                    .replace("minecraft:deepslate_", "minecraft:"));
-            Container container = ChestWatcher.containerAt(player.level(), pos);
-            if (container != null && !(player.level().getBlockEntity(pos) instanceof AbstractFurnaceBlockEntity)) {
-                Map<String, Integer> contents = new LinkedHashMap<>();
-                for (int slot = 0; slot < container.getContainerSize(); slot++) {
-                    ItemStack stack = container.getItem(slot);
-                    if (!stack.isEmpty()) {
-                        contents.merge(Items.id(stack.getItem()), stack.getCount(), Integer::sum);
-                    }
-                }
-                chests.put(pos.getX() + ", " + pos.getY() + ", " + pos.getZ(), contents);
+            if (player.level().hasChunkAt(pos) && !player.level().getBlockState(pos).isAir()) {
+                blocks.add(BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(pos).getBlock()).toString()
+                        .replace("minecraft:deepslate_", "minecraft:"));
             }
         }
-        List<CraftPlanner.Chest> known = chests.entrySet().stream()
+        List<CraftPlanner.Chest> known = Chests.known(player, memory).entrySet().stream()
                 .map(entry -> new CraftPlanner.Chest(entry.getKey(), entry.getValue())).toList();
         if (planner == null) {
             Map<String, List<CraftPlanner.Recipe>> recipes = recipes(player);
@@ -179,9 +163,7 @@ public class MakeTask implements Task {
     }
 
     private ToolResult take(AiPlayer player) {
-        String[] parts = step.detail().split(", ");
-        BlockPos chest = new BlockPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
-                Integer.parseInt(parts[2]));
+        BlockPos chest = Chests.position(step.detail());
         if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > REACH) {
             if (walker == null) {
                 walker = BreakTask.reaching(chest);

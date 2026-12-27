@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.20.0] - 2026-12-26
+
+### Added
+- Store everything: `/ia store everything`, `ai_store` and the `store` routine action put each item in the chest that already holds it. Tools, armor and food stay.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added
