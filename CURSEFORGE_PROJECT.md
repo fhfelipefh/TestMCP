@@ -96,6 +96,8 @@ Building fetches materials, scaffolds high parts and can be resumed: `ai_bluepri
 
 Check a building against its blueprint and export areas as `.litematic`: `ai_blueprint_check`, `ai_blueprint_export`.
 
+Build from a picture through your AI agent: `get_reference_image`, `ai_blueprint_save`. The result is the agent's estimate. Files in the Litematica `schematics` folder are read too.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

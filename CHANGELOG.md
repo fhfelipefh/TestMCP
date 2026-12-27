@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.27.0] - 2026-12-27
+
+### Added
+- Build from a picture: the connected agent reads it (`get_reference_image` or an attachment in its own chat), designs it with `ai_blueprint_save` and builds it.
+- Blueprints are also read from the game `schematics` folder used by Litematica.
+- In creative the companion flies to reach high blocks, and it waits for a neighbor before placing blocks that need one to face the right way.
+
 ## [0.26.0] - 2026-12-27
 
 ### Added

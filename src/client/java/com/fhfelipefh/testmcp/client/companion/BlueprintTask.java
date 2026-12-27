@@ -42,7 +42,8 @@ public class BlueprintTask implements Task {
         this.progress = progress;
         this.finished = finished;
         placements = site.placements();
-        placements.sort(Comparator.comparingInt(placement -> placement.pos().getY()));
+        placements.sort(Comparator.comparingInt((BuildTask.Placement placement) -> placement.pos().getY())
+                .thenComparing(placement -> Placing.sideways(placement.state())));
     }
 
     @Override

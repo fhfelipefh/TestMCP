@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.TreeSet;
 import com.fhfelipefh.testmcp.blueprint.Schematic;
 import com.fhfelipefh.testmcp.blueprint.SchematicFiles;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -23,17 +24,25 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-public record Blueprints(Path folder) {
+public record Blueprints(Path folder, Path schematics) {
 
     public record Loaded(String name, Schematic schematic) {
     }
 
     public List<String> names() throws IOException {
         Files.createDirectories(folder);
-        try (Stream<Path> files = Files.list(folder)) {
-            return files.map(file -> file.getFileName().toString())
-                    .filter(name -> SchematicFiles.EXTENSIONS.stream().anyMatch(name::endsWith)).sorted().toList();
+        TreeSet<String> names = new TreeSet<>();
+        for (Path directory : List.of(folder, schematics)) {
+            if (!Files.isDirectory(directory)) {
+                continue;
+            }
+            try (Stream<Path> files = Files.list(directory)) {
+                files.map(file -> file.getFileName().toString())
+                        .filter(name -> SchematicFiles.EXTENSIONS.stream().anyMatch(name::endsWith))
+                        .forEach(names::add);
+            }
         }
+        return List.copyOf(names);
     }
 
     public Optional<String> find(String wanted) throws IOException {
@@ -57,7 +66,8 @@ public record Blueprints(Path folder) {
         try {
             String name = find(wanted).orElseThrow(() -> new IllegalArgumentException(
                     "No blueprint " + wanted + " in " + folder));
-            try (InputStream input = Files.newInputStream(folder.resolve(name))) {
+            Path own = folder.resolve(name);
+            try (InputStream input = Files.newInputStream(Files.exists(own) ? own : schematics.resolve(name))) {
                 return new Loaded(name, SchematicFiles.read(input, name));
             }
         } catch (IOException exception) {

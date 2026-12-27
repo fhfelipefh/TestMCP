@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.Set;
+import java.util.HashSet;
 import java.util.stream.Collectors;
 import net.minecraft.world.level.block.DoorBlock;
 import java.util.EnumMap;
@@ -58,6 +60,7 @@ public class BuildTask implements Task {
     private BreakTask clearing;
     private final Scaffold scaffold;
     private boolean climbing;
+    private final Set<BlockPos> waited = new HashSet<>();
     private Placement current;
     private int attempts;
 
@@ -66,6 +69,7 @@ public class BuildTask implements Task {
         queue.addAll(placements);
         queue.sort(Comparator.comparing((Placement placement) -> placement.block() instanceof DoorBlock)
                 .thenComparingInt(placement -> placement.pos().getY())
+                .thenComparing(placement -> placement.state() != null && Placing.sideways(placement.state()))
                 .thenComparingInt(placement -> placement.pos().getX())
                 .thenComparingInt(placement -> placement.pos().getZ()));
         total = queue.size();
@@ -98,6 +102,8 @@ public class BuildTask implements Task {
                 return null;
             }
             if (deferred.isEmpty() || placedThisPass == 0) {
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
                 return report();
             }
             queue.addAll(deferred);
@@ -162,6 +168,9 @@ public class BuildTask implements Task {
             scaffold.dismantle(player);
             return null;
         }
+        if (far && player.gameMode.isCreative() && fly(player, next.pos())) {
+            return null;
+        }
         if (inside && !far) {
             stepAway(player, next.pos());
             return null;
@@ -182,6 +191,12 @@ public class BuildTask implements Task {
             return null;
         }
         Walker.halt(player);
+        if (!halfSlab && next.state() != null && Placing.full(next.state()) > 0 && !waited.contains(next.pos())
+                && !fits(player, next)) {
+            waited.add(next.pos());
+            placedThisPass++;
+            return skip("waiting for a neighbor", true);
+        }
         return halfSlab ? topUp(player, next) : place(player, next);
     }
 
@@ -225,6 +240,47 @@ public class BuildTask implements Task {
         placedThisPass++;
         pause = PAUSE_TICKS;
         return done();
+    }
+
+    private boolean fly(AiPlayer player, BlockPos target) {
+        for (BlockPos offset : BlockPos.withinManhattan(BlockPos.ZERO, 4)) {
+            BlockPos spot = target.offset(offset.getX(), offset.getY() + 1, offset.getZ());
+            if (!spot.equals(target) && !spot.above().equals(target)
+                    && player.level().getBlockState(spot).getCollisionShape(player.level(), spot).isEmpty()
+                    && player.level().getBlockState(spot.above())
+                    .getCollisionShape(player.level(), spot.above()).isEmpty()) {
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.setDeltaMovement(Vec3.ZERO);
+                player.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+                walker = null;
+                pause = PAUSE_TICKS;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean fits(AiPlayer player, Placement next) {
+        Item item = next.block().asItem();
+        if (player.gameMode.isCreative() && Items.count(player, item) == 0) {
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(item));
+        }
+        if (!Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == item)) {
+            return true;
+        }
+        for (Direction direction : SUPPORTS) {
+            BlockPos support = next.pos().relative(direction);
+            Direction face = direction.getOpposite();
+            if (!player.level().getBlockState(support).canBeReplaced()) {
+                Placing.Aim none = new Placing.Aim(player.getYRot(), player.getXRot(),
+                        new BlockHitResult(Vec3.atCenterOf(support), face, support, false), 0);
+                if (Placing.aim(player, next.state(), none, support, face).score() >= Placing.full(next.state())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static Direction[] supports(AiPlayer player, Placement next) {
@@ -284,6 +340,10 @@ public class BuildTask implements Task {
             if (result.is(next.block())) {
                 if (next.state() != null && Placing.doubleSlab(next.state()) && !Placing.doubleSlab(result)) {
                     return null;
+                }
+                if (next.state() != null) {
+                    Placing.open(player, next.pos(), next.state());
+                    result = player.level().getBlockState(next.pos());
                 }
                 if (next.state() != null && !Placing.matches(next.state(), result)) {
                     misaligned.add(next.pos().toShortString() + " wanted " + next.state() + " got " + result);

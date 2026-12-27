@@ -325,7 +325,8 @@ public final class TestMcpRuntime {
     }
 
     public Blueprints blueprints() {
-        return new Blueprints(configDirectory().resolve("blueprints"));
+        return new Blueprints(configDirectory().resolve("blueprints"),
+                FabricLoader.getInstance().getGameDir().resolve("schematics"));
     }
 
     public Path configDirectory() {

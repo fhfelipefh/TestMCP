@@ -1,5 +1,10 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.nio.file.Files;
+import java.io.OutputStream;
+import net.minecraft.SharedConstants;
+import com.fhfelipefh.testmcp.blueprint.SchematicFiles;
+import com.fhfelipefh.testmcp.blueprint.Schematic;
 import java.io.IOException;
 import java.util.Optional;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -129,6 +134,18 @@ public class Construction {
         } catch (IOException exception) {
             throw new IllegalArgumentException(exception.getMessage());
         }
+    }
+
+    public String save(Blueprints blueprints, String name, Schematic schematic) {
+        try (OutputStream output = Files.newOutputStream(blueprints.target(name))) {
+            SchematicFiles.writeLitematic(output, schematic, name,
+                    SharedConstants.getCurrentVersion().dataVersion().version(), System.currentTimeMillis());
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(exception.getMessage());
+        }
+        List<String> unknown = Blueprints.unknown(schematic);
+        return "Saved " + name + ": " + schematic.size() + ", materials " + Blueprints.materials(schematic)
+                + (unknown.isEmpty() ? "" : ". Unknown blocks, fix them: " + unknown);
     }
 
     private void preview() {

@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.blueprint.ReferenceImages;
+import com.fhfelipefh.testmcp.blueprint.LayeredBlueprint;
 import net.minecraft.core.BlockPos;
 import java.util.Optional;
 import com.fhfelipefh.testmcp.blueprint.Anchor;
@@ -68,5 +70,29 @@ public final class BlueprintTools {
                                         Tools.integer(arguments, "z1", 0)),
                                 new BlockPos(Tools.integer(arguments, "x2", 0), Tools.integer(arguments, "y2", 0),
                                         Tools.integer(arguments, "z2", 0))))));
+        Tools.add(runtime, "get_reference_image", "A picture the owner put in config/testmcp/references, to "
+                + "build from. Without name it lists them. When the owner asks to build a picture: look at it, design "
+                + "it with ai_blueprint_save, say what you had to guess, then call ai_blueprint_build",
+                ToolSpec.schema("name:string"), false, Consent.COMPANION, (minecraft, arguments) -> {
+                    ReferenceImages images = new ReferenceImages(runtime.configDirectory().resolve("references"));
+                    try {
+                        if (!arguments.has("name")) {
+                            return Tools.ok(String.join(", ", images.names()));
+                        }
+                        String name = Tools.text(arguments, "name");
+                        return Tools.done(ToolResult.image(name, images.png(name)));
+                    } catch (IOException exception) {
+                        return Tools.fail(exception.getMessage());
+                    }
+                });
+        Tools.inWorld(runtime, "ai_blueprint_save", "Create a blueprint, for example from a picture. palette maps "
+                + "one character to a block state such as oak_stairs[facing=north]. layers go from the ground up, "
+                + "each a list of rows from north to south, each row a string from west to east; . is air. The front "
+                + "with the door faces south", ToolSpec.schema("name!:string", "palette!:object", "layers!:array"),
+                true, Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft,
+                        server -> ToolResult.ok(runtime.construction().save(runtime.blueprints(),
+                                Tools.text(arguments, "name"), LayeredBlueprint.parse("TestMCP agent",
+                                        arguments.getAsJsonObject("palette"),
+                                        arguments.getAsJsonArray("layers"))))));
     }
 }
