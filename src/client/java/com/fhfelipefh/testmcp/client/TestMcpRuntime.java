@@ -68,13 +68,14 @@ public final class TestMcpRuntime {
     private final NoteMarkers markers = new NoteMarkers(notes);
     private final ClientSession session = new ClientSession(System::currentTimeMillis);
     private long announcedConnection;
+    private final ChestMemory chestMemory = new ChestMemory(dataDirectory.resolve("chests.json"));
     private final Companion companion = new Companion(control,
             new TriggerEngine(new TriggerStore(dataDirectory.resolve("triggers.json")), events,
                     new Instincts(dataDirectory.resolve("instincts.off")),
-                    new PlaceStore(dataDirectory.resolve("places.json"))));
+                    new PlaceStore(dataDirectory.resolve("places.json")), chestMemory));
     private final RequestQueue requests = new RequestQueue();
     private final Recorder recorder = new Recorder();
-    private final ChestWatcher chests = new ChestWatcher(new ChestMemory(dataDirectory.resolve("chests.json")));
+    private final ChestWatcher chests = new ChestWatcher(chestMemory);
     private McpHttpServer server;
     private String lastScreen = "";
     private boolean humanSeen;

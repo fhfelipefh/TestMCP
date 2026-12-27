@@ -34,7 +34,7 @@ final class Toolsmith {
             if (Items.count(player, Items.item("crafting_table")) == 0) {
                 Interactions.craft(player, Items.item("crafting_table"), 1);
             }
-            placeTable(player);
+            placeStation(player, "crafting_table");
             planks(player);
         }
         if (Items.count(player, Items.item("stick")) < 2) {
@@ -61,12 +61,12 @@ final class Toolsmith {
                 .anyMatch(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE));
     }
 
-    private static void placeTable(AiPlayer player) {
+    static void placeStation(AiPlayer player, String block) {
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos spot = player.blockPosition().relative(side);
             if (player.level().getBlockState(spot).canBeReplaced()
                     && !player.level().getBlockState(spot.below()).canBeReplaced()
-                    && !Interactions.use(player, spot.below(), Items.item("crafting_table")).error()) {
+                    && !Interactions.use(player, spot.below(), Items.item(block)).error()) {
                 return;
             }
         }

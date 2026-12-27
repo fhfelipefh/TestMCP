@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import com.fhfelipefh.testmcp.trigger.Phrases;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -126,6 +127,13 @@ public class Companion {
     public CompletableFuture<ToolResult> routine(MinecraftServer server, Trigger trigger, Phrases.Slots slots) {
         ToolResult joined = spawn(server);
         return joined.error() ? CompletableFuture.completedFuture(joined) : triggers.run(trigger, slots);
+    }
+
+    public CompletableFuture<ToolResult> make(MinecraftServer server, String item, int count) {
+        String id = Items.id(Items.item(item));
+        Trigger.Step step = new Trigger.Step("make", id, Math.clamp(count, 1, 256), 0, 0, 0, "", false);
+        return routine(server, new Trigger("make", new Trigger.Condition(TriggerParser.COMMAND, "", 16, 0, "self",
+                List.of("make")), List.of(step), 0, 0), Phrases.Slots.NONE);
     }
 
     public ToolResult remove(MinecraftServer server, String reason) {

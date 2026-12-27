@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.17.0] - 2026-12-26
+
+### Added
+- Make anything: `ai_make`, the `make` routine action and `/ia craft <item>` take from chests, chop, mine, smelt and craft whatever is missing.
+
 ## [0.16.0] - 2026-12-26
 
 ### Added

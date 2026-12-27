@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.Items;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.util.List;
@@ -230,6 +231,8 @@ final class TestMcpCommands {
     private static final Set<String> NO = Set.of("nao", "no");
     private static final Pattern WHERE = Pattern.compile(
             "(?:onde tem|onde esta|onde estao|where is|where are|donde hay|donde esta) (.+)");
+    private static final Pattern MAKE = Pattern.compile(
+            "(?:fabrique|fabrica|craft|crafte|make|haz|fabricar) (?:(\\d{1,3}) )?(?:uma? |a |an |una? )?(.+)");
     private static TriggerStore.Match suggested;
     private static String suggestedRequest = "";
 
@@ -260,6 +263,17 @@ final class TestMcpCommands {
         Optional<TriggerStore.Match> match = local ? runtime.companion().triggers().store()
                 .command(server.getWorldData().getLevelName(), text) : Optional.empty();
         if (match.isEmpty()) {
+            Matcher order = MAKE.matcher(word);
+            if (local && order.matches()) {
+                try {
+                    String item = Items.resolve(order.group(2));
+                    int count = order.group(1) == null ? 1 : Integer.parseInt(order.group(1));
+                    server.execute(() -> runtime.companion().make(server, item, count));
+                    return Component.translatable("testmcp.routine.started");
+                } catch (IllegalArgumentException exception) {
+                    return forward(runtime, text);
+                }
+            }
             return forward(runtime, text);
         }
         if (match.get().exact()) {

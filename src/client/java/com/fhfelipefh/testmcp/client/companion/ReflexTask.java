@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.concurrent.CompletableFuture;
@@ -42,6 +43,7 @@ public class ReflexTask implements Task {
     private final Entity target;
     private final Phrases.Slots slots;
     private final PlaceStore places;
+    private final ChestMemory memory;
     private Trigger.Step current;
     private int repeats;
     private final CompletableFuture<ToolResult> outcome = new CompletableFuture<>();
@@ -52,7 +54,8 @@ public class ReflexTask implements Task {
     private int ticks;
     private final StringBuilder notes = new StringBuilder();
 
-    ReflexTask(Trigger trigger, Entity target, Phrases.Slots slots, PlaceStore places) {
+    ReflexTask(Trigger trigger, Entity target, Phrases.Slots slots, PlaceStore places, ChestMemory memory) {
+        this.memory = memory;
         this.slots = slots;
         this.places = places;
         this.trigger = trigger;
@@ -166,7 +169,7 @@ public class ReflexTask implements Task {
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
             case "take" -> withdraw(player, step);
-            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break" -> errand(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make" -> errand(player, step);
             case "use" -> click(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
@@ -191,6 +194,7 @@ public class ReflexTask implements Task {
                 case "break" -> new BreakTask(new BlockPos(step.x(), step.y(), step.z()));
                 case "breed" -> new BreedTask(step.item(), count(step));
                 case "fish" -> new FishTask(count(step));
+                case "make" -> new MakeTask(step.item(), Math.min(count(step), 256), memory);
                 default -> new PortalTask();
             };
         }

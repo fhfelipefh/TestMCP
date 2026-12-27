@@ -63,6 +63,10 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 `/testmcp export <file>` and `/testmcp import <file>` (tools `ai_trigger_export`, `ai_trigger_import`) move routines between worlds and players. The panel and `/testmcp tokens` show an estimate of the tokens they saved.
 
+## Make anything
+
+`/ia craft iron_pickaxe` or the `ai_make` tool gets an item however possible: inventory, chests, chopping, mining, smelting and crafting. No AI planning and no tokens.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

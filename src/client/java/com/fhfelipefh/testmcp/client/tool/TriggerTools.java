@@ -104,6 +104,13 @@ public final class TriggerTools {
                 (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
                         engine.load(server.getWorldData().getLevelName(), runtime.routineFiles(),
                                 Tools.text(arguments, "file"), runtime.companion().player()))));
+        Tools.inWorld(runtime, "ai_make", "Get an item however possible: inventory, chests, chopping, mining, "
+                + "smelting and crafting what is missing. One call, no planning needed",
+                ToolSpec.schema("item!:string", "count:integer"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> runtime.companion()
+                        .make(server, Tools.text(arguments, "item"), Tools.integer(arguments, "count", 1)))
+                        .thenCompose(future -> future.completeOnTimeout(ToolResult.ok("Still running"),
+                                RUN_WAIT_SECONDS, TimeUnit.SECONDS)));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

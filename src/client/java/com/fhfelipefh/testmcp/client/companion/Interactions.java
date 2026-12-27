@@ -65,6 +65,11 @@ public final class Interactions {
                 + ". Recipes in this game: " + wanted + ". Inventory: " + Items.contents(player));
     }
 
+    static String recipesOf(AiPlayer player, Item item) {
+        return "Recipes need: " + Recipes.crafting(player.level().getServer()).stream()
+                .filter(recipe -> recipe.sample().getItem() == item).map(Interactions::ingredients).toList();
+    }
+
     private static String ingredients(Recipes.Recipe recipe) {
         return recipe.slots().stream().flatMap(Optional::stream)
                 .map(slot -> slot.items().findFirst().map(holder -> Items.id(holder.value())).orElse("?"))

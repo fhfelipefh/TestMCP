@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import java.nio.file.Path;
 import com.fhfelipefh.testmcp.trigger.RoutineFile;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
@@ -72,8 +73,11 @@ public class TriggerEngine {
 
     private final Instincts instincts;
     private final PlaceStore places;
+    private final ChestMemory memory;
 
-    public TriggerEngine(TriggerStore store, EventLog events, Instincts instincts, PlaceStore places) {
+    public TriggerEngine(TriggerStore store, EventLog events, Instincts instincts, PlaceStore places,
+                         ChestMemory memory) {
+        this.memory = memory;
         this.places = places;
         this.instincts = instincts;
         this.store = store;
@@ -108,7 +112,7 @@ public class TriggerEngine {
         if (asked.size() >= QUEUE_LIMIT) {
             return CompletableFuture.completedFuture(ToolResult.fail("Too many routines waiting"));
         }
-        ReflexTask task = new ReflexTask(trigger, null, slots, places);
+        ReflexTask task = new ReflexTask(trigger, null, slots, places, memory);
         asked.add(task);
         localRuns++;
         return task.outcome();
@@ -223,7 +227,7 @@ public class TriggerEngine {
                 if (reflex != null) {
                     suspended.push(reflex);
                 }
-                start(player, new ReflexTask(trigger, seen, Phrases.Slots.NONE, places));
+                start(player, new ReflexTask(trigger, seen, Phrases.Slots.NONE, places, memory));
                 return;
             }
         }

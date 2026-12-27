@@ -17,12 +17,12 @@ public final class TriggerParser {
     public static final String HOSTILE = "hostile";
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
             "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take", "farm", "breed", "fish",
-            "break", "use");
+            "break", "use", "make");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below");
     private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit", "mine", "collect",
-            "craft", "fill_bucket", "take", "breed");
+            "craft", "fill_bucket", "take", "breed", "make");
     private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit", "take", "break", "use");
     private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
     private static final int MAX_STEPS = 20;
@@ -82,7 +82,7 @@ public final class TriggerParser {
         require(!action.equals("say") || !message.isEmpty(), "say needs message");
         boolean spoken = json.has("count") && json.get("count").getAsString().equals(Phrases.NUMBER);
         int fallback = action.equals("fell") || action.equals("mine") || action.equals("collect")
-                || action.equals("craft") || action.equals("breed") || action.equals("fish") ? 1 : 2304;
+                || action.equals("craft") || action.equals("breed") || action.equals("fish") || action.equals("make") ? 1 : 2304;
         return new Trigger.Step(action, item, spoken ? 0 : Math.clamp(number(json, "count", fallback), 1, 2304),
                 number(json, "x", 0),
                 number(json, "y", 0), number(json, "z", 0),

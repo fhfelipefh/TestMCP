@@ -93,6 +93,10 @@ public final class Recipes {
         }
     }
 
+    static Set<String> ids(Ingredient ingredient) {
+        return ingredient.items().map(holder -> Items.id(holder.value())).collect(Collectors.toSet());
+    }
+
     public static boolean craftOnce(AiPlayer player, Recipe recipe, Item wanted, Level level) {
         int size = player.getInventory().getContainerSize();
         int[] used = new int[size];
