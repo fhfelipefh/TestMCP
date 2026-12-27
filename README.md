@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.21.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.21.0/testmcp-0.21.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.22.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.22.0/testmcp-0.22.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -186,6 +186,11 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - `/ia todo amanhecer colha a fazenda`, `/ia toda noite ...`, `/ia a cada 10 minutos guarde tudo`. Usa uma rotina já salva ou o "guarde tudo". Condições `at_time` e `every_minutes`.
 - `/ia every morning <routine>`, `/ia every 10 minutes store everything`. Conditions `at_time` and `every_minutes`.
+
+### Vigia da base / Base guard
+
+- Marque pontos com `/testmcp place porta` e diga `/ia vigie a base`: a IA patrulha, avisa e luta contra mobs hostis. `/ia pare` encerra. Ferramenta: `ai_guard`; nas rotinas, `guard`.
+- Mark spots with `/testmcp place door` and say `/ia guard the base`: it patrols, warns and fights hostiles. `/ia stop` ends it. Tool: `ai_guard`; routine action `guard`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

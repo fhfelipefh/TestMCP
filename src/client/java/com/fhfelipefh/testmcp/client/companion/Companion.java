@@ -138,6 +138,10 @@ public class Companion {
         return once(server, "store", "", 1);
     }
 
+    public CompletableFuture<ToolResult> guard(MinecraftServer server, int minutes) {
+        return once(server, "guard", "", Math.clamp(minutes, 1, 120));
+    }
+
     private CompletableFuture<ToolResult> once(MinecraftServer server, String action, String item, int count) {
         Trigger.Step step = new Trigger.Step(action, item, count, 0, 0, 0, "", false);
         return routine(server, new Trigger(action, new Trigger.Condition(TriggerParser.COMMAND, "", 16, 0, "self",

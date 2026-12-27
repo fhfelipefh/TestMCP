@@ -237,6 +237,9 @@ final class TestMcpCommands {
     private static final Pattern LEARN = Pattern.compile("(?:aprender|aprenda|aprende|learn) (.+)");
     private static final Set<String> READY = Set.of("pronto", "done", "listo");
     private static final Set<String> CANCEL = Set.of("cancelar", "cancel");
+    private static final Set<String> GUARD = Set.of("vigie a base", "vigiar a base", "vigia a base",
+            "guard the base", "vigila la base");
+    private static final Set<String> STOP = Set.of("pare", "parar", "stop", "para");
     private static final Set<String> STORE = Set.of("guarde tudo", "guarda tudo", "guardar tudo", "store everything",
             "store all", "guarda todo");
     private static final Pattern MAKE = Pattern.compile(
@@ -288,6 +291,14 @@ final class TestMcpCommands {
         Optional<TriggerStore.Match> match = local ? runtime.companion().triggers().store()
                 .command(server.getWorldData().getLevelName(), text) : Optional.empty();
         if (match.isEmpty()) {
+            if (local && GUARD.contains(word)) {
+                server.execute(() -> runtime.companion().guard(server, 10));
+                return Component.translatable("testmcp.routine.started");
+            }
+            if (local && STOP.contains(word)) {
+                server.execute(() -> runtime.companion().cancel("Stopped by the owner"));
+                return Component.translatable("testmcp.routine.stopped");
+            }
             if (local && STORE.contains(word)) {
                 server.execute(() -> runtime.companion().store(server));
                 return Component.translatable("testmcp.routine.started");

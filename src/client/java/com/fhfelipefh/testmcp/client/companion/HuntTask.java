@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.monster.Enemy;
+import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +40,11 @@ public class HuntTask implements Task {
         walker = null;
     }
 
+    private boolean wanted(LivingEntity entity) {
+        return type.equals(TriggerParser.HOSTILE) ? entity instanceof Enemy
+                : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals(type);
+    }
+
     @Override
     public ToolResult tick(AiPlayer player) {
         if (target != null && !target.isAlive()) {
@@ -49,8 +56,7 @@ public class HuntTask implements Task {
         }
         if (target == null || target.isRemoved()) {
             target = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
-                            entity -> entity.isAlive() && !(entity instanceof Player) && BuiltInRegistries.ENTITY_TYPE
-                                    .getKey(entity.getType()).toString().equals(type))
+                            entity -> entity.isAlive() && !(entity instanceof Player) && wanted(entity))
                     .stream().min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
             walker = null;
             if (target == null) {

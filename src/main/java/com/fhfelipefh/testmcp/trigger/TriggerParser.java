@@ -19,7 +19,7 @@ public final class TriggerParser {
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
             "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take", "farm", "breed", "fish",
             "break", "use", "make",
-            "build", "hunt", "follow", "store");
+            "build", "hunt", "follow", "store", "guard");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below", Schedule.AT_TIME, Schedule.EVERY);
@@ -86,7 +86,7 @@ public final class TriggerParser {
         boolean spoken = json.has("count") && json.get("count").getAsString().equals(Phrases.NUMBER);
         int fallback = action.equals("fell") || action.equals("mine") || action.equals("collect")
                 || action.equals("craft") || action.equals("breed") || action.equals("fish") || action.equals("make") || action.equals("hunt") ? 1
-                : action.equals("follow") ? 60 : 2304;
+                : action.equals("follow") ? 60 : action.equals("guard") ? 10 : 2304;
         String data = text(json, "data", "");
         require(!action.equals("build") || !data.isEmpty() && data.length() <= MAX_DATA, "build needs data");
         return new Trigger.Step(action, item, spoken ? 0 : Math.clamp(number(json, "count", fallback), 1, 2304),

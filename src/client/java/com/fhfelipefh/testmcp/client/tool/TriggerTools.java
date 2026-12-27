@@ -118,6 +118,12 @@ public final class TriggerTools {
                         .store(server))
                         .thenCompose(future -> future.completeOnTimeout(ToolResult.ok("Still running"),
                                 RUN_WAIT_SECONDS, TimeUnit.SECONDS)));
+        Tools.inWorld(runtime, "ai_guard", "Patrol the named places of this world for some minutes, warn the owner "
+                + "and fight hostile mobs. ai_stop ends it", ToolSpec.schema("minutes:integer"), true,
+                Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
+                    runtime.companion().guard(server, Tools.integer(arguments, "minutes", 10));
+                    return ToolResult.ok("Guarding");
+                }));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

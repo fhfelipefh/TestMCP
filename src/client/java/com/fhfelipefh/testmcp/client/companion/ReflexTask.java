@@ -103,7 +103,7 @@ public class ReflexTask implements Task {
             }
         }
         Trigger.Step step = current;
-        if (ticks++ > (errand == null ? STEP_TIMEOUT : ERRAND_TIMEOUT)) {
+        if (ticks++ > (errand == null ? STEP_TIMEOUT : ERRAND_TIMEOUT) && !step.action().equals("guard")) {
             return ToolResult.fail(step.action() + " took too long");
         }
         ToolResult result = run(player, step);
@@ -172,7 +172,7 @@ public class ReflexTask implements Task {
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
             case "take" -> withdraw(player, step);
-            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow", "store" -> errand(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow", "store", "guard" -> errand(player, step);
             case "use" -> click(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
@@ -202,6 +202,9 @@ public class ReflexTask implements Task {
                 case "hunt" -> new HuntTask(step.item(), Math.min(count(step), 64));
                 case "follow" -> new TimedTask(new FollowTask(() -> owner(player)), Math.min(count(step), 590));
                 case "store" -> new StoreTask(memory);
+                case "guard" -> new TimedTask(new GuardTask(places.forWorld(
+                        player.level().getServer().getWorldData().getLevelName())),
+                        Math.min(count(step), 120) * 60);
                 default -> new PortalTask();
             };
         }

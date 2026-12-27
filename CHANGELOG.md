@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.22.0] - 2026-12-26
+
+### Added
+- Base guard: `/ia guard the base`, `ai_guard` and the `guard` routine action patrol the saved places, warn and fight hostiles. `/ia stop` ends what the companion is doing.
+
 ## [0.21.0] - 2026-12-26
 
 ### Added

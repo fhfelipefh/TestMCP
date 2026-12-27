@@ -57,5 +57,7 @@
   "testmcp.learn.saving": "[TestMCP] Guardando lo que vi",
   "testmcp.learn.saved": "[TestMCP] Aprendí \"%s\" en %s pasos",
   "testmcp.learn.cancelled": "[TestMCP] Dejé de observar",
-  "testmcp.schedule.saved": "[TestMCP] Programado: %s. Quítalo con /testmcp triggers y /testmcp untrigger"
+  "testmcp.schedule.saved": "[TestMCP] Programado: %s. Quítalo con /testmcp triggers y /testmcp untrigger",
+  "testmcp.guard.alert": "[TestMCP] Vi %s en %s",
+  "testmcp.routine.stopped": "[TestMCP] Me detuve"
 }

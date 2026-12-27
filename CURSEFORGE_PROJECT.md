@@ -83,6 +83,10 @@ Saved routines also keep building (relative to where you stand), hunting a kind 
 
 Run a saved routine at a time of the game day or on an interval: `/ia every morning <routine>`, `/ia every 10 minutes store everything`.
 
+## Base guard
+
+`/ia guard the base` patrols your saved places, warns you and fights hostile mobs (tool `ai_guard`). `/ia stop` ends it. Never attacks players.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.
