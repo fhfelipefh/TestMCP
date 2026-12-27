@@ -1,0 +1,313 @@
+{
+  "id": "sandstorm-recipes",
+  "description": "SandStorm: receitas que dependem do Nucleo de Dados Antigo e loot do nucleo quebrado",
+  "requires_mods": [
+    "sandstorm"
+  ],
+  "steps": [
+    {
+      "command": "tp @s 0.5 -60 0.5"
+    },
+    {
+      "command": "gamemode survival @s"
+    },
+    {
+      "command": "clear @s",
+      "allow_failure": true
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:anvil",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:brewing_stand",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:chipped_anvil",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:damaged_anvil",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:diamond_axe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:diamond_hoe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:diamond_pickaxe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:diamond_sword",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:enchanting_table",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:golden_axe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:golden_hoe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:golden_pickaxe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:golden_sword",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:iron_axe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:iron_hoe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:iron_pickaxe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:iron_sword",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:netherite_axe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:netherite_hoe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:netherite_pickaxe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:netherite_sword",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:stone_axe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:stone_hoe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:stone_pickaxe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:stone_sword",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:wooden_axe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:wooden_hoe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:wooden_pickaxe",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "assert": {
+        "type": "recipe",
+        "item": "minecraft:wooden_sword",
+        "ingredients": [
+          "sandstorm:ancient_data_core"
+        ]
+      }
+    },
+    {
+      "command": "setblock 2 -60 0 sandstorm:ancient_data_core"
+    },
+    {
+      "wait_ticks": 10
+    },
+    {
+      "assert": {
+        "type": "block",
+        "x": 2,
+        "y": -60,
+        "z": 0,
+        "id": "sandstorm:ancient_data_core"
+      }
+    },
+    {
+      "command": "setblock 2 -60 0 minecraft:air destroy"
+    },
+    {
+      "wait_for": {
+        "type": "entity",
+        "id": "minecraft:item",
+        "x": 2,
+        "y": -60,
+        "z": 0,
+        "radius": 6,
+        "min": 1
+      },
+      "timeout_ticks": 200
+    },
+    {
+      "command": "gamemode creative @s"
+    }
+  ]
+}

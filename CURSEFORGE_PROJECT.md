@@ -51,6 +51,8 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 **Farming, breeding and fishing:** `ai_farm`, `ai_breed` and `ai_fish`, also usable as routine steps.
 
+**Recipe checks:** scenarios can assert recipes, and `sandstorm-recipes` validates the SandStorm progression with no AI calls.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

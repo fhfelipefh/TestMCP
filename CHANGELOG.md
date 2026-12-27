@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.13.0] - 2026-12-26
+
+- New scenario assertion `recipe` (item and ingredients).
+- New scenario `sandstorm-recipes`: checks the SandStorm recipes that need the Ancient Data Core and that breaking the core drops loot.
+
 ## [0.12.0] - 2026-12-26
 
 - New tools and routine steps: `ai_farm` (harvest and replant), `ai_breed` (feed animal pairs), `ai_fish`.

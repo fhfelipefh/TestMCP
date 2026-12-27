@@ -1,5 +1,12 @@
 package com.fhfelipefh.testmcp.client.testing;
 
+import java.util.stream.Collectors;
+import java.util.TreeSet;
+import java.util.Optional;
+import java.util.ArrayList;
+import net.minecraft.client.server.IntegratedServer;
+import com.fhfelipefh.testmcp.client.companion.Items;
+import com.fhfelipefh.testmcp.client.companion.Recipes;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.tool.ChatTools;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -50,6 +57,7 @@ class ClientScenarioDriver implements ScenarioDriver {
         boolean negate = condition.has("negate") && condition.get("negate").getAsBoolean();
         Check check = switch (type) {
             case "block" -> block(minecraft, condition);
+            case "recipe" -> recipe(minecraft, condition);
             case "entity" -> entity(minecraft, condition);
             case "inventory" -> inventory(minecraft, condition);
             case "chat" -> chat(condition.get("contains").getAsString());
@@ -71,6 +79,35 @@ class ClientScenarioDriver implements ScenarioDriver {
         String found = BuiltInRegistries.BLOCK.getKey(minecraft.level.getBlockState(position).getBlock()).toString();
         return new Check(found.equals(expected),
                 "block at " + position.toShortString() + " is " + found + ", expected " + expected);
+    }
+
+    private static Check recipe(Minecraft minecraft, JsonObject condition) {
+        String item = condition.get("item").getAsString();
+        Set<String> expected = new TreeSet<>();
+        condition.getAsJsonArray("ingredients").forEach(element -> expected.add(element.getAsString()));
+        IntegratedServer server = minecraft.getSingleplayerServer();
+        if (server == null) {
+            return new Check(false, "recipes need a single player world");
+        }
+        List<String> found = new ArrayList<>();
+        for (Recipes.Recipe recipe : Recipes.crafting(server)) {
+            if (!Items.id(recipe.sample().getItem()).equals(item)) {
+                continue;
+            }
+            List<Set<String>> slots = recipe.slots().stream().flatMap(Optional::stream)
+                    .map(ingredient -> ingredient.items().map(holder -> Items.id(holder.value()))
+                            .collect(Collectors.toSet()))
+                    .toList();
+            Set<String> used = new TreeSet<>();
+            slots.forEach(used::addAll);
+            boolean fits = slots.stream().allMatch(slot -> slot.stream().anyMatch(expected::contains))
+                    && used.containsAll(expected);
+            if (fits) {
+                return new Check(true, "recipe of " + item);
+            }
+            found.add(used.toString());
+        }
+        return new Check(false, "recipe of " + item + " expected " + expected + ", found " + found);
     }
 
     private static Check entity(Minecraft minecraft, JsonObject condition) {
