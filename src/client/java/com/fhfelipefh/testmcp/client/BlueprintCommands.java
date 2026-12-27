@@ -133,16 +133,24 @@ final class BlueprintCommands {
         Construction construction = runtime.construction();
         server.execute(() -> {
             try {
-                if (request.list()) {
+                if (request.action() == Houses.Action.LIST) {
                     say(construction.houses(runtime.blueprints()));
+                    return;
+                }
+                if (request.action() == Houses.Action.DELETE) {
+                    say(construction.deleteHouse(runtime.blueprints(), request.name()));
+                    return;
+                }
+                if (request.action() == Houses.Action.RENAME) {
+                    say(construction.renameHouse(runtime.blueprints(), request.name(), request.extra()));
                     return;
                 }
                 Construction.Captured captured = construction.capture(server, runtime.blueprints(), request.name(),
                         false);
                 say(captured.message());
-                if (!request.where().isEmpty()) {
+                if (!request.extra().isEmpty()) {
                     say(construction.prepare(server, runtime.blueprints().load(captured.file()),
-                            Anchor.parse(request.where()), runtime.companion().triggers().places()
+                            Anchor.parse(request.extra()), runtime.companion().triggers().places()
                                     .forWorld(server.getWorldData().getLevelName()), 0, false));
                 }
             } catch (RuntimeException exception) {

@@ -102,6 +102,8 @@ Copy your house: `ai_blueprint_capture` reads the building next to you with ever
 
 Named houses: `ai_blueprint_capture` saves them, `ai_house_list` lists them, and each can be rebuilt anywhere.
 
+Houses can be deleted and renamed (`ai_house_delete`, `ai_house_rename`); deleted files are kept in a trash folder.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

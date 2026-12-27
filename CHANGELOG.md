@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.30.0] - 2026-12-27
+
+### Added
+- Delete and rename houses: `/ia apague a casa praia`, `/ia renomeie a casa praia para lago`; `ai_house_delete`, `ai_house_rename`.
+
 ## [0.29.0] - 2026-12-27
 
 ### Added

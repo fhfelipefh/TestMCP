@@ -188,6 +188,25 @@ public class Construction {
         }
     }
 
+    public Component deleteHouse(Blueprints blueprints, String name) {
+        try {
+            return Component.translatable(Houses.delete(blueprints.folder(), name)
+                    ? "testmcp.house.deleted" : "testmcp.house.missing", name);
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(exception.getMessage());
+        }
+    }
+
+    public Component renameHouse(Blueprints blueprints, String from, String to) {
+        try {
+            return Houses.rename(blueprints.folder(), from, to)
+                    ? Component.translatable("testmcp.house.renamed", from, to)
+                    : Component.translatable("testmcp.house.kept", from, to);
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(exception.getMessage());
+        }
+    }
+
     public String save(Blueprints blueprints, String name, Schematic schematic) {
         try (OutputStream output = Files.newOutputStream(blueprints.target(name))) {
             SchematicFiles.writeLitematic(output, schematic, name,

@@ -69,5 +69,9 @@
   "testmcp.house.saved": "Casa \"%s\" salva: %s, %s blocos",
   "testmcp.house.exists": "Você já tem uma casa chamada \"%s\". Escolha outro nome",
   "testmcp.house.list": "Suas casas (%s): %s",
-  "testmcp.house.none": "Nenhuma casa salva ainda"
+  "testmcp.house.none": "Nenhuma casa salva ainda",
+  "testmcp.house.deleted": "Casa \"%s\" apagada; há uma cópia na pasta apagadas",
+  "testmcp.house.missing": "Não existe casa chamada \"%s\"",
+  "testmcp.house.renamed": "A casa \"%s\" agora é \"%s\"",
+  "testmcp.house.kept": "Não deu para renomear \"%s\": ela não existe ou \"%s\" já está em uso"
 }

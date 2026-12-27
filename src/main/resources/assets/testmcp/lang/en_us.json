@@ -69,5 +69,9 @@
   "testmcp.house.saved": "House \"%s\" saved: %s, %s blocks",
   "testmcp.house.exists": "You already have a house named \"%s\". Choose another name",
   "testmcp.house.list": "Your houses (%s): %s",
-  "testmcp.house.none": "No saved houses yet"
+  "testmcp.house.none": "No saved houses yet",
+  "testmcp.house.deleted": "House \"%s\" deleted; a copy is in the apagadas folder",
+  "testmcp.house.missing": "There is no house named \"%s\"",
+  "testmcp.house.renamed": "House \"%s\" is now \"%s\"",
+  "testmcp.house.kept": "Could not rename \"%s\": it does not exist or \"%s\" is already used"
 }

@@ -69,5 +69,9 @@
   "testmcp.house.saved": "Casa \"%s\" guardada: %s, %s bloques",
   "testmcp.house.exists": "Ya tienes una casa llamada \"%s\". Elige otro nombre",
   "testmcp.house.list": "Tus casas (%s): %s",
-  "testmcp.house.none": "Todavía no hay casas guardadas"
+  "testmcp.house.none": "Todavía no hay casas guardadas",
+  "testmcp.house.deleted": "Casa \"%s\" borrada; hay una copia en la carpeta apagadas",
+  "testmcp.house.missing": "No existe ninguna casa llamada \"%s\"",
+  "testmcp.house.renamed": "La casa \"%s\" ahora es \"%s\"",
+  "testmcp.house.kept": "No se pudo renombrar \"%s\": no existe o \"%s\" ya está en uso"
 }

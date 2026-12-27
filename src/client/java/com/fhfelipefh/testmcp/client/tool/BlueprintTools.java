@@ -86,6 +86,16 @@ public final class BlueprintTools {
                 ToolSpec.schema(), false, Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(
                         minecraft, server -> ToolResult.ok(
                                 runtime.construction().houses(runtime.blueprints()).getString())));
+        Tools.inWorld(runtime, "ai_house_delete", "Delete a saved house, only when the owner asks. The file is kept "
+                + "in the apagadas folder", ToolSpec.schema("name!:string"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
+                        runtime.construction().deleteHouse(runtime.blueprints(), Tools.text(arguments, "name"))
+                                .getString())));
+        Tools.inWorld(runtime, "ai_house_rename", "Rename a saved house; an existing one is never overwritten",
+                ToolSpec.schema("name!:string", "to!:string"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
+                        runtime.construction().renameHouse(runtime.blueprints(), Tools.text(arguments, "name"),
+                                Tools.text(arguments, "to")).getString())));
         Tools.add(runtime, "get_reference_image", "A picture the owner put in config/testmcp/references, to "
                 + "build from. Without name it lists them. When the owner asks to build a picture: look at it, design "
                 + "it with ai_blueprint_save, say what you had to guess, then call ai_blueprint_build",
