@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.LinkedHashMap;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.stream.Collectors;
@@ -53,7 +54,10 @@ public class BuildTask implements Task {
     private final boolean replace;
     private int placed;
     private int already;
-    private final List<String> misaligned = new ArrayList<>();
+    private final Map<Placement, String> misaligned = new LinkedHashMap<>();
+    private final Set<Placement> redone = new HashSet<>();
+    private Placement redoing;
+    private BreakTask removing;
     private int placedThisPass;
     private int pause;
     private Walker walker;
@@ -67,13 +71,17 @@ public class BuildTask implements Task {
     public BuildTask(List<Placement> placements, boolean replace) {
         this.replace = replace;
         queue.addAll(placements);
-        queue.sort(Comparator.comparing((Placement placement) -> placement.block() instanceof DoorBlock)
-                .thenComparingInt(placement -> placement.pos().getY())
-                .thenComparing(placement -> placement.state() != null && Placing.sideways(placement.state()))
-                .thenComparingInt(placement -> placement.pos().getX())
-                .thenComparingInt(placement -> placement.pos().getZ()));
+        queue.sort(order());
         total = queue.size();
         scaffold = new Scaffold(queue.stream().map(Placement::pos).collect(Collectors.toSet()));
+    }
+
+    public static Comparator<Placement> order() {
+        return Comparator.comparing((Placement placement) -> placement.block() instanceof DoorBlock)
+                .thenComparingInt(placement -> placement.pos().getY())
+                .thenComparingInt(placement -> placement.state() == null ? 0 : Placing.dependency(placement.state()))
+                .thenComparingInt(placement -> placement.pos().getX())
+                .thenComparingInt(placement -> placement.pos().getZ());
     }
 
     @Override
@@ -96,12 +104,22 @@ public class BuildTask implements Task {
             pause--;
             return null;
         }
+        if (removing != null) {
+            return redo(player);
+        }
         if (queue.isEmpty()) {
             if (scaffold.standing()) {
                 scaffold.dismantle(player);
                 return null;
             }
             if (deferred.isEmpty() || placedThisPass == 0) {
+                redoing = misaligned.keySet().stream().filter(placement -> !redone.contains(placement)
+                        && fits(player, placement)).findFirst().orElse(null);
+                if (redoing != null) {
+                    redone.add(redoing);
+                    removing = new BreakTask(redoing.pos());
+                    return null;
+                }
                 player.getAbilities().flying = false;
                 player.onUpdateAbilities();
                 return report();
@@ -198,6 +216,20 @@ public class BuildTask implements Task {
             return skip("waiting for a neighbor", true);
         }
         return halfSlab ? topUp(player, next) : place(player, next);
+    }
+
+    private ToolResult redo(AiPlayer player) {
+        ToolResult result = removing.tick(player);
+        if (result == null) {
+            return null;
+        }
+        removing = null;
+        if (!result.error()) {
+            misaligned.remove(redoing);
+            placed--;
+            queue.add(redoing);
+        }
+        return null;
     }
 
     private static void stepAway(AiPlayer player, BlockPos pos) {
@@ -346,7 +378,7 @@ public class BuildTask implements Task {
                     result = player.level().getBlockState(next.pos());
                 }
                 if (next.state() != null && !Placing.matches(next.state(), result)) {
-                    misaligned.add(next.pos().toShortString() + " wanted " + next.state() + " got " + result);
+                    misaligned.put(next, next.pos().toShortString() + " wanted " + next.state() + " got " + result);
                 }
                 placed++;
                 placedThisPass++;
@@ -378,7 +410,7 @@ public class BuildTask implements Task {
         pending.forEach((reason, count) -> problems.merge(reason, count, Integer::sum));
         String text = "Placed " + placed + ", already there " + already + ", of " + total
                 + (misaligned.isEmpty() ? "" : ". Placed with another orientation: " + misaligned.size() + " "
-                        + misaligned.stream().limit(4).toList())
+                        + misaligned.values().stream().limit(4).toList())
                 + (problems.isEmpty() ? "" : ". Problems: " + problems)
                 + (unfinished.isEmpty() ? "" : ". Unfinished at " + unfinished.stream().limit(8).toList());
         return placed + already >= total ? ToolResult.ok(text) : ToolResult.fail(text);

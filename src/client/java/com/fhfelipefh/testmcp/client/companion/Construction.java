@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import com.fhfelipefh.testmcp.blueprint.StructureScan;
 import java.nio.file.Files;
 import java.io.OutputStream;
 import net.minecraft.SharedConstants;
@@ -131,6 +133,21 @@ public class Construction {
         ServerPlayer owner = Companion.owner(server);
         try {
             return Survey.export(owner.level(), from, to, blueprints.target(name), owner.getName().getString());
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(exception.getMessage());
+        }
+    }
+
+    public String capture(MinecraftServer server, Blueprints blueprints, String name) {
+        ServerPlayer owner = Companion.owner(server);
+        ServerLevel level = owner.level();
+        BlockPos here = owner.blockPosition();
+        List<Schematic.Voxel> voxels = StructureScan.around((x, y, z) -> {
+            BlockPos pos = new BlockPos(x, y, z);
+            return level.hasChunkAt(pos) ? BlockStateParser.serialize(level.getBlockState(pos)) : "minecraft:air";
+        }, here.getX(), here.getY(), here.getZ());
+        try {
+            return save(blueprints, name, SchematicFiles.normalized(owner.getName().getString(), voxels));
         } catch (IOException exception) {
             throw new IllegalArgumentException(exception.getMessage());
         }

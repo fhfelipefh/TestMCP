@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.28.0] - 2026-12-27
+
+### Added
+- Copy a building: `/ia gere um schematic da minha casa e reconstrua igual nas coordenadas X,Y,Z` (also in English and Spanish), or `ai_blueprint_capture` for the agent.
+- Tests for block orientation, build order and structure capture.
+
+### Fixed
+- Blocks placed turned (sideways logs, ladders) are removed and placed again once their neighbors exist.
+
 ## [0.27.0] - 2026-12-27
 
 ### Added

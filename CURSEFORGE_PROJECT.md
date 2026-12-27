@@ -98,6 +98,8 @@ Check a building against its blueprint and export areas as `.litematic`: `ai_blu
 
 Build from a picture through your AI agent: `get_reference_image`, `ai_blueprint_save`. The result is the agent's estimate. Files in the Litematica `schematics` folder are read too.
 
+Copy your house: `ai_blueprint_capture` reads the building next to you with every orientation, then it can be rebuilt at any coordinates.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.27.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.27.0/testmcp-0.27.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.28.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.28.0/testmcp-0.28.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -209,6 +209,9 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Construção a partir de foto: coloque a imagem em `config/testmcp/references` e diga `/ia construa a imagem casa.png`, ou anexe a foto no chat do agente. A I.A. desenha o projeto (`get_reference_image`, `ai_blueprint_save`) e constrói. É uma estimativa: a foto não mostra fundos nem interior.
 - Build from a picture: put it in `config/testmcp/references` or attach it in your agent's chat.
 - Os arquivos da pasta `schematics` do Litematica também são lidos. / Files in the Litematica `schematics` folder are read too.
+
+- Copiar uma construção: fique ao lado da sua casa e diga `/ia gere um schematic da minha casa e reconstrua igual nas coordenadas 100,-60,200`. As coordenadas são o centro da camada mais baixa. Blocos de terreno (terra, pedra, areia) e árvores não são copiados.
+- Copy a building: stand next to your house and type `/ia make a schematic of my house and rebuild the same at 100,-60,200`. Terrain and trees are not copied.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

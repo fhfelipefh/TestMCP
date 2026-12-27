@@ -37,6 +37,13 @@ final class BlueprintCommands {
             "(?:exporte|exportar|exporta|export) ([A-Za-z0-9_-]{1,40}) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+)",
             Pattern.CASE_INSENSITIVE);
 
+    private static final Pattern CAPTURE = Pattern.compile("(?:gere|gera|crie|cria|faca|faz|copie|copia|make|create|"
+            + "generate|genera|crea|copy) (?:(?:um|uma|a|an|un) )?(?:(?:schematic|esquema|projeto|blueprint|copia) "
+            + "(?:da|de|do|of) )?(?:(?:a|o|the|la) )?(?:(?:minha|meu|my|mi) )?(?:casa|construcao|house|building|"
+            + "construccion)(?:,? (?:e|and|y) (?:re)?(?:construa|construir|constroi|build|rebuild|construye|"
+            + "reconstrua|reconstruya)(?: (?:uma |a )?(?:igual|identica|the same))?(.*))?");
+    private static final String CAPTURED = "minha_casa";
+
     private BlueprintCommands() {
     }
 
@@ -70,6 +77,23 @@ final class BlueprintCommands {
             answer(server, () -> construction.export(server, runtime.blueprints(), export.group(1),
                     new BlockPos(value[0], value[1], value[2]), new BlockPos(value[3], value[4], value[5])));
             return Optional.of(Component.translatable("testmcp.routine.started"));
+        }
+        Matcher capture = CAPTURE.matcher(word);
+        if (capture.matches()) {
+            String where = capture.group(1) == null ? "" : capture.group(1).strip();
+            server.execute(() -> {
+                try {
+                    say(Component.literal(construction.capture(server, runtime.blueprints(), CAPTURED)));
+                    if (!where.isEmpty()) {
+                        say(construction.prepare(server, runtime.blueprints().load(CAPTURED), Anchor.parse(where),
+                                runtime.companion().triggers().places()
+                                        .forWorld(server.getWorldData().getLevelName()), 0, false));
+                    }
+                } catch (RuntimeException exception) {
+                    say(Component.literal(String.valueOf(exception.getMessage())));
+                }
+            });
+            return Optional.of(Component.translatable("testmcp.blueprint.reading", CAPTURED));
         }
         Matcher check = CHECK.matcher(word);
         if (check.matches()) {

@@ -51,10 +51,12 @@ final class Placing {
                 || wanted.getValue(property).equals(got.getValue(property)));
     }
 
-    static boolean sideways(BlockState wanted) {
+    static int dependency(BlockState wanted) {
+        if (wanted.is(Blocks.LADDER)) {
+            return 2;
+        }
         return wanted.hasProperty(BlockStateProperties.AXIS)
-                && wanted.getValue(BlockStateProperties.AXIS) != Direction.Axis.Y
-                || wanted.is(Blocks.LADDER);
+                && wanted.getValue(BlockStateProperties.AXIS) != Direction.Axis.Y ? 1 : 0;
     }
 
     static void open(AiPlayer player, BlockPos pos, BlockState wanted) {

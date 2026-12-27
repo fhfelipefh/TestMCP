@@ -7,7 +7,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +41,7 @@ public class BlueprintTask implements Task {
         this.progress = progress;
         this.finished = finished;
         placements = site.placements();
-        placements.sort(Comparator.comparingInt((BuildTask.Placement placement) -> placement.pos().getY())
-                .thenComparing(placement -> Placing.sideways(placement.state())));
+        placements.sort(BuildTask.order());
     }
 
     @Override
