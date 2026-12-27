@@ -113,6 +113,11 @@ public class BlueprintTask implements Task {
         reported = percent;
     }
 
+    private void settle(AiPlayer player) {
+        placements.stream().filter(placement -> placement.state() != null)
+                .forEach(placement -> Placing.adjust(player, placement.pos(), placement.state()));
+    }
+
     private ToolResult plan(AiPlayer player) {
         List<BuildTask.Placement> left = placements.stream().filter(placement -> !done(player, placement)).toList();
         if (left.isEmpty()) {
@@ -124,8 +129,7 @@ public class BlueprintTask implements Task {
                 building = new BuildTask(turned, false);
                 return null;
             }
-            placements.stream().filter(placement -> placement.state() != null)
-                    .forEach(placement -> Placing.adjust(player, placement.pos(), placement.state()));
+            settle(player);
             finished.run();
             return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks");
         }
@@ -157,6 +161,7 @@ public class BlueprintTask implements Task {
             }
         }
         if (next.isEmpty() || left.size() == stalled) {
+            settle(player);
             return ToolResult.fail(site.name() + " paused, " + left.size() + " of " + placements.size()
                     + " blocks left" + (missing.isEmpty() ? ". " + lastBuild : ", missing " + missing)
                     + ". Say /ia continue after fixing it");

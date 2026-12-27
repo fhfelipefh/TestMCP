@@ -17,10 +17,17 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Trepadeiras, líquen brilhante e sculk em várias faces não são reproduzidos.
 - [ ] Texto de placas, padrões de estandarte e configuração de blocos de comando não são copiados.
 
+## Sobrevivência
+
+- [ ] Topo de telhado alto fica fora de alcance (4 blocos da cumeeira no teste). Aumentar a área de busca do andaime não resolveu.
+- [ ] A companheira não se defende enquanto constrói; no teste, um slime a matou.
+- [ ] A bancada de trabalho usada para fabricar fica no chão.
+
 ## Não testado no jogo
 
+- [x] Retomar a obra depois de fechar o jogo normalmente (inventário preservado). Se o jogo cair, vale o último salvamento do Minecraft.
+- [x] Casa de 441 blocos em sobrevivência: 437 colocados.
 - [ ] Casa grande e variada em sobrevivência.
-- [ ] Retomar a obra depois de fechar o jogo.
 - [ ] Construir no portal do Nether e em lugar salvo.
 - [ ] Arquivo `.nbt` real e `.litematic` feito pela Litematica.
 - [ ] Construção por foto com um agente externo.

@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.32.0] - 2026-12-27
+
+### Fixed
+- Doors, repeaters and other clicked states are also restored when a build pauses.
+
 ## [0.31.0] - 2026-12-27
 
 ### Fixed

@@ -106,6 +106,8 @@ Houses can be deleted and renamed (`ai_house_delete`, `ai_house_rename`); delete
 
 Orientation is kept block by block, redstone components included.
 
+Doors and repeaters are restored when a build pauses too.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.
