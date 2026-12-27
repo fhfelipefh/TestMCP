@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.23.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.23.0/testmcp-0.23.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.24.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.24.0/testmcp-0.24.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -196,6 +196,9 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Coloque arquivos `.litematic`, `.schem` ou `.nbt` em `config/testmcp/blueprints` e diga `/ia materiais casa`: a IA lista o material e o que falta. Ferramentas: `ai_blueprint_list`, `ai_blueprint_info`.
 - Put `.litematic`, `.schem` or `.nbt` files in `config/testmcp/blueprints` and say `/ia materials house`: it lists the materials and what is missing.
+
+- `/ia construa casa` (onde você está), `/ia construa casa 10 blocos na minha frente`, `... no portal do nether`, `... em 10 64 -20`. Com `planifique o solo e construa casa`, mostra o contorno e espera `/ia sim`. Ferramenta: `ai_blueprint_build`.
+- `/ia build house`, `/ia flatten the ground and build house 20 blocks north`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

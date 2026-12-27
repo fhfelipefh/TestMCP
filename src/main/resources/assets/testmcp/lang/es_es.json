@@ -60,5 +60,9 @@
   "testmcp.schedule.saved": "[TestMCP] Programado: %s. Quítalo con /testmcp triggers y /testmcp untrigger",
   "testmcp.guard.alert": "[TestMCP] Vi %s en %s",
   "testmcp.routine.stopped": "[TestMCP] Me detuve",
-  "testmcp.blueprint.reading": "[TestMCP] Leyendo %s..."
+  "testmcp.blueprint.reading": "[TestMCP] Leyendo %s...",
+  "testmcp.blueprint.preview": "[TestMCP] %s (%s) en %s: %s bloques a quitar, %s a rellenar. Escribe /ia si para empezar o /ia no.",
+  "testmcp.blueprint.protected": "[TestMCP] No voy a nivelar sobre estos bloques: %s",
+  "testmcp.blueprint.started": "[TestMCP] Construyendo %s en %s",
+  "testmcp.blueprint.nothing": "[TestMCP] Nada esperando confirmación"
 }

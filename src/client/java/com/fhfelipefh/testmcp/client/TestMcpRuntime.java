@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.Construction;
 import com.fhfelipefh.testmcp.client.tool.BlueprintTools;
 import com.fhfelipefh.testmcp.client.companion.Blueprints;
 import com.fhfelipefh.testmcp.client.companion.Teacher;
@@ -80,6 +81,7 @@ public final class TestMcpRuntime {
     private final Recorder recorder = new Recorder();
     private final Teacher teacher = new Teacher();
     private final ChestWatcher chests = new ChestWatcher(chestMemory);
+    private Construction construction;
     private McpHttpServer server;
     private String lastScreen = "";
     private boolean humanSeen;
@@ -105,6 +107,7 @@ public final class TestMcpRuntime {
         TestTools.register(this);
         CompanionTools.register(this);
         TriggerTools.register(this);
+        construction = new Construction(companion, this::announce);
         BlueprintTools.register(this);
         KnowledgeTools.register(this);
         companion.register();
@@ -304,6 +307,19 @@ public final class TestMcpRuntime {
     public long savedTokens() {
         long calls = session().calls();
         return companion().triggers().savedTokens(calls == 0 ? 400 : Math.max(1, session().tokens() / calls));
+    }
+
+    private void announce(Component message) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.execute(() -> {
+            if (minecraft.player != null) {
+                minecraft.player.sendSystemMessage(message);
+            }
+        });
+    }
+
+    public Construction construction() {
+        return construction;
     }
 
     public Blueprints blueprints() {

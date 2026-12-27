@@ -35,6 +35,17 @@ public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Vox
                 || block.equals("minecraft:void_air") || block.equals("minecraft:structure_void");
     }
 
+    public Schematic turned(int quarters) {
+        Schematic turned = this;
+        for (int quarter = 0; quarter < Math.floorMod(quarters, 4); quarter++) {
+            Schematic from = turned;
+            turned = new Schematic(author, from.sizeZ, sizeY, from.sizeX, from.voxels.stream()
+                    .map(voxel -> new Voxel(from.sizeZ - 1 - voxel.z(), voxel.y(), voxel.x(), voxel.state()))
+                    .toList());
+        }
+        return turned;
+    }
+
     public Map<String, Integer> blockCounts() {
         Map<String, Integer> counts = new TreeMap<>();
         voxels.forEach(voxel -> counts.merge(block(voxel.state()), 1, Integer::sum));

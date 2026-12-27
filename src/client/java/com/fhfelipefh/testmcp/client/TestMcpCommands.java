@@ -282,7 +282,7 @@ final class TestMcpCommands {
         if (timed.isPresent() && schedule(runtime, server, timed.get())) {
             return Component.translatable("testmcp.schedule.saved", timed.get().task());
         }
-        Optional<Component> blueprint = local ? BlueprintCommands.handle(runtime, server, word)
+        Optional<Component> blueprint = local ? BlueprintCommands.handle(runtime, server, text)
                 : Optional.empty();
         if (blueprint.isPresent()) {
             return blueprint.get();

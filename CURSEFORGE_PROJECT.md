@@ -90,6 +90,8 @@ Run a saved routine at a time of the game day or on an interval: `/ia every morn
 ## Blueprints
 Read `.litematic`, `.schem` and `.nbt` files and list materials and what is missing: `ai_blueprint_list`, `ai_blueprint_info`.
 
+Build one with `ai_blueprint_build` or `/ia build <name>`: choose the spot, rotation and ground leveling (confirmed by the player).
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

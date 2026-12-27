@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.24.0] - 2026-12-27
+
+### Added
+- Build a blueprint where you say: here, coordinates, "10 blocks in front", a saved place or beside the nearest portal. Rotation, oriented blocks, particle preview and ground leveling after `/ia yes`. `ai_blueprint_build`, `/ia build <name>`.
+
 ## [0.23.0] - 2026-12-27
 
 ### Added

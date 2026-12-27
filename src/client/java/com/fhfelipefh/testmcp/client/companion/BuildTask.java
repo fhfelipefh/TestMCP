@@ -1,5 +1,10 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.DoorBlock;
+import java.util.EnumMap;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.item.BlockItem;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,7 +26,11 @@ import java.util.TreeMap;
 
 public class BuildTask implements Task {
 
-    public record Placement(BlockPos pos, Block block, Direction facing) {
+    public record Placement(BlockPos pos, Block block, Direction facing, BlockState state) {
+
+        public Placement(BlockPos pos, Block block, Direction facing) {
+            this(pos, block, facing, null);
+        }
     }
 
     private static final double REACH = 4.4;
@@ -39,6 +48,7 @@ public class BuildTask implements Task {
     private final boolean replace;
     private int placed;
     private int already;
+    private final List<String> misaligned = new ArrayList<>();
     private int placedThisPass;
     private int pause;
     private Walker walker;
@@ -49,7 +59,8 @@ public class BuildTask implements Task {
     public BuildTask(List<Placement> placements, boolean replace) {
         this.replace = replace;
         queue.addAll(placements);
-        queue.sort(Comparator.comparingInt((Placement placement) -> placement.pos().getY())
+        queue.sort(Comparator.comparing((Placement placement) -> placement.block() instanceof DoorBlock)
+                .thenComparingInt(placement -> placement.pos().getY())
                 .thenComparingInt(placement -> placement.pos().getX())
                 .thenComparingInt(placement -> placement.pos().getZ()));
         total = queue.size();
@@ -90,14 +101,16 @@ public class BuildTask implements Task {
             return skip("unloaded chunk", false);
         }
         BlockState state = level.getBlockState(next.pos());
-        if (state.is(next.block()) || next.block() == Blocks.AIR && state.isAir()) {
+        boolean halfSlab = next.state() != null && Placing.doubleSlab(next.state()) && state.is(next.block())
+                && !Placing.doubleSlab(state);
+        if (!halfSlab && (state.is(next.block()) || next.block() == Blocks.AIR && state.isAir())) {
             already++;
             return done();
         }
-        if (!replace && next.block() != Blocks.AIR && !state.canBeReplaced()) {
+        if (!halfSlab && !replace && next.block() != Blocks.AIR && !state.canBeReplaced()) {
             return skip("occupied, pass replace true only if the owner wants it replaced", false);
         }
-        if (clearing != null || !state.canBeReplaced()) {
+        if (!halfSlab && (clearing != null || !state.canBeReplaced())) {
             return clear(player, next);
         }
         Item needed = next.block().asItem();
@@ -127,7 +140,7 @@ public class BuildTask implements Task {
             return walker.tick(player) == Walker.State.FAILED ? skip("out of reach", true) : null;
         }
         Walker.halt(player);
-        return place(player, next);
+        return halfSlab ? topUp(player, next) : place(player, next);
     }
 
     private static void stepAway(AiPlayer player, BlockPos pos) {
@@ -152,6 +165,44 @@ public class BuildTask implements Task {
         return next.block() == Blocks.AIR ? done() : null;
     }
 
+    private ToolResult topUp(AiPlayer player, Placement next) {
+        Item item = next.block().asItem();
+        if (!Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == item)) {
+            return skip("missing item " + Items.id(item), false);
+        }
+        boolean top = player.level().getBlockState(next.pos()).getValue(BlockStateProperties.SLAB_TYPE)
+                == SlabType.TOP;
+        Vec3 point = Vec3.atCenterOf(next.pos());
+        Actions.face(player, point);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(point, top ? Direction.DOWN : Direction.UP, next.pos(), false));
+        if (!Placing.doubleSlab(player.level().getBlockState(next.pos()))) {
+            return skip("could not complete double slab", false);
+        }
+        placed++;
+        placedThisPass++;
+        pause = PAUSE_TICKS;
+        return done();
+    }
+
+    private static Direction[] supports(AiPlayer player, Placement next) {
+        if (next.state() == null) {
+            return SUPPORTS;
+        }
+        Map<Direction, Integer> scores = new EnumMap<>(Direction.class);
+        for (Direction direction : SUPPORTS) {
+            BlockPos support = next.pos().relative(direction);
+            Direction face = direction.getOpposite();
+            if (!player.level().getBlockState(support).canBeReplaced()) {
+                Placing.Aim none = new Placing.Aim(player.getYRot(), player.getXRot(),
+                        new BlockHitResult(Vec3.atCenterOf(support), face, support, false), 0);
+                scores.put(direction, Placing.aim(player, next.state(), none, support, face).score());
+            }
+        }
+        return scores.keySet().stream().sorted(Comparator.comparingInt((Direction direction) ->
+                scores.get(direction)).reversed()).toArray(Direction[]::new);
+    }
+
     private ToolResult place(AiPlayer player, Placement next) {
         Item item = next.block().asItem();
         if (player.gameMode.isCreative() && Items.count(player, item) == 0) {
@@ -160,7 +211,10 @@ public class BuildTask implements Task {
         if (!Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == item)) {
             return skip("missing item " + Items.id(item), false);
         }
-        for (Direction direction : SUPPORTS) {
+        boolean wallVariant = next.facing() != null && item instanceof BlockItem blockItem
+                && blockItem.getBlock() != next.block();
+        for (Direction direction : wallVariant ? new Direction[]{next.facing().getOpposite()}
+                : supports(player, next)) {
             BlockPos support = next.pos().relative(direction);
             if (player.level().getBlockState(support).canBeReplaced()) {
                 continue;
@@ -173,11 +227,25 @@ public class BuildTask implements Task {
                 player.setYRot(next.facing().toYRot());
                 player.setYHeadRot(next.facing().toYRot());
             }
+            BlockHitResult hit = new BlockHitResult(point, face, support, false);
+            if (next.state() != null && !wallVariant) {
+                Placing.Aim aim = Placing.aim(player, next.state(),
+                        new Placing.Aim(player.getYRot(), player.getXRot(), hit, 0), support, face);
+                Placing.face(player, aim.yaw(), aim.pitch());
+                hit = aim.hit();
+            }
             player.setShiftKeyDown(true);
             player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                    new BlockHitResult(point, face, support, false));
+                    hit);
             player.setShiftKeyDown(false);
-            if (player.level().getBlockState(next.pos()).is(next.block())) {
+            BlockState result = player.level().getBlockState(next.pos());
+            if (result.is(next.block())) {
+                if (next.state() != null && Placing.doubleSlab(next.state()) && !Placing.doubleSlab(result)) {
+                    return null;
+                }
+                if (next.state() != null && !Placing.matches(next.state(), result)) {
+                    misaligned.add(next.pos().toShortString() + " wanted " + next.state() + " got " + result);
+                }
                 placed++;
                 placedThisPass++;
                 pause = PAUSE_TICKS;
@@ -207,6 +275,8 @@ public class BuildTask implements Task {
     private ToolResult report() {
         pending.forEach((reason, count) -> problems.merge(reason, count, Integer::sum));
         String text = "Placed " + placed + ", already there " + already + ", of " + total
+                + (misaligned.isEmpty() ? "" : ". Placed with another orientation: " + misaligned.size() + " "
+                        + misaligned.stream().limit(4).toList())
                 + (problems.isEmpty() ? "" : ". Problems: " + problems)
                 + (unfinished.isEmpty() ? "" : ". Unfinished at " + unfinished.stream().limit(8).toList());
         return placed + already >= total ? ToolResult.ok(text) : ToolResult.fail(text);
