@@ -64,5 +64,6 @@
   "testmcp.blueprint.preview": "[TestMCP] %s (%s) at %s: %s blocks to remove, %s to fill. Type /ia yes to start or /ia no.",
   "testmcp.blueprint.protected": "[TestMCP] I will not level over these blocks: %s",
   "testmcp.blueprint.started": "[TestMCP] Building %s at %s",
-  "testmcp.blueprint.nothing": "[TestMCP] Nothing waiting for confirmation"
+  "testmcp.blueprint.nothing": "[TestMCP] Nothing waiting for confirmation",
+  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% built"
 }

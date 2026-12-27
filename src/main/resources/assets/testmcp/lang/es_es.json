@@ -64,5 +64,6 @@
   "testmcp.blueprint.preview": "[TestMCP] %s (%s) en %s: %s bloques a quitar, %s a rellenar. Escribe /ia si para empezar o /ia no.",
   "testmcp.blueprint.protected": "[TestMCP] No voy a nivelar sobre estos bloques: %s",
   "testmcp.blueprint.started": "[TestMCP] Construyendo %s en %s",
-  "testmcp.blueprint.nothing": "[TestMCP] Nada esperando confirmación"
+  "testmcp.blueprint.nothing": "[TestMCP] Nada esperando confirmación",
+  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% construido"
 }

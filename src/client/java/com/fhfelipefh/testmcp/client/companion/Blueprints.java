@@ -42,6 +42,13 @@ public record Blueprints(Path folder) {
                 || simple(name.substring(0, name.lastIndexOf('.'))).equals(word)).findFirst();
     }
 
+    public Path target(String name) {
+        if (!name.matches("[A-Za-z0-9_-]{1,40}")) {
+            throw new IllegalArgumentException("Use letters, numbers, - or _ for the name");
+        }
+        return folder.resolve(name + ".litematic");
+    }
+
     private static String simple(String name) {
         return name.toLowerCase().replace('_', ' ').trim();
     }

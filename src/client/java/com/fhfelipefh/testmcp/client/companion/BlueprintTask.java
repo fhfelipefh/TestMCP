@@ -1,0 +1,156 @@
+package com.fhfelipefh.testmcp.client.companion;
+
+import net.minecraft.world.level.block.Blocks;
+import com.fhfelipefh.testmcp.mcp.ToolResult;
+import com.fhfelipefh.testmcp.trigger.ChestMemory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.IntConsumer;
+
+public class BlueprintTask implements Task {
+
+    private static final int BATCH_BLOCKS = 256;
+    private static final int BATCH_ITEMS = 8;
+    private static final int SCAFFOLD_HEIGHT = 5;
+    private static final int SCAFFOLD_DIRT = 16;
+
+    private final Site site;
+    private final ChestMemory memory;
+    private final IntConsumer progress;
+    private final Runnable finished;
+    private final List<BuildTask.Placement> placements;
+    private final TreeSet<String> missing = new TreeSet<>();
+    private List<BuildTask.Placement> batch;
+    private final List<Map.Entry<Item, Integer>> shopping = new ArrayList<>();
+    private Task errand;
+    private Item fetching;
+    private BuildTask building;
+    private int reported;
+    private int stalled = -1;
+    private String lastBuild = "";
+
+    public BlueprintTask(Site site, ChestMemory memory, IntConsumer progress, Runnable finished) {
+        this.site = site;
+        this.memory = memory;
+        this.progress = progress;
+        this.finished = finished;
+        placements = site.placements();
+        placements.sort(Comparator.comparingInt(placement -> placement.pos().getY()));
+    }
+
+    @Override
+    public String describe() {
+        return "building " + site.name() + ", " + reported + "%"
+                + (errand == null ? "" : ", " + errand.describe());
+    }
+
+    @Override
+    public void resume() {
+        if (errand != null) {
+            errand.resume();
+        }
+        if (building != null) {
+            building.resume();
+        }
+    }
+
+    public static boolean done(AiPlayer player, BuildTask.Placement placement) {
+        BlockState state = player.level().getBlockState(placement.pos());
+        return state.is(placement.block())
+                && (placement.state() == null || !Placing.doubleSlab(placement.state()) || Placing.doubleSlab(state));
+    }
+
+    @Override
+    public ToolResult tick(AiPlayer player) {
+        if (errand != null) {
+            ToolResult result = errand.tick(player);
+            if (result != null) {
+                if (result.error() && fetching != null) {
+                    missing.add(Items.id(fetching));
+                }
+                errand = null;
+            }
+            return null;
+        }
+        if (building != null) {
+            ToolResult result = building.tick(player);
+            if (result != null) {
+                lastBuild = result.text();
+                building = null;
+                batch = null;
+                report(player);
+            }
+            return null;
+        }
+        if (batch == null) {
+            return plan(player);
+        }
+        while (!shopping.isEmpty()) {
+            Map.Entry<Item, Integer> wanted = shopping.removeFirst();
+            if (Items.count(player, wanted.getKey()) < wanted.getValue()) {
+                fetching = wanted.getKey();
+                errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory);
+                return null;
+            }
+        }
+        building = new BuildTask(batch, false);
+        return null;
+    }
+
+    private void report(AiPlayer player) {
+        int percent = (int) (100 * placements.stream().filter(placement -> done(player, placement)).count()
+                / placements.size());
+        if (percent / 25 > reported / 25 && percent < 100) {
+            progress.accept(percent);
+        }
+        reported = percent;
+    }
+
+    private ToolResult plan(AiPlayer player) {
+        List<BuildTask.Placement> left = placements.stream().filter(placement -> !done(player, placement)).toList();
+        if (left.isEmpty()) {
+            finished.run();
+            return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks");
+        }
+        boolean creative = player.gameMode.isCreative();
+        Map<Item, Integer> needs = new LinkedHashMap<>();
+        List<BuildTask.Placement> next = new ArrayList<>();
+        for (BuildTask.Placement placement : left) {
+            Item item = placement.block().asItem();
+            boolean available = creative || !missing.contains(Items.id(item)) || Items.count(player, item) > 0;
+            if (!available || !needs.containsKey(item) && needs.size() >= BATCH_ITEMS) {
+                continue;
+            }
+            needs.merge(item, Blueprints.cost(placement.state()), Integer::sum);
+            next.add(placement);
+            if (next.size() >= BATCH_BLOCKS) {
+                break;
+            }
+        }
+        if (next.isEmpty() || left.size() == stalled) {
+            return ToolResult.fail(site.name() + " paused, " + left.size() + " of " + placements.size()
+                    + " blocks left" + (missing.isEmpty() ? ". " + lastBuild : ", missing " + missing)
+                    + ". Say /ia continue after fixing it");
+        }
+        stalled = building == null && !lastBuild.isEmpty() ? left.size() : -1;
+        batch = next;
+        shopping.clear();
+        if (!creative) {
+            needs.forEach((item, count) -> shopping.add(Map.entry(item, Math.min(count,
+                    item.getDefaultInstance().getMaxStackSize() * 4))));
+            boolean tall = next.stream().anyMatch(placement ->
+                    placement.pos().getY() - site.corner().getY() >= SCAFFOLD_HEIGHT);
+            if (tall && !missing.contains("minecraft:dirt")) {
+                shopping.add(Map.entry(Blocks.DIRT.asItem(), SCAFFOLD_DIRT));
+            }
+        }
+        return null;
+    }
+}

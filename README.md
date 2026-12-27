@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.24.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.24.0/testmcp-0.24.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.26.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.26.0/testmcp-0.26.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -199,6 +199,12 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - `/ia construa casa` (onde você está), `/ia construa casa 10 blocos na minha frente`, `... no portal do nether`, `... em 10 64 -20`. Com `planifique o solo e construa casa`, mostra o contorno e espera `/ia sim`. Ferramenta: `ai_blueprint_build`.
 - `/ia build house`, `/ia flatten the ground and build house 20 blocks north`.
+
+- A obra busca o material nos baús e fabrica o que der, sobe em um andaime de terra, avisa o progresso e pausa quando falta algo. `/ia continuar` retoma, mesmo depois de fechar o jogo (`ai_blueprint_resume`).
+- The build fetches its own materials, climbs a dirt scaffold, reports progress, pauses when something is missing and resumes with `/ia continue`.
+
+- `/ia confira casa` diz o que falta, está errado, sobra ou está virado. `/ia exporte minha_casa x1 y1 z1 x2 y2 z2` salva a área como `.litematic`. Ferramentas: `ai_blueprint_check`, `ai_blueprint_export`.
+- `/ia check house` reports missing, wrong, extra and turned blocks. `/ia export my_house x1 y1 z1 x2 y2 z2` saves the area as a `.litematic`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

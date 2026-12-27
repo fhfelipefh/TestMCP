@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.io.IOException;
+import java.util.Optional;
+import com.fhfelipefh.testmcp.trigger.ChestMemory;
+import com.fhfelipefh.testmcp.blueprint.BuildJobs;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import java.util.List;
 import com.fhfelipefh.testmcp.blueprint.Anchor;
@@ -22,12 +26,16 @@ public class Construction {
 
     private final Companion companion;
     private final Consumer<Component> chat;
+    private final ChestMemory memory;
+    private final BuildJobs jobs;
     private Site pending;
     private ServerLevel pendingLevel;
     private int previewLeft;
 
-    public Construction(Companion companion, Consumer<Component> chat) {
+    public Construction(Companion companion, ChestMemory memory, BuildJobs jobs, Consumer<Component> chat) {
         this.companion = companion;
+        this.memory = memory;
+        this.jobs = jobs;
         this.chat = chat;
         ServerTickEvents.END_SERVER_TICK.register(server -> preview());
     }
@@ -73,11 +81,54 @@ public class Construction {
     }
 
     private Component begin(Site site) {
-        Task build = new BuildTask(site.placements(), false);
+        String world = companion.player().level().getServer().getWorldData().getLevelName();
+        BuildJobs.Job record = new BuildJobs.Job(site.name(), site.corner().getX(), site.corner().getY(),
+                site.corner().getZ(), site.quarters());
+        jobs.put(world, record);
+        jobs.put(world + BuildJobs.LAST + site.name(), record);
+        Task build = new BlueprintTask(site, memory,
+                percent -> chat.accept(Component.translatable("testmcp.blueprint.progress", site.name(), percent)),
+                () -> jobs.remove(world));
         Task task = site.level() ? new SequenceTask(List.of(site.leveling(
                 site.earthwork(companion.player().level())), build)) : build;
         companion.start(task).thenAccept(result -> chat.accept(Component.literal(result.text())));
         return Component.translatable("testmcp.blueprint.started", site.name(), site.corner().toShortString());
+    }
+
+    public Component resume(MinecraftServer server, Blueprints blueprints) {
+        Optional<BuildJobs.Job> job = jobs.get(server.getWorldData().getLevelName());
+        if (job.isEmpty()) {
+            return Component.translatable("testmcp.blueprint.nothing");
+        }
+        ToolResult joined = companion.spawn(server);
+        if (joined.error()) {
+            return Component.literal(joined.text());
+        }
+        BuildJobs.Job saved = job.get();
+        return begin(Site.restore(blueprints.load(saved.name()),
+                new BlockPos(saved.x(), saved.y(), saved.z()), saved.quarters(), false));
+    }
+
+    public String check(MinecraftServer server, Blueprints blueprints, String name, Optional<Anchor> anchor,
+                        Map<String, PlaceStore.Place> places) {
+        ServerPlayer owner = Companion.owner(server);
+        Blueprints.Loaded loaded = blueprints.load(name);
+        String world = owner.level().getServer().getWorldData().getLevelName();
+        Site site = anchor.map(where -> Site.at(loaded, owner, where, places, null, false))
+                .orElseGet(() -> jobs.get(world + BuildJobs.LAST + loaded.name())
+                        .map(saved -> Site.restore(loaded, new BlockPos(saved.x(), saved.y(), saved.z()),
+                                saved.quarters(), false))
+                        .orElseThrow(() -> new IllegalArgumentException("Say where " + loaded.name() + " was built")));
+        return Survey.check(owner.level(), site);
+    }
+
+    public String export(MinecraftServer server, Blueprints blueprints, String name, BlockPos from, BlockPos to) {
+        ServerPlayer owner = Companion.owner(server);
+        try {
+            return Survey.export(owner.level(), from, to, blueprints.target(name), owner.getName().getString());
+        } catch (IOException exception) {
+            throw new IllegalArgumentException(exception.getMessage());
+        }
     }
 
     private void preview() {

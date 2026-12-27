@@ -92,6 +92,10 @@ Read `.litematic`, `.schem` and `.nbt` files and list materials and what is miss
 
 Build one with `ai_blueprint_build` or `/ia build <name>`: choose the spot, rotation and ground leveling (confirmed by the player).
 
+Building fetches materials, scaffolds high parts and can be resumed: `ai_blueprint_resume`.
+
+Check a building against its blueprint and export areas as `.litematic`: `ai_blueprint_check`, `ai_blueprint_export`.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

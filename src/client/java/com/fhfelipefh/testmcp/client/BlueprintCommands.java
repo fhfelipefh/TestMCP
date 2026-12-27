@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client;
 
+import net.minecraft.core.BlockPos;
+import java.util.function.Supplier;
 import java.util.Set;
 import com.fhfelipefh.testmcp.client.companion.Construction;
 import com.fhfelipefh.testmcp.blueprint.Anchor;
@@ -26,6 +28,15 @@ final class BlueprintCommands {
     private static final Set<String> YES = Set.of("sim", "yes", "si");
     private static final Set<String> NO = Set.of("nao", "no");
 
+    private static final Set<String> CONTINUE = Set.of("continuar", "continue", "continua", "continuar obra",
+            "continue a obra", "continua a obra", "resume", "continuar la obra");
+
+    private static final Pattern CHECK = Pattern.compile(
+            "(?:confira|conferir|confere|verifique|check|verify|revisa) (?:(?:a|o|the|la|el) )?(.+)");
+    private static final Pattern EXPORT = Pattern.compile(
+            "(?:exporte|exportar|exporta|export) ([A-Za-z0-9_-]{1,40}) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+) (-?\\d+)",
+            Pattern.CASE_INSENSITIVE);
+
     private BlueprintCommands() {
     }
 
@@ -40,6 +51,37 @@ final class BlueprintCommands {
             construction.discard();
             return Optional.of(Component.translatable("testmcp.routine.stopped"));
         }
+        if (CONTINUE.contains(word)) {
+            server.execute(() -> {
+                try {
+                    say(construction.resume(server, runtime.blueprints()));
+                } catch (RuntimeException exception) {
+                    say(Component.literal(String.valueOf(exception.getMessage())));
+                }
+            });
+            return Optional.of(Component.translatable("testmcp.routine.started"));
+        }
+        Matcher export = EXPORT.matcher(text.strip());
+        if (export.matches()) {
+            int[] value = new int[6];
+            for (int index = 0; index < 6; index++) {
+                value[index] = Integer.parseInt(export.group(index + 2));
+            }
+            answer(server, () -> construction.export(server, runtime.blueprints(), export.group(1),
+                    new BlockPos(value[0], value[1], value[2]), new BlockPos(value[3], value[4], value[5])));
+            return Optional.of(Component.translatable("testmcp.routine.started"));
+        }
+        Matcher check = CHECK.matcher(word);
+        if (check.matches()) {
+            Optional<Found> found = find(runtime, check.group(1));
+            if (found.isPresent()) {
+                Optional<Anchor> where = found.get().after().isBlank() ? Optional.empty()
+                        : Optional.of(Anchor.parse(found.get().after().strip()));
+                answer(server, () -> construction.check(server, runtime.blueprints(), found.get().file(), where,
+                        runtime.companion().triggers().places().forWorld(server.getWorldData().getLevelName())));
+                return Optional.of(Component.translatable("testmcp.blueprint.reading", found.get().file()));
+            }
+        }
         Matcher build = BUILD.matcher(word);
         if (build.matches()) {
             return build(runtime, server, build.group(2), build.group(1) != null);
@@ -52,33 +94,53 @@ final class BlueprintCommands {
         return Optional.empty();
     }
 
-    private static Optional<Component> build(TestMcpRuntime runtime, IntegratedServer server, String rest,
-                                             boolean level) {
+    private record Found(String file, String after) {
+    }
+
+    private static Optional<Found> find(TestMcpRuntime runtime, String rest) {
         try {
             for (String file : runtime.blueprints().names()) {
                 String name = Anchor.plain(file.substring(0, file.lastIndexOf('.')).replace('_', ' '));
-                if (!rest.equals(name) && !rest.startsWith(name + " ") && !rest.equals(file.toLowerCase())) {
-                    continue;
+                if (rest.equals(file.toLowerCase())) {
+                    return Optional.of(new Found(file, ""));
                 }
-                String after = rest.startsWith(name) ? rest.substring(name.length()) : "";
-                Matcher turn = TURN.matcher(after);
-                Integer quarters = turn.find() ? Integer.parseInt(turn.group(1)) / 90 : null;
-                Anchor anchor = Anchor.parse(TURN.matcher(after).replaceAll("").strip());
-                server.execute(() -> {
-                    try {
-                        say(runtime.construction().prepare(server, runtime.blueprints().load(file), anchor,
-                                runtime.companion().triggers().places()
-                                        .forWorld(server.getWorldData().getLevelName()), quarters, level));
-                    } catch (RuntimeException exception) {
-                        say(Component.literal(String.valueOf(exception.getMessage())));
-                    }
-                });
-                return Optional.of(Component.translatable("testmcp.blueprint.reading", file));
+                if (rest.equals(name) || rest.startsWith(name + " ")) {
+                    return Optional.of(new Found(file, rest.substring(name.length())));
+                }
             }
         } catch (IOException exception) {
             return Optional.empty();
         }
         return Optional.empty();
+    }
+
+    private static void answer(IntegratedServer server, Supplier<String> reply) {
+        server.execute(() -> {
+            try {
+                say(Component.literal(reply.get()));
+            } catch (RuntimeException exception) {
+                say(Component.literal(String.valueOf(exception.getMessage())));
+            }
+        });
+    }
+
+    private static Optional<Component> build(TestMcpRuntime runtime, IntegratedServer server, String rest,
+                                             boolean level) {
+        return find(runtime, rest).map(found -> {
+            Matcher turn = TURN.matcher(found.after());
+            Integer quarters = turn.find() ? Integer.parseInt(turn.group(1)) / 90 : null;
+            Anchor anchor = Anchor.parse(TURN.matcher(found.after()).replaceAll("").strip());
+            server.execute(() -> {
+                try {
+                    say(runtime.construction().prepare(server, runtime.blueprints().load(found.file()), anchor,
+                            runtime.companion().triggers().places()
+                                    .forWorld(server.getWorldData().getLevelName()), quarters, level));
+                } catch (RuntimeException exception) {
+                    say(Component.literal(String.valueOf(exception.getMessage())));
+                }
+            });
+            return Component.translatable("testmcp.blueprint.reading", found.file());
+        });
     }
 
     private static boolean known(TestMcpRuntime runtime, String name) {

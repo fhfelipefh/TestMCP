@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 public final class Interactions {
 
-    private static final double REACH = 4.8;
+    private static final double REACH = 5.2;
 
     private Interactions() {
     }

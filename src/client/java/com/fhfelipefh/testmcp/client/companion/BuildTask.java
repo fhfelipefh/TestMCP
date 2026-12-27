@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.stream.Collectors;
 import net.minecraft.world.level.block.DoorBlock;
 import java.util.EnumMap;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -36,6 +37,8 @@ public class BuildTask implements Task {
     private static final double REACH = 4.4;
     private static final int PAUSE_TICKS = 3;
     private static final int PLACEMENT_TICKS = 200;
+    private static final int CLIMB_AFTER = 40;
+    private static final int CLIMB_HEIGHT = 5;
     private static final Direction[] SUPPORTS = {Direction.DOWN, Direction.NORTH, Direction.SOUTH,
             Direction.EAST, Direction.WEST, Direction.UP};
 
@@ -53,6 +56,8 @@ public class BuildTask implements Task {
     private int pause;
     private Walker walker;
     private BreakTask clearing;
+    private final Scaffold scaffold;
+    private boolean climbing;
     private Placement current;
     private int attempts;
 
@@ -64,11 +69,13 @@ public class BuildTask implements Task {
                 .thenComparingInt(placement -> placement.pos().getX())
                 .thenComparingInt(placement -> placement.pos().getZ()));
         total = queue.size();
+        scaffold = new Scaffold(queue.stream().map(Placement::pos).collect(Collectors.toSet()));
     }
 
     @Override
     public void resume() {
         walker = null;
+        scaffold.reset();
         if (clearing != null) {
             clearing.resume();
         }
@@ -86,6 +93,10 @@ public class BuildTask implements Task {
             return null;
         }
         if (queue.isEmpty()) {
+            if (scaffold.standing()) {
+                scaffold.dismantle(player);
+                return null;
+            }
             if (deferred.isEmpty() || placedThisPass == 0) {
                 return report();
             }
@@ -121,7 +132,15 @@ public class BuildTask implements Task {
             current = next;
             attempts = 0;
         }
-        if (attempts++ > PLACEMENT_TICKS) {
+        if (!climbing && attempts > CLIMB_AFTER && !scaffold.standing()
+                && next.pos().getY() - player.getBlockY() >= CLIMB_HEIGHT
+                && player.getEyePosition().distanceTo(Vec3.atCenterOf(next.pos())) > REACH) {
+            climbing = true;
+            attempts = 0;
+            walker = null;
+            scaffold.reset();
+        }
+        if (!climbing && attempts++ > PLACEMENT_TICKS) {
             Walker.halt(player);
             current = null;
             return skip("out of reach", true);
@@ -129,6 +148,20 @@ public class BuildTask implements Task {
         boolean far = player.getEyePosition().distanceTo(Vec3.atCenterOf(next.pos())) > REACH + 0.4;
         boolean inside = player.getBoundingBox().intersects(Vec3.atLowerCornerOf(next.pos()),
                 Vec3.atLowerCornerOf(next.pos().offset(1, 1, 1)));
+        if (climbing) {
+            Scaffold.State climbed = scaffold.climb(player, next.pos());
+            if (climbed == Scaffold.State.WORKING) {
+                return null;
+            }
+            climbing = false;
+            if (climbed == Scaffold.State.FAILED) {
+                return skip("out of reach", true);
+            }
+        }
+        if (far && scaffold.standing()) {
+            scaffold.dismantle(player);
+            return null;
+        }
         if (inside && !far) {
             stepAway(player, next.pos());
             return null;
@@ -137,7 +170,16 @@ public class BuildTask implements Task {
             if (walker == null) {
                 walker = BreakTask.reaching(next.pos());
             }
-            return walker.tick(player) == Walker.State.FAILED ? skip("out of reach", true) : null;
+            if (walker.tick(player) != Walker.State.FAILED) {
+                return null;
+            }
+            walker = null;
+            if (next.pos().getY() <= player.getBlockY() + 1) {
+                return skip("out of reach", true);
+            }
+            climbing = true;
+            scaffold.reset();
+            return null;
         }
         Walker.halt(player);
         return halfSlab ? topUp(player, next) : place(player, next);

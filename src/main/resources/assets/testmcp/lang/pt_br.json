@@ -64,5 +64,6 @@
   "testmcp.blueprint.preview": "[TestMCP] %s (%s) em %s: %s blocos a remover, %s a preencher. Digite /ia sim para começar ou /ia nao.",
   "testmcp.blueprint.protected": "[TestMCP] Não vou planificar por cima destes blocos: %s",
   "testmcp.blueprint.started": "[TestMCP] Construindo %s em %s",
-  "testmcp.blueprint.nothing": "[TestMCP] Nada esperando confirmação"
+  "testmcp.blueprint.nothing": "[TestMCP] Nada esperando confirmação",
+  "testmcp.blueprint.progress": "[TestMCP] %s: %s%% construído"
 }

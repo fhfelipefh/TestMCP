@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.blueprint.BuildJobs;
 import com.fhfelipefh.testmcp.client.companion.Construction;
 import com.fhfelipefh.testmcp.client.tool.BlueprintTools;
 import com.fhfelipefh.testmcp.client.companion.Blueprints;
@@ -107,7 +108,8 @@ public final class TestMcpRuntime {
         TestTools.register(this);
         CompanionTools.register(this);
         TriggerTools.register(this);
-        construction = new Construction(companion, this::announce);
+        construction = new Construction(companion, chestMemory,
+                new BuildJobs(configDirectory.resolve("builds.json")), this::announce);
         BlueprintTools.register(this);
         KnowledgeTools.register(this);
         companion.register();

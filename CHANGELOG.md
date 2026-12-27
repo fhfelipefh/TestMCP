@@ -1,5 +1,15 @@
 # Changelog - TestMCP
 
+## [0.26.0] - 2026-12-27
+
+### Added
+- Check a building against its blueprint (missing, wrong, extra and turned blocks) and export any area as a shareable `.litematic`. `ai_blueprint_check`, `ai_blueprint_export`, `/ia check <name>`, `/ia export <name> x1 y1 z1 x2 y2 z2`.
+
+## [0.25.0] - 2026-12-27
+
+### Added
+- Builds fetch their own materials from chests and recipes, layer by layer, climb a dirt scaffold for high parts, report progress, pause when something is missing and resume with `/ia continue` or `ai_blueprint_resume`, even after restarting the game.
+
 ## [0.24.0] - 2026-12-27
 
 ### Added

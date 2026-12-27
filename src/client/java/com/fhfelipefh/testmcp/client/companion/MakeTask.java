@@ -168,7 +168,10 @@ public class MakeTask implements Task {
             if (walker == null) {
                 walker = BreakTask.reaching(chest);
             }
-            return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("cannot reach the chest") : null;
+            Walker.State walking = walker.tick(player);
+            if (walking != Walker.State.ARRIVED) {
+                return walking == Walker.State.FAILED ? ToolResult.fail("cannot reach the chest") : null;
+            }
         }
         return Interactions.container(player, chest, "take", Items.item(step.item()), step.count());
     }

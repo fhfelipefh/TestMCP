@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import net.minecraft.core.BlockPos;
+import java.util.Optional;
 import com.fhfelipefh.testmcp.blueprint.Anchor;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.companion.Supplies;
@@ -45,5 +47,26 @@ public final class BlueprintTools {
                                         .forWorld(server.getWorldData().getLevelName()),
                                 arguments.has("rotation") ? Tools.integer(arguments, "rotation", 0) / 90 : null,
                                 Tools.flag(arguments, "level")).getString())));
+        Tools.inWorld(runtime, "ai_blueprint_resume", "Continue the unfinished building of this world",
+                ToolSpec.schema(), true, Consent.COMPANION, (minecraft, arguments) -> CompanionTools.onServer(minecraft,
+                        server -> ToolResult.ok(runtime.construction().resume(server, runtime.blueprints())
+                                .getString())));
+        Tools.inWorld(runtime, "ai_blueprint_check", "Compare a built area with a blueprint: missing, wrong, extra "
+                + "and turned blocks. Without where it uses the last place this blueprint was built",
+                ToolSpec.schema("name!:string", "where:string"), false, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
+                        runtime.construction().check(server, runtime.blueprints(), Tools.text(arguments, "name"),
+                                arguments.has("where") ? Optional.of(Anchor.parse(Tools.text(arguments, "where")))
+                                        : Optional.empty(), runtime.companion().triggers().places()
+                                        .forWorld(server.getWorldData().getLevelName())))));
+        Tools.inWorld(runtime, "ai_blueprint_export", "Save the blocks between x1 y1 z1 and x2 y2 z2 as a "
+                + "shareable .litematic blueprint", ToolSpec.schema("name!:string", "x1!:integer", "y1!:integer",
+                "z1!:integer", "x2!:integer", "y2!:integer", "z2!:integer"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
+                        runtime.construction().export(server, runtime.blueprints(), Tools.text(arguments, "name"),
+                                new BlockPos(Tools.integer(arguments, "x1", 0), Tools.integer(arguments, "y1", 0),
+                                        Tools.integer(arguments, "z1", 0)),
+                                new BlockPos(Tools.integer(arguments, "x2", 0), Tools.integer(arguments, "y2", 0),
+                                        Tools.integer(arguments, "z2", 0))))));
     }
 }

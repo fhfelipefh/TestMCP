@@ -63,11 +63,14 @@ public class StoreTask implements Task {
             if (walker == null) {
                 walker = BreakTask.reaching(next.chest());
             }
-            if (walker.tick(player) == Walker.State.FAILED) {
+            Walker.State walking = walker.tick(player);
+            if (walking == Walker.State.FAILED) {
                 walker = null;
                 deliveries.poll();
             }
-            return null;
+            if (walking != Walker.State.ARRIVED) {
+                return null;
+            }
         }
         Walker.halt(player);
         walker = null;
