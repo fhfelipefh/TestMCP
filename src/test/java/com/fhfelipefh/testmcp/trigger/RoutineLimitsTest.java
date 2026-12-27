@@ -37,10 +37,9 @@ class RoutineLimitsTest {
         recorder.record("ai_use", json("{\"x\":1,\"y\":2,\"z\":3}"));
         recorder.record("ai_break", json("{\"x\":4,\"y\":5,\"z\":6}"));
         recorder.record("ai_use", json("{\"item\":\"bread\"}"));
-        recorder.record("ai_attack", json("{\"entity_id\":7}"));
         Trigger routine = TriggerParser.parse(recorder.routine().orElseThrow());
         assertEquals(List.of("use", "break"), routine.actions().stream().map(Trigger.Step::action).toList());
-        assertEquals(2, recorder.skipped());
+        assertEquals(1, recorder.skipped());
     }
 
     @Test

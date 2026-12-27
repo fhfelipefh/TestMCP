@@ -16,14 +16,15 @@ public record Trigger(String name, Condition when, List<Step> actions, int prior
     }
 
     public record Step(String action, String item, int count, int x, int y, int z, String message, boolean deliver,
-                       String place, Condition only, Condition loop) {
+                       String place, Condition only, Condition loop, String data) {
 
         public Step {
             place = place == null ? "" : place;
+            data = data == null ? "" : data;
         }
 
         public Step(String action, String item, int count, int x, int y, int z, String message, boolean deliver) {
-            this(action, item, count, x, y, z, message, deliver, "", null, null);
+            this(action, item, count, x, y, z, message, deliver, "", null, null, "");
         }
     }
 

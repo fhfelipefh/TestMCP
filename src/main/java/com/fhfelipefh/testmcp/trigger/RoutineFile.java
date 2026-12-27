@@ -120,6 +120,9 @@ public final class RoutineFile {
         }
         json.addProperty("message", step.message());
         json.addProperty("deliver", step.deliver());
+        if (!step.data().isEmpty()) {
+            json.addProperty("data", step.data());
+        }
         if (step.only() != null) {
             json.add("if", condition(step.only()));
         }

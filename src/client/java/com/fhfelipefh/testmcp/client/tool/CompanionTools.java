@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.Blueprint;
 import com.fhfelipefh.testmcp.client.companion.FishTask;
 import com.fhfelipefh.testmcp.client.companion.BreedTask;
 import com.fhfelipefh.testmcp.client.companion.FarmTask;
@@ -25,12 +26,10 @@ import com.fhfelipefh.testmcp.mcp.ToolSpec;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.security.Consent;
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -38,8 +37,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
@@ -51,7 +48,6 @@ import java.util.function.Supplier;
 public final class CompanionTools {
 
     private static final int WAIT_SECONDS = 45;
-    private static final int MAX_BLOCKS = 4096;
 
     private CompanionTools() {
     }
@@ -105,7 +101,7 @@ public final class CompanionTools {
                 + "only the outer walls, floor and ceiling. Block air clears. Occupied cells are kept unless replace is "
                 + "true. Survival uses inventory items",
                 ToolSpec.schema("blocks:array", "fills:array", "replace:boolean"),
-                arguments -> new BuildTask(placements(arguments), Tools.flag(arguments, "replace")));
+                arguments -> new BuildTask(Blueprint.placements(arguments), Tools.flag(arguments, "replace")));
         task(runtime, "ai_fell", "Cut down whole natural trees, leaving no floating logs, until count logs are "
                 + "gathered. deliver true brings them to the owner",
                 ToolSpec.schema("count!:integer", "deliver:boolean"),
@@ -150,7 +146,15 @@ public final class CompanionTools {
                 Tools.integer(arguments, "count", 64)));
         act(runtime, "ai_attack", "Hit the entity with this id when in reach; players are refused",
                 ToolSpec.schema("entity_id!:integer"), true,
-                (player, arguments) -> Interactions.attack(player, Tools.integer(arguments, "entity_id", -1)));
+                (player, arguments) -> {
+                    int id = Tools.integer(arguments, "entity_id", -1);
+                    Entity target = player.level().getEntity(id);
+                    if (target != null) {
+                        runtime.recorder().hunted(id,
+                                BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString());
+                    }
+                    return Interactions.attack(player, id);
+                });
         Tools.inWorld(runtime, "wait_for_request", "Wait for the next thing the owner asks with the /ia command. "
                 + "Call it again after each answer to keep serving the owner", ToolSpec.schema("wait_seconds:integer"),
                 false, Consent.COMPANION, (minecraft, arguments) -> runtime.requests()
@@ -159,7 +163,9 @@ public final class CompanionTools {
                         .thenCompose(text -> text.isEmpty()
                         ? Tools.done(ToolResult.ok("No request yet, call again"))
                         : onServer(minecraft, server -> {
-                            runtime.recorder().begin(text);
+                            ServerPlayer owner = Companion.owner(server);
+                            BlockPos at = owner == null ? BlockPos.ZERO : owner.blockPosition();
+                            runtime.recorder().begin(text, at.getX(), at.getY(), at.getZ());
                             return ToolResult.ok(text + brief(server, companion));
                         })));
         Tools.inWorld(runtime, "reply_request", "Answer the owner, shown only on their screen",
@@ -204,58 +210,6 @@ public final class CompanionTools {
     private static BlockPos position(JsonObject arguments) {
         return new BlockPos(Tools.integer(arguments, "x", 0), Tools.integer(arguments, "y", 0),
                 Tools.integer(arguments, "z", 0));
-    }
-
-    private static List<BuildTask.Placement> placements(JsonObject arguments) {
-        List<BuildTask.Placement> placements = new ArrayList<>();
-        if (arguments.has("fills")) {
-            for (JsonElement element : arguments.getAsJsonArray("fills")) {
-                fill(element.getAsJsonObject(), placements);
-            }
-        }
-        if (arguments.has("blocks")) {
-            for (JsonElement element : arguments.getAsJsonArray("blocks")) {
-                JsonObject block = element.getAsJsonObject();
-                Direction facing = block.has("facing")
-                        ? Direction.byName(block.get("facing").getAsString()) : null;
-                placements.removeIf(placement -> placement.pos().equals(position(block)));
-                placements.add(new BuildTask.Placement(position(block), Items.block(Tools.text(block, "block")),
-                        facing));
-            }
-        }
-        if (placements.isEmpty() || placements.size() > MAX_BLOCKS) {
-            throw new IllegalArgumentException("Give between 1 and " + MAX_BLOCKS + " blocks");
-        }
-        return placements;
-    }
-
-    private static void fill(JsonObject fill, List<BuildTask.Placement> placements) {
-        JsonArray from = fill.getAsJsonArray("from");
-        JsonArray to = fill.getAsJsonArray("to");
-        int[] low = new int[3];
-        int[] high = new int[3];
-        long volume = 1;
-        for (int axis = 0; axis < 3; axis++) {
-            low[axis] = Math.min(from.get(axis).getAsInt(), to.get(axis).getAsInt());
-            high[axis] = Math.max(from.get(axis).getAsInt(), to.get(axis).getAsInt());
-            volume *= high[axis] - low[axis] + 1L;
-        }
-        if (volume > MAX_BLOCKS) {
-            throw new IllegalArgumentException("A fill is limited to " + MAX_BLOCKS + " blocks");
-        }
-        boolean hollow = Tools.flag(fill, "hollow");
-        for (int x = low[0]; x <= high[0]; x++) {
-            for (int y = low[1]; y <= high[1]; y++) {
-                for (int z = low[2]; z <= high[2]; z++) {
-                    boolean shell = x == low[0] || x == high[0] || y == low[1] || y == high[1]
-                            || z == low[2] || z == high[2];
-                    if (shell || !hollow) {
-                        placements.add(new BuildTask.Placement(new BlockPos(x, y, z),
-                                Items.block(Tools.text(fill, "block")), null));
-                    }
-                }
-            }
-        }
     }
 
     private static String brief(MinecraftServer server, Companion companion) {

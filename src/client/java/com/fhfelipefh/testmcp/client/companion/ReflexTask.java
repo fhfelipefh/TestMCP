@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.google.gson.JsonParser;
+import com.google.gson.JsonObject;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.trigger.Phrases;
@@ -153,7 +155,8 @@ public class ReflexTask implements Task {
             y = place.y();
             z = place.z();
         }
-        return new Trigger.Step(step.action(), item, step.count(), x, y, z, step.message(), step.deliver());
+        return new Trigger.Step(step.action(), item, step.count(), x, y, z, step.message(), step.deliver(), "",
+                null, null, step.data());
     }
 
     private ToolResult run(AiPlayer player, Trigger.Step step) {
@@ -169,7 +172,7 @@ public class ReflexTask implements Task {
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
             case "take" -> withdraw(player, step);
-            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make" -> errand(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow" -> errand(player, step);
             case "use" -> click(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
@@ -195,10 +198,22 @@ public class ReflexTask implements Task {
                 case "breed" -> new BreedTask(step.item(), count(step));
                 case "fish" -> new FishTask(count(step));
                 case "make" -> new MakeTask(step.item(), Math.min(count(step), 256), memory);
+                case "build" -> build(player, step);
+                case "hunt" -> new HuntTask(step.item(), Math.min(count(step), 64));
+                case "follow" -> new TimedTask(new FollowTask(() -> owner(player)), Math.min(count(step), 590));
                 default -> new PortalTask();
             };
         }
         return errand.tick(player);
+    }
+
+    private static Task build(AiPlayer player, Trigger.Step step) {
+        ServerPlayer owner = owner(player);
+        BlockPos anchor = owner == null ? player.blockPosition() : owner.blockPosition();
+        JsonObject data = JsonParser.parseString(step.data()).getAsJsonObject();
+        return new BuildTask(Blueprint.placements(data).stream().map(placement -> new BuildTask.Placement(
+                placement.pos().offset(anchor), placement.block(), placement.facing())).toList(),
+                data.has("replace") && data.get("replace").getAsBoolean());
     }
 
     private static ServerPlayer owner(AiPlayer player) {

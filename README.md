@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.17.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.17.0/testmcp-0.17.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.18.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.18.0/testmcp-0.18.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -166,6 +166,11 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - `/ia fabrique uma picareta de ferro`: a IA pega nos baús, corta árvores, minera, funde e fabrica o que faltar. Ferramenta: `ai_make`; nas rotinas, a ação `make`.
 - `/ia craft iron_pickaxe`: the AI takes from chests, chops, mines, smelts and crafts whatever is missing. Tool: `ai_make`; in routines, the `make` action.
+
+### Gravação completa / Full recording
+
+- `/ia salvar` agora guarda também construir (relativo a onde você está), atacar (vira `hunt`) e seguir.
+- `/ia save` now also keeps building (relative to where you stand), attacking (as `hunt`) and following.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

@@ -2,8 +2,10 @@ package com.fhfelipefh.testmcp.trigger;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -11,15 +13,23 @@ import java.util.Set;
 
 public class Recorder {
 
-    private static final Set<String> UNSUPPORTED = Set.of("ai_build", "ai_attack", "ai_follow");
+    private static final int FOLLOW_SECONDS = 60;
     private static final int MAX_NAME = 32;
 
     private final List<JsonObject> steps = new ArrayList<>();
+    private final Set<Integer> hunted = new HashSet<>();
     private String request = "";
+    private int[] origin = new int[3];
     private int skipped;
     private boolean open;
 
     public synchronized void begin(String text) {
+        begin(text, 0, 0, 0);
+    }
+
+    public synchronized void begin(String text, int x, int y, int z) {
+        origin = new int[]{x, y, z};
+        hunted.clear();
         steps.clear();
         skipped = 0;
         request = text;
@@ -33,11 +43,13 @@ public class Recorder {
         if (!open) {
             return;
         }
-        if (UNSUPPORTED.contains(tool)) {
-            skipped++;
-            return;
-        }
         switch (tool) {
+            case "ai_build" -> build(arguments);
+            case "ai_follow" -> {
+                JsonObject follow = new JsonObject();
+                follow.addProperty("count", FOLLOW_SECONDS);
+                add("follow", follow);
+            }
             case "ai_goto" -> add("goto", arguments);
             case "ai_fell" -> add("fell", arguments);
             case "ai_mine" -> rename("mine", arguments, "block");
@@ -75,6 +87,47 @@ public class Recorder {
             default -> {
             }
         }
+    }
+
+    public synchronized void hunted(int entity, String type) {
+        if (!open || !hunted.add(entity)) {
+            return;
+        }
+        for (JsonObject step : steps) {
+            if (step.get("action").getAsString().equals("hunt") && step.get("item").getAsString().equals(type)) {
+                step.addProperty("count", step.get("count").getAsInt() + 1);
+                return;
+            }
+        }
+        JsonObject hunt = new JsonObject();
+        hunt.addProperty("item", type);
+        hunt.addProperty("count", 1);
+        add("hunt", hunt);
+    }
+
+    private void build(JsonObject arguments) {
+        JsonObject data = arguments.deepCopy();
+        if (data.has("blocks")) {
+            data.getAsJsonArray("blocks").forEach(element -> {
+                JsonObject block = element.getAsJsonObject();
+                block.addProperty("x", block.get("x").getAsInt() - origin[0]);
+                block.addProperty("y", block.get("y").getAsInt() - origin[1]);
+                block.addProperty("z", block.get("z").getAsInt() - origin[2]);
+            });
+        }
+        if (data.has("fills")) {
+            data.getAsJsonArray("fills").forEach(element -> {
+                for (String corner : List.of("from", "to")) {
+                    JsonArray values = element.getAsJsonObject().getAsJsonArray(corner);
+                    for (int axis = 0; axis < 3; axis++) {
+                        values.set(axis, new JsonPrimitive(values.get(axis).getAsInt() - origin[axis]));
+                    }
+                }
+            });
+        }
+        JsonObject step = new JsonObject();
+        step.addProperty("data", data.toString());
+        add("build", step);
     }
 
     public synchronized int skipped() {

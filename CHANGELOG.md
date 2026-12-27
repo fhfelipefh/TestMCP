@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.18.0] - 2026-12-26
+
+### Added
+- Recorded routines keep building (relative to where you stand), attacking (as `hunt`) and following. New routine actions `build`, `hunt` and `follow`.
+
 ## [0.17.0] - 2026-12-26
 
 ### Added

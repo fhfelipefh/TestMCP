@@ -67,6 +67,10 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 `/ia craft iron_pickaxe` or the `ai_make` tool gets an item however possible: inventory, chests, chopping, mining, smelting and crafting. No AI planning and no tokens.
 
+## Full routine recording
+
+Saved routines also keep building (relative to where you stand), hunting a kind of mob and following you.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

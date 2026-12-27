@@ -17,16 +17,18 @@ public final class TriggerParser {
     public static final String HOSTILE = "hostile";
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
             "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take", "farm", "breed", "fish",
-            "break", "use", "make");
+            "break", "use", "make",
+            "build", "hunt", "follow");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below");
     private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit", "mine", "collect",
-            "craft", "fill_bucket", "take", "breed", "make");
+            "craft", "fill_bucket", "take", "breed", "make", "hunt");
     private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit", "take", "break", "use");
     private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
     private static final int MAX_STEPS = 20;
     private static final int MAX_MESSAGE = 200;
+    private static final int MAX_DATA = 20000;
 
     private TriggerParser() {
     }
@@ -82,13 +84,16 @@ public final class TriggerParser {
         require(!action.equals("say") || !message.isEmpty(), "say needs message");
         boolean spoken = json.has("count") && json.get("count").getAsString().equals(Phrases.NUMBER);
         int fallback = action.equals("fell") || action.equals("mine") || action.equals("collect")
-                || action.equals("craft") || action.equals("breed") || action.equals("fish") || action.equals("make") ? 1 : 2304;
+                || action.equals("craft") || action.equals("breed") || action.equals("fish") || action.equals("make") || action.equals("hunt") ? 1
+                : action.equals("follow") ? 60 : 2304;
+        String data = text(json, "data", "");
+        require(!action.equals("build") || !data.isEmpty() && data.length() <= MAX_DATA, "build needs data");
         return new Trigger.Step(action, item, spoken ? 0 : Math.clamp(number(json, "count", fallback), 1, 2304),
                 number(json, "x", 0),
                 number(json, "y", 0), number(json, "z", 0),
                 message.substring(0, Math.min(message.length(), MAX_MESSAGE)),
                 json.has("deliver") && json.get("deliver").getAsBoolean(),
-                place.equals(Phrases.PLACE) ? place : Phrases.normalize(place), guard(json, "if"), guard(json, "while"));
+                place.equals(Phrases.PLACE) ? place : Phrases.normalize(place), guard(json, "if"), guard(json, "while"), data);
     }
 
     private static Trigger.Condition guard(JsonObject step, String key) {
