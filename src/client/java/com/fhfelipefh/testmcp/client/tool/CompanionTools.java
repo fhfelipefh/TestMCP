@@ -1,5 +1,14 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Direction;
+import java.util.Locale;
+import com.google.gson.JsonElement;
+import com.fhfelipefh.testmcp.client.companion.OnceTask;
+import com.fhfelipefh.testmcp.client.companion.Menus;
+import com.fhfelipefh.testmcp.client.companion.HoldTask;
+import com.fhfelipefh.testmcp.client.companion.Hands;
 import com.fhfelipefh.testmcp.client.companion.Blueprint;
 import com.fhfelipefh.testmcp.client.companion.FishTask;
 import com.fhfelipefh.testmcp.client.companion.BreedTask;
@@ -133,11 +142,27 @@ public final class CompanionTools {
                 ToolSpec.schema("item!:string", "count:integer"), true,
                 (player, arguments) -> Interactions.give(player, Companion.owner(player.level().getServer()),
                         Items.item(Tools.text(arguments, "item")), Tools.integer(arguments, "count", 1)));
-        act(runtime, "ai_use", "Right click the block at x y z, or use the held item in the air without x y z. "
-                + "item picks what to hold", ToolSpec.schema("x:integer", "y:integer", "z:integer", "item:string"),
-                true, (player, arguments) -> Interactions.use(player,
-                        arguments.has("x") ? position(arguments) : null,
-                        arguments.has("item") ? Items.item(Tools.text(arguments, "item")) : null));
+        task(runtime, "ai_use", "Right click like a player with any item. x y z uses it on a block, on the "
+                + "face given (up, down, north, south, east, west); entity_id uses it on an entity, such as a "
+                + "villager, animal, boat or minecart; neither uses it in the air. sneak crouches. hold_ticks keeps "
+                + "the button pressed, for bows, food, potions, shields, tridents and spyglasses, aiming at x y z or "
+                + "the entity. item picks what to hold", ToolSpec.schema("x:integer", "y:integer", "z:integer",
+                "item:string", "face:string", "entity_id:integer", "sneak:boolean", "hold_ticks:integer"),
+                arguments -> new OnceTask(player -> use(player, arguments), arguments.has("hold_ticks")
+                        ? held(arguments) : null));
+        act(runtime, "ai_menu", "Work any screen: villager trades, anvil, enchanting table, stonecutter, loom, "
+                + "smithing, brewing, furnace, hopper, or your own inventory to equip armor and the off hand. action "
+                + "is open (x y z or entity_id), read, click (slot, button, mode pickup, quick_move, swap, throw, "
+                + "clone or pickup_all), button (button, for enchanting and stonecutter choices), trade (button is "
+                + "the trade number), rename (text, at an anvil) or close", ToolSpec.schema("action!:string",
+                "x:integer", "y:integer", "z:integer", "entity_id:integer", "slot:integer", "button:integer",
+                "mode:string", "text:string"), true, CompanionTools::menu);
+        act(runtime, "ai_sign", "Write on the sign at x y z, up to 4 lines", ToolSpec.schema("x!:integer",
+                "y!:integer", "z!:integer", "lines!:array"), true, (player, arguments) -> Hands.sign(player,
+                position(arguments), arguments.getAsJsonArray("lines").asList().stream()
+                        .map(JsonElement::getAsString).toList()));
+        act(runtime, "ai_leave", "Get off what you are riding, or get out of bed", ToolSpec.schema(), true,
+                (player, arguments) -> Hands.leave(player));
         act(runtime, "ai_container", "Read the chest or machine at x y z, or move item between it and your inventory "
                 + "with mode take or put", ToolSpec.schema("x!:integer", "y!:integer", "z!:integer", "mode:string",
                 "item:string", "count:integer"), true, (player, arguments) -> Interactions.container(player,
@@ -205,6 +230,51 @@ public final class CompanionTools {
         }
         Supplier<T> call = () -> body.apply(server);
         return CompletableFuture.supplyAsync(call, server);
+    }
+
+    private static Direction face(JsonObject arguments) {
+        return arguments.has("face") ? Direction.valueOf(Tools.text(arguments, "face").toUpperCase(Locale.ROOT))
+                : Direction.UP;
+    }
+
+    private static Item chosen(JsonObject arguments) {
+        return arguments.has("item") ? Items.item(Tools.text(arguments, "item")) : null;
+    }
+
+    private static ToolResult use(AiPlayer player, JsonObject arguments) {
+        boolean sneak = Tools.flag(arguments, "sneak");
+        if (arguments.has("entity_id")) {
+            return Hands.useEntity(player, Tools.integer(arguments, "entity_id", -1), sneak, chosen(arguments));
+        }
+        return arguments.has("x")
+                ? Hands.useBlock(player, position(arguments), face(arguments), sneak, chosen(arguments))
+                : Interactions.use(player, null, chosen(arguments));
+    }
+
+    private static Function<AiPlayer, Task> held(JsonObject arguments) {
+        int ticks = Math.clamp(Tools.integer(arguments, "hold_ticks", 1), 1, 1200);
+        return player -> {
+            Entity target = arguments.has("entity_id")
+                    ? player.level().getEntity(Tools.integer(arguments, "entity_id", -1)) : null;
+            Vec3 aim = target != null ? target.getBoundingBox().getCenter()
+                    : arguments.has("x") ? Vec3.atCenterOf(position(arguments)) : null;
+            return new HoldTask(chosen(arguments), aim, ticks);
+        };
+    }
+
+    private static ToolResult menu(AiPlayer player, JsonObject arguments) {
+        int button = Tools.integer(arguments, "button", 0);
+        return switch (Tools.text(arguments, "action")) {
+            case "open" -> use(player, arguments);
+            case "read" -> Menus.read(player);
+            case "click" -> Menus.click(player, Tools.integer(arguments, "slot", -1), button,
+                    arguments.has("mode") ? Tools.text(arguments, "mode") : "");
+            case "button" -> Menus.button(player, button);
+            case "trade" -> Menus.trade(player, button);
+            case "rename" -> Menus.rename(player, Tools.text(arguments, "text"));
+            case "close" -> Menus.close(player);
+            default -> ToolResult.fail("Unknown action");
+        };
     }
 
     private static BlockPos position(JsonObject arguments) {

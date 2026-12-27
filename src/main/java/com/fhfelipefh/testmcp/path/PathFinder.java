@@ -62,7 +62,9 @@ public final class PathFinder {
 
     public static boolean standable(Terrain terrain, Cell cell) {
         return passable(terrain, cell)
-                && (terrain.floor(cell.x(), cell.y() - 1, cell.z()) || terrain.water(cell.x(), cell.y(), cell.z()));
+                && (terrain.floor(cell.x(), cell.y() - 1, cell.z()) || terrain.water(cell.x(), cell.y(), cell.z())
+                || terrain.climbable(cell.x(), cell.y(), cell.z())
+                || terrain.climbable(cell.x(), cell.y() - 1, cell.z()));
     }
 
     private static boolean passable(Terrain terrain, Cell cell) {
@@ -109,6 +111,12 @@ public final class PathFinder {
         }
         if (terrain.water(below.x(), below.y(), below.z())) {
             steps.add(new Step(below, 2.0));
+        }
+        if (terrain.climbable(cell.x(), cell.y(), cell.z()) && passable(terrain, above)) {
+            steps.add(new Step(above, 1.5));
+        }
+        if (terrain.climbable(below.x(), below.y(), below.z()) && passable(terrain, below)) {
+            steps.add(new Step(below, 1.5));
         }
         return steps;
     }

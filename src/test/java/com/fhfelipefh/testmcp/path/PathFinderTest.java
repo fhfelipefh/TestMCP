@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PathFinderTest {
 
     private final Set<Cell> blocks = new HashSet<>();
+    private final Set<Cell> ladders = new HashSet<>();
 
     private final Terrain terrain = new Terrain() {
         @Override
@@ -27,6 +28,11 @@ class PathFinderTest {
         @Override
         public boolean water(int x, int y, int z) {
             return false;
+        }
+
+        @Override
+        public boolean climbable(int x, int y, int z) {
+            return ladders.contains(new Cell(x, y, z));
         }
     };
 
@@ -44,6 +50,18 @@ class PathFinderTest {
         assertTrue(path.reached());
         assertTrue(path.cells().stream().noneMatch(blocks::contains));
         assertTrue(path.cells().stream().anyMatch(cell -> Math.abs(cell.z()) > 3));
+    }
+
+    @Test
+    void climbsALadderUpAndDown() {
+        for (int y = 1; y <= 6; y++) {
+            blocks.add(new Cell(2, y, 0));
+            ladders.add(new Cell(1, y, 0));
+        }
+        PathFinder.Path up = walk(new Cell(0, 1, 0), new Cell(2, 7, 0));
+        assertTrue(up.reached());
+        assertTrue(up.cells().contains(new Cell(1, 4, 0)));
+        assertTrue(walk(new Cell(2, 7, 0), new Cell(0, 1, 0)).reached());
     }
 
     @Test

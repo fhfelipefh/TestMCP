@@ -7,4 +7,8 @@ public interface Terrain {
     boolean floor(int x, int y, int z);
 
     boolean water(int x, int y, int z);
+
+    default boolean climbable(int x, int y, int z) {
+        return false;
+    }
 }

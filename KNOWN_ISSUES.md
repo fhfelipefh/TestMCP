@@ -21,14 +21,21 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 
 - [x] Porta de pistão pequena (alavanca, pó, repetidor, dois pistões aderentes) copiada e funcionando, em criativo e sobrevivência.
 - [x] Pó de redstone em "ponto" era copiado como "cruz".
-- [ ] Circuitos grandes (portas maiores, computadores) seguem sem teste.
+- [x] Circuito de 31x7 (63 blocos: repetidores, comparador, observador, tochas, pistões) copiado com estado idêntico, ligado e desligado.
+- [ ] Portas de pistão grandes e computadores seguem sem teste.
 - [ ] Ela não coloca bloco onde o jogador está parado, e o aviso diz só "no support or not placeable".
 - [x] Topo de telhado alto: ela faz uma ponte de terra a partir do andaime (casa de 441 de 441 em sobrevivência).
 - [x] Defende-se de monstros próximos enquanto constrói (testado com um zumbi; creeper não testado; ignora mobs neutros).
 - [x] Recolhe a bancada que usou.
 - [x] Não fica mais presa tentando consertar uma porta que só precisava de um clique.
 - [ ] Fora de uma obra ela só se defende se houver gatilho para isso.
-- [ ] Ela não sobe nem desce escadas de mão; pode ter dificuldade para sair de um andar alto.
+- [x] Sobe e desce escadas de mão.
+
+## Interações
+
+- [x] Testados: escadas, placa, tosquia, ordenha, troca com aldeão, cortador de pedra, armadura, arco, comida, barco, balde e cama.
+- [ ] Não testados: bigorna, encantamento, suporte de poções, tear, mesa de ferraria, escudo, tridente, besta, pincel, luneta, cipós e andaimes.
+- [ ] Não faz: dirigir barco, cavalo ou carrinho; voar com élitros; escrever em livros; escolher efeito do sinalizador; editar blocos de comando.
 
 ## Não testado no jogo
 

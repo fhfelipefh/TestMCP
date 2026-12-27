@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.35.0] - 2026-12-27
+
+### Added
+- Ladders, and using any item, entity or screen: `ai_menu`, `ai_sign`, `ai_leave`, and a fuller `ai_use`.
+
 ## [0.34.0] - 2026-12-27
 
 ### Fixed

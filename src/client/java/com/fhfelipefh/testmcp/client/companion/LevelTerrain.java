@@ -33,7 +33,7 @@ public record LevelTerrain(Level level) implements Terrain {
                 return false;
             }
         }
-        if (state.is(BlockTags.WOODEN_DOORS)) {
+        if (state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.CLIMBABLE)) {
             return true;
         }
         VoxelShape shape = state.getCollisionShape(level, pos);
@@ -58,6 +58,11 @@ public record LevelTerrain(Level level) implements Terrain {
         BlockPos pos = new BlockPos(x, y, z);
         VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
         return !shape.isEmpty() && shape.bounds().maxY <= 1.0;
+    }
+
+    @Override
+    public boolean climbable(int x, int y, int z) {
+        return level.getBlockState(new BlockPos(x, y, z)).is(BlockTags.CLIMBABLE);
     }
 
     @Override

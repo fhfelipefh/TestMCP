@@ -46,7 +46,7 @@ public class Walker {
     }
 
     public State tick(AiPlayer player) {
-        if (goal.test(cell(player)) && (player.onGround() || player.isInWater())) {
+        if (goal.test(cell(player)) && (player.onGround() || player.isInWater() || player.onClimbable())) {
             halt(player);
             return State.ARRIVED;
         }
@@ -73,7 +73,8 @@ public class Walker {
         double dz = next.z() + 0.5 - player.getZ();
         double horizontal = Math.hypot(dx, dz);
         double rise = next.y() - player.getY();
-        if (horizontal < 0.35 && Math.abs(rise) < 1.1) {
+        boolean ladder = player.onClimbable();
+        if (horizontal < 0.35 && Math.abs(rise) < (ladder ? 0.3 : 1.1)) {
             index++;
             stalled = 0;
             best = Double.MAX_VALUE;
@@ -91,12 +92,12 @@ public class Walker {
         player.setYRot(yaw);
         player.setYHeadRot(yaw);
         player.setXRot(0);
-        player.zza = 1.0F;
+        player.zza = ladder && horizontal < 0.2 ? 0.0F : ladder ? 0.4F : 1.0F;
         player.xxa = 0.0F;
         player.setSprinting(player.level().dimension() != Level.NETHER && path.size() - index > 6);
-        player.setJumping(player.isInWater() && rise > -0.5
+        player.setJumping(ladder && rise > 0.1 || player.isInWater() && rise > -0.5
                 || rise > 0.6 && horizontal < 1.4
-                || player.horizontalCollision && player.onGround());
+                || !ladder && player.horizontalCollision && player.onGround());
     }
 
     private static void openDoor(AiPlayer player, BlockPos pos) {
