@@ -79,6 +79,10 @@ Saved routines also keep building (relative to where you stand), hunting a kind 
 
 `/ia store everything` or `ai_store` sorts what your companion carries into the chests that already hold each item, using what it has seen in chests.
 
+## Schedules
+
+Run a saved routine at a time of the game day or on an interval: `/ia every morning <routine>`, `/ia every 10 minutes store everything`.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

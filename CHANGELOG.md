@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.21.0] - 2026-12-26
+
+### Added
+- Schedules: `at_time` and `every_minutes` conditions. `/ia every morning <routine>` or `/ia every 10 minutes store everything`.
+
 ## [0.20.0] - 2026-12-26
 
 ### Added

@@ -28,7 +28,8 @@ public final class TriggerTools {
         TriggerEngine engine = runtime.companion().triggers();
         Tools.inWorld(runtime, "ai_trigger_set", "Save a reflex or routine that runs without you and costs no "
                 + "tokens. when {type, target?, radius?, value?, around? self|owner, phrases?}, types "
-                + TriggerParser.CONDITIONS + ". command runs when the owner types a phrase after /ia; {n} in a phrase "
+                + TriggerParser.CONDITIONS + ". at_time runs daily at game hour value (6 is dawn), "
+                + "every_minutes every value minutes. command runs when the owner types a phrase after /ia; {n} in a phrase "
                 + "is a number, used by steps with count \"{n}\". do is a list of {action, item?, count?, x?, y?, z?, "
                 + "message?, deliver?}, actions " + TriggerParser.ACTIONS + ". mine and collect take the block in item, "
                 + "fill_bucket takes lava or water. Phrases may also use {item} and {place}, used by item \"{item}\" and "

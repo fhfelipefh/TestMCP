@@ -56,5 +56,6 @@
   "testmcp.learn.started": "[TestMCP] Watching you. Do \"%s\", then type /ia done",
   "testmcp.learn.saving": "[TestMCP] Saving what I saw",
   "testmcp.learn.saved": "[TestMCP] Learned \"%s\" in %s steps",
-  "testmcp.learn.cancelled": "[TestMCP] Stopped watching"
+  "testmcp.learn.cancelled": "[TestMCP] Stopped watching",
+  "testmcp.schedule.saved": "[TestMCP] Scheduled: %s. Remove with /testmcp triggers and /testmcp untrigger"
 }

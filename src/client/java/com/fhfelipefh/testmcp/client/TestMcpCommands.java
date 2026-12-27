@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.trigger.Schedule;
 import net.minecraft.server.level.ServerPlayer;
 import com.fhfelipefh.testmcp.client.companion.Companion;
 import com.fhfelipefh.testmcp.client.companion.Items;
@@ -274,6 +275,10 @@ final class TestMcpCommands {
             runtime.teacher().cancel();
             return Component.translatable("testmcp.learn.cancelled");
         }
+        Optional<Schedule.Request> timed = local ? Schedule.parse(word) : Optional.empty();
+        if (timed.isPresent() && schedule(runtime, server, timed.get())) {
+            return Component.translatable("testmcp.schedule.saved", timed.get().task());
+        }
         Matcher asked = WHERE.matcher(word);
         if (local && asked.matches()) {
             List<String> found = runtime.chests().find(server.getWorldData().getLevelName(), asked.group(1));
@@ -306,6 +311,23 @@ final class TestMcpCommands {
         suggested = match.get();
         suggestedRequest = text;
         return Component.translatable("testmcp.routine.suggest", match.get().phrase());
+    }
+
+    private static boolean schedule(TestMcpRuntime runtime, IntegratedServer server, Schedule.Request request) {
+        String world = server.getWorldData().getLevelName();
+        TriggerStore store = runtime.companion().triggers().store();
+        List<Trigger.Step> steps = STORE.contains(request.task())
+                ? List.of(new Trigger.Step("store", "", 1, 0, 0, 0, "", false))
+                : store.command(world, request.task()).filter(TriggerStore.Match::exact)
+                .map(match -> match.trigger().actions()).orElse(List.of());
+        if (steps.isEmpty()) {
+            return false;
+        }
+        String name = (request.type() + "_" + request.value() + "_" + request.task()).replace(' ', '_')
+                .replaceAll("[^a-z0-9_-]", "");
+        store.put(world, new Trigger(name.substring(0, Math.min(name.length(), 32)),
+                new Trigger.Condition(request.type(), "", 16, request.value(), "self"), steps, 0, 5));
+        return true;
     }
 
     private static void learned(TestMcpRuntime runtime, IntegratedServer server) {

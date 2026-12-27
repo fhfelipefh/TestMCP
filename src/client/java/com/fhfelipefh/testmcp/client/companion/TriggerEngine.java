@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.Schedule;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import java.nio.file.Path;
 import com.fhfelipefh.testmcp.trigger.RoutineFile;
@@ -65,6 +66,7 @@ public class TriggerEngine {
     private final Deque<ReflexTask> suspended = new ArrayDeque<>();
     private final Deque<ReflexTask> asked = new ArrayDeque<>();
     private int localRuns;
+    private final Schedule schedule = new Schedule();
     private long localSteps;
     private Consumer<String> failures = message -> {
     };
@@ -118,6 +120,13 @@ public class TriggerEngine {
         return task.outcome();
     }
 
+    private void queue(Trigger trigger) {
+        if (asked.size() < QUEUE_LIMIT) {
+            asked.add(new ReflexTask(trigger, null, Phrases.Slots.NONE, places, memory));
+            localRuns++;
+        }
+    }
+
     void cancel(AiPlayer player) {
         boolean stopped = reflex != null;
         List<ReflexTask> dropped = new ArrayList<>(suspended);
@@ -163,6 +172,7 @@ public class TriggerEngine {
         asked.removeIf(task -> task.trigger().name().equals(name));
         stats.remove(name);
         blockedUntil.remove(name);
+        schedule.forget(name);
     }
 
     private static int priority(Trigger trigger) {
@@ -223,6 +233,12 @@ public class TriggerEngine {
             }
             boolean visual = trigger.when().type().equals(TriggerParser.ENTITY_VISIBLE);
             Entity seen = visual ? visible(player, trigger.when()) : null;
+            if (Schedule.timed(trigger.when())) {
+                if (schedule.due(trigger.name(), trigger.when(), player.level().getOverworldClockTime(), now)) {
+                    queue(trigger);
+                }
+                continue;
+            }
             if (visual ? seen != null : situation.matches(trigger.when())) {
                 if (reflex != null) {
                     suspended.push(reflex);

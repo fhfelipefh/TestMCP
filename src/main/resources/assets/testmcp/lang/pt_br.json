@@ -56,5 +56,6 @@
   "testmcp.learn.started": "[TestMCP] Estou observando. Faça \"%s\" e digite /ia pronto",
   "testmcp.learn.saving": "[TestMCP] Salvando o que vi",
   "testmcp.learn.saved": "[TestMCP] Aprendi \"%s\" em %s passos",
-  "testmcp.learn.cancelled": "[TestMCP] Parei de observar"
+  "testmcp.learn.cancelled": "[TestMCP] Parei de observar",
+  "testmcp.schedule.saved": "[TestMCP] Agendado: %s. Remova com /testmcp triggers e /testmcp untrigger"
 }

@@ -13,7 +13,8 @@ public final class TriggerParser {
     public static final String ENTITY_VISIBLE = "entity_visible";
     public static final String COMMAND = "command";
     public static final Set<String> CONDITIONS = Set.of(ENTITY_VISIBLE, "health_below", "food_below", "item_below",
-            "inventory_full", "night", "owner_far", "owner_health_below", "owner_hurt", COMMAND);
+            "inventory_full", "night", "owner_far", "owner_health_below", "owner_hurt", COMMAND,
+            Schedule.AT_TIME, Schedule.EVERY);
     public static final String HOSTILE = "hostile";
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
             "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take", "farm", "breed", "fish",
@@ -21,7 +22,7 @@ public final class TriggerParser {
             "build", "hunt", "follow", "store");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
-            "owner_health_below");
+            "owner_health_below", Schedule.AT_TIME, Schedule.EVERY);
     private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit", "mine", "collect",
             "craft", "fill_bucket", "take", "breed", "make", "hunt");
     private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit", "take", "break", "use");
@@ -101,7 +102,7 @@ public final class TriggerParser {
             return null;
         }
         Trigger.Condition condition = condition(step.getAsJsonObject(key));
-        require(!Set.of(ENTITY_VISIBLE, COMMAND, "owner_hurt").contains(condition.type()),
+        require(!Set.of(ENTITY_VISIBLE, COMMAND, "owner_hurt").contains(condition.type()) && !Schedule.timed(condition),
                 key + " only accepts state conditions");
         return condition;
     }
