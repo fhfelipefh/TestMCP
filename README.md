@@ -211,7 +211,7 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Os arquivos da pasta `schematics` do Litematica também são lidos. / Files in the Litematica `schematics` folder are read too.
 
 - Copiar uma construção: fique ao lado da sua casa e diga `/ia gere um schematic da minha casa e reconstrua igual nas coordenadas 100,-60,200`. As coordenadas são o centro da camada mais baixa. Blocos de terreno (terra, pedra, areia) e árvores não são copiados.
-- Copy a building: stand next to your house and type `/ia make a schematic of my house and rebuild the same at 100,-60,200`. Terrain and trees are not copied.
+- Copy a building (`ai_blueprint_capture`): stand next to your house and type `/ia make a schematic of my house and rebuild the same at 100,-60,200`. Terrain and trees are not copied.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`
