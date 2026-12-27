@@ -120,7 +120,7 @@ final class TestMcpCommands {
                         .then(literal("tokens").executes(context -> {
                             context.getSource().sendFeedback(Component.translatable("testmcp.tokens",
                                     runtime.session().tokens(), runtime.session().calls(),
-                                    runtime.companion().triggers().localRuns()));
+                                    runtime.companion().triggers().localRuns(), runtime.savedTokens()));
                             return 1;
                         }))
                         .then(literal("untrigger").then(argument("name", StringArgumentType.word()).executes(context -> {
@@ -131,6 +131,18 @@ final class TestMcpCommands {
                                         triggers.store().remove(world, name)
                                                 ? "testmcp.trigger.removed" : "testmcp.trigger.missing"));
                             }, runtime);
+                            return 1;
+                        })))
+                        .then(literal("export").then(argument("file", StringArgumentType.word()).executes(context -> {
+                            String file = StringArgumentType.getString(context, "file");
+                            share(runtime, context.getSource(), (triggers, world, player) ->
+                                    triggers.export(world, runtime.routineFiles(), file, ""));
+                            return 1;
+                        })))
+                        .then(literal("import").then(argument("file", StringArgumentType.word()).executes(context -> {
+                            String file = StringArgumentType.getString(context, "file");
+                            share(runtime, context.getSource(), (triggers, world, player) ->
+                                    triggers.load(world, runtime.routineFiles(), file, player));
                             return 1;
                         })))
                         .then(literal("scenarios").executes(context -> {
@@ -185,6 +197,20 @@ final class TestMcpCommands {
             source.sendError(Component.literal(exception.getMessage()));
         }
         return 1;
+    }
+
+    private interface Sharing {
+        String apply(TriggerEngine triggers, String world, AiPlayer player);
+    }
+
+    private static void share(TestMcpRuntime runtime, FabricClientCommandSource source, Sharing sharing) {
+        onTriggers((triggers, world, player) -> {
+            try {
+                source.sendFeedback(Component.literal("[TestMCP] " + sharing.apply(triggers, world, player)));
+            } catch (IllegalArgumentException | IllegalStateException exception) {
+                source.sendError(Component.literal(exception.getMessage()));
+            }
+        }, runtime);
     }
 
     private interface TriggerAction {

@@ -93,6 +93,17 @@ public final class TriggerTools {
                             Tools.text(arguments, "item"));
                     return ToolResult.ok(found.isEmpty() ? "Not seen in any chest" : String.join("; ", found));
                 }));
+        Tools.inWorld(runtime, "ai_trigger_export", "Write routines of this world to a shareable file in "
+                + "config/testmcp/routines. name exports one routine, otherwise all",
+                ToolSpec.schema("file!:string", "name:string"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok("Exported to "
+                        + engine.export(server.getWorldData().getLevelName(), runtime.routineFiles(),
+                        Tools.text(arguments, "file"), arguments.has("name") ? Tools.text(arguments, "name") : ""))));
+        Tools.inWorld(runtime, "ai_trigger_import", "Load the routines of a file in config/testmcp/routines into "
+                + "this world. Same names are replaced", ToolSpec.schema("file!:string"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> ToolResult.ok(
+                        engine.load(server.getWorldData().getLevelName(), runtime.routineFiles(),
+                                Tools.text(arguments, "file"), runtime.companion().player()))));
         Tools.inWorld(runtime, "ai_trigger_remove", "Delete a trigger of this world", ToolSpec.schema("name!:string"),
                 true, Consent.COMPANION, (minecraft, arguments) -> {
                     String name = Tools.text(arguments, "name");

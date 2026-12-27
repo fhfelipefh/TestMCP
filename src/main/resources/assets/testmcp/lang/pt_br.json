@@ -39,7 +39,7 @@
   "testmcp.trigger.none": "[TestMCP] Nenhum gatilho neste mundo",
   "testmcp.trigger.line": "[TestMCP] %s: quando %s %s, disparou %s vezes",
   "testmcp.routine.started": "[TestMCP] Executando sua rotina salva",
-  "testmcp.tokens": "[TestMCP] A IA usou cerca de %s tokens em %s chamadas; %s rotinas rodaram sem IA",
+  "testmcp.tokens": "[TestMCP] A IA usou cerca de %s tokens em %s chamadas; %s rotinas rodaram sem IA, cerca de %s tokens economizados",
   "testmcp.routine.saved": "[TestMCP] Rotina salva para \"%s\": %s passos, %s não graváveis",
   "testmcp.routine.nothing": "[TestMCP] Ainda não há nada para salvar",
   "testmcp.routine.suggest": "[TestMCP] Você quis dizer \"%s\"? Digite /ia sim ou /ia nao",
@@ -51,5 +51,6 @@
   "testmcp.panel.delete": "Apagar",
   "testmcp.panel.next": "Próxima página",
   "testmcp.panel.instincts": "Instintos: %s",
-  "testmcp.recipes.generated": "[TestMCP] Cenário de receitas criado: %s. Rode com /testmcp run"
+  "testmcp.recipes.generated": "[TestMCP] Cenário de receitas criado: %s. Rode com /testmcp run",
+  "testmcp.panel.saved": "Cerca de %s tokens economizados"
 }

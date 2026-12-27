@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.nio.file.Path;
+import com.fhfelipefh.testmcp.trigger.RoutineFile;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.trigger.Phrases;
 import java.util.stream.Stream;
@@ -62,6 +64,7 @@ public class TriggerEngine {
     private final Deque<ReflexTask> suspended = new ArrayDeque<>();
     private final Deque<ReflexTask> asked = new ArrayDeque<>();
     private int localRuns;
+    private long localSteps;
     private Consumer<String> failures = message -> {
     };
     private float ownerHealth = -1;
@@ -125,6 +128,27 @@ public class TriggerEngine {
         if (stopped && player != null) {
             Walker.halt(player);
         }
+    }
+
+    public String export(String world, Path directory, String file, String only) {
+        return RoutineFile.write(directory, file, store.forWorld(world).stream()
+                .filter(trigger -> only.isEmpty() || trigger.name().equals(only)).toList()).getFileName().toString();
+    }
+
+    public String load(String world, Path directory, String file, AiPlayer player) {
+        List<Trigger> loaded = RoutineFile.read(directory, file);
+        loaded.forEach(trigger -> {
+            forget(trigger.name(), player);
+            store.put(world, trigger);
+        });
+        List<String> missing = RoutineFile.places(loaded).stream()
+                .filter(place -> !places.forWorld(world).containsKey(place)).toList();
+        return loaded.size() + " routines loaded" + (missing.isEmpty() ? ""
+                : ", missing places: " + String.join(", ", missing));
+    }
+
+    public long savedTokens(long perCall) {
+        return localSteps * perCall;
     }
 
     public void forget(String name, AiPlayer player) {
@@ -210,6 +234,9 @@ public class TriggerEngine {
         Stats entry = stats.computeIfAbsent(trigger.name(), ignored -> new Stats());
         entry.last = result.text();
         int cooldown = trigger.cooldownSeconds();
+        if (!result.error()) {
+            localSteps += trigger.actions().size();
+        }
         if (result.error()) {
             entry.failed++;
             cooldown = Math.max(cooldown, FAILURE_COOLDOWN_SECONDS);

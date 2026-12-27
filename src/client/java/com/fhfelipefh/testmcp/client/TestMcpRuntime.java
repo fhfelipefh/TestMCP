@@ -282,6 +282,15 @@ public final class TestMcpRuntime {
         return scenarios;
     }
 
+    public Path routineFiles() {
+        return configDirectory().resolve("routines");
+    }
+
+    public long savedTokens() {
+        long calls = session().calls();
+        return companion().triggers().savedTokens(calls == 0 ? 400 : Math.max(1, session().tokens() / calls));
+    }
+
     public Path configDirectory() {
         return configDirectory;
     }

@@ -86,6 +86,8 @@ public class RoutinesScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(font, title, width / 2, 16, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.translatable("testmcp.panel.saved", runtime.savedTokens()),
+                width / 2, 28, 0xFFAAAAAA);
         for (int index = 0; index < shown.size(); index++) {
             Trigger trigger = shown.get(index);
             String label = trigger.command() ? trigger.when().phrases().getFirst() : trigger.name();

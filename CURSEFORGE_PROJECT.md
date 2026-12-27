@@ -59,6 +59,10 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 `/testmcp recipetests <mod>` or the `generate_recipe_tests` tool writes a scenario asserting every current crafting, cooking and stonecutting recipe of that mod. Run it after each change to catch recipe regressions.
 
+## Share routines
+
+`/testmcp export <file>` and `/testmcp import <file>` (tools `ai_trigger_export`, `ai_trigger_import`) move routines between worlds and players. The panel and `/testmcp tokens` show an estimate of the tokens they saved.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

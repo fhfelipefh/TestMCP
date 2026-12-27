@@ -39,7 +39,7 @@
   "testmcp.trigger.none": "[TestMCP] No triggers in this world",
   "testmcp.trigger.line": "[TestMCP] %s: when %s %s, fired %s times",
   "testmcp.routine.started": "[TestMCP] Running your saved routine",
-  "testmcp.tokens": "[TestMCP] AI used about %s tokens in %s calls; %s routines ran without AI",
+  "testmcp.tokens": "[TestMCP] AI used about %s tokens in %s calls; %s routines ran without AI, about %s tokens saved",
   "testmcp.routine.saved": "[TestMCP] Routine saved for \"%s\": %s steps, %s not recordable",
   "testmcp.routine.nothing": "[TestMCP] Nothing to save yet",
   "testmcp.routine.suggest": "[TestMCP] Did you mean \"%s\"? Type /ia yes or /ia no",
@@ -51,5 +51,6 @@
   "testmcp.panel.delete": "Delete",
   "testmcp.panel.next": "Next page",
   "testmcp.panel.instincts": "Instincts: %s",
-  "testmcp.recipes.generated": "[TestMCP] Recipe scenario created: %s. Run it with /testmcp run"
+  "testmcp.recipes.generated": "[TestMCP] Recipe scenario created: %s. Run it with /testmcp run",
+  "testmcp.panel.saved": "About %s tokens saved"
 }

@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.15.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.15.0/testmcp-0.15.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.16.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.16.0/testmcp-0.16.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -156,6 +156,11 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - `/testmcp recipetests <mod>` (ou a ferramenta `generate_recipe_tests`) cria um cenário com todas as receitas atuais do mod. Depois de mexer no mod, `/testmcp run <mod>-recipes-all` mostra o que quebrou.
 - `/testmcp recipetests <mod>` (or `generate_recipe_tests`) writes a scenario with every current recipe of the mod. After changing the mod, `/testmcp run <mod>-recipes-all` shows what broke.
+
+### Compartilhar rotinas / Sharing routines
+
+- `/testmcp export <arquivo>` grava as rotinas em `config/testmcp/routines`; `/testmcp import <arquivo>` carrega em outro mundo. Ferramentas: `ai_trigger_export`, `ai_trigger_import`.
+- `/testmcp export <file>` writes the routines to `config/testmcp/routines`; `/testmcp import <file>` loads them in another world. Tools: `ai_trigger_export`, `ai_trigger_import`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

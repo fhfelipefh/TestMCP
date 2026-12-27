@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.16.0] - 2026-12-26
+
+### Added
+- Export and import routines as shareable files: `/testmcp export <file>`, `/testmcp import <file>`, `ai_trigger_export`, `ai_trigger_import`.
+- Estimate of tokens saved by local routines in `/testmcp tokens` and in the panel.
+
 ## [0.15.0] - 2026-12-26
 
 ### Added
