@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.Teacher;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import com.fhfelipefh.testmcp.client.companion.ChestWatcher;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
@@ -75,6 +76,7 @@ public final class TestMcpRuntime {
                     new PlaceStore(dataDirectory.resolve("places.json")), chestMemory));
     private final RequestQueue requests = new RequestQueue();
     private final Recorder recorder = new Recorder();
+    private final Teacher teacher = new Teacher();
     private final ChestWatcher chests = new ChestWatcher(chestMemory);
     private McpHttpServer server;
     private String lastScreen = "";
@@ -103,6 +105,7 @@ public final class TestMcpRuntime {
         TriggerTools.register(this);
         KnowledgeTools.register(this);
         companion.register();
+        teacher.register();
         chests.register();
         registry.observe(recorder::record);
         companion.triggers().reportFailures(requests::offer);
@@ -157,6 +160,10 @@ public final class TestMcpRuntime {
 
     public Companion companion() {
         return companion;
+    }
+
+    public Teacher teacher() {
+        return teacher;
     }
 
     public Recorder recorder() {

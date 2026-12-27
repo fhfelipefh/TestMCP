@@ -71,6 +71,10 @@ Also: the `/testmcp setup|pause|note|notes|forget|scenarios|run|compare` command
 
 Saved routines also keep building (relative to where you stand), hunting a kind of mob and following you.
 
+## Learn by watching
+
+`/ia learn <name>`, play the task yourself, `/ia done`. What you chopped, mined, placed, stored, pulled, killed and crafted becomes a routine your companion repeats. No AI, no tokens.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

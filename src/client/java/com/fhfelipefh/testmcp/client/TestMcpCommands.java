@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client;
 
+import net.minecraft.server.level.ServerPlayer;
+import com.fhfelipefh.testmcp.client.companion.Companion;
 import com.fhfelipefh.testmcp.client.companion.Items;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
@@ -231,6 +233,9 @@ final class TestMcpCommands {
     private static final Set<String> NO = Set.of("nao", "no");
     private static final Pattern WHERE = Pattern.compile(
             "(?:onde tem|onde esta|onde estao|where is|where are|donde hay|donde esta) (.+)");
+    private static final Pattern LEARN = Pattern.compile("(?:aprender|aprenda|aprende|learn) (.+)");
+    private static final Set<String> READY = Set.of("pronto", "done", "listo");
+    private static final Set<String> CANCEL = Set.of("cancelar", "cancel");
     private static final Pattern MAKE = Pattern.compile(
             "(?:fabrique|fabrica|craft|crafte|make|haz|fabricar) (?:(\\d{1,3}) )?(?:uma? |a |an |una? )?(.+)");
     private static TriggerStore.Match suggested;
@@ -253,6 +258,19 @@ final class TestMcpCommands {
         }
         if (pending != null && NO.contains(word)) {
             return forward(runtime, suggestedRequest);
+        }
+        Matcher lesson = LEARN.matcher(word);
+        if (local && lesson.matches()) {
+            server.execute(() -> runtime.teacher().begin(server, lesson.group(1)));
+            return Component.translatable("testmcp.learn.started", lesson.group(1));
+        }
+        if (local && runtime.teacher().learning() && READY.contains(word)) {
+            server.execute(() -> learned(runtime, server));
+            return Component.translatable("testmcp.learn.saving");
+        }
+        if (runtime.teacher().learning() && CANCEL.contains(word)) {
+            runtime.teacher().cancel();
+            return Component.translatable("testmcp.learn.cancelled");
         }
         Matcher asked = WHERE.matcher(word);
         if (local && asked.matches()) {
@@ -282,6 +300,26 @@ final class TestMcpCommands {
         suggested = match.get();
         suggestedRequest = text;
         return Component.translatable("testmcp.routine.suggest", match.get().phrase());
+    }
+
+    private static void learned(TestMcpRuntime runtime, IntegratedServer server) {
+        Optional<JsonObject> seen = runtime.teacher().finish(server);
+        ServerPlayer owner = Companion.owner(server);
+        if (owner == null) {
+            return;
+        }
+        if (seen.isEmpty()) {
+            owner.sendSystemMessage(Component.translatable("testmcp.routine.nothing"));
+            return;
+        }
+        try {
+            Trigger routine = TriggerParser.parse(seen.get());
+            runtime.companion().triggers().store().put(server.getWorldData().getLevelName(), routine);
+            owner.sendSystemMessage(Component.translatable("testmcp.learn.saved",
+                    routine.when().phrases().getFirst(), routine.actions().size()));
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            owner.sendSystemMessage(Component.literal(exception.getMessage()));
+        }
     }
 
     private static Component start(TestMcpRuntime runtime, IntegratedServer server, TriggerStore.Match match) {

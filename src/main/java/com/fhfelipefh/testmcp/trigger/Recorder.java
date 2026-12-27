@@ -55,6 +55,7 @@ public class Recorder {
             case "ai_mine" -> rename("mine", arguments, "block");
             case "ai_collect" -> rename("collect", arguments, "block");
             case "ai_craft" -> add("craft", arguments);
+            case "ai_make" -> add("make", arguments);
             case "ai_portal" -> add("portal", arguments);
             case "ai_farm" -> add("farm", arguments);
             case "ai_break" -> add("break", arguments);

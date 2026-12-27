@@ -52,5 +52,9 @@
   "testmcp.panel.next": "Next page",
   "testmcp.panel.instincts": "Instincts: %s",
   "testmcp.recipes.generated": "[TestMCP] Recipe scenario created: %s. Run it with /testmcp run",
-  "testmcp.panel.saved": "About %s tokens saved"
+  "testmcp.panel.saved": "About %s tokens saved",
+  "testmcp.learn.started": "[TestMCP] Watching you. Do \"%s\", then type /ia done",
+  "testmcp.learn.saving": "[TestMCP] Saving what I saw",
+  "testmcp.learn.saved": "[TestMCP] Learned \"%s\" in %s steps",
+  "testmcp.learn.cancelled": "[TestMCP] Stopped watching"
 }

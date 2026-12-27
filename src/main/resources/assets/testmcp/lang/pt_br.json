@@ -52,5 +52,9 @@
   "testmcp.panel.next": "Próxima página",
   "testmcp.panel.instincts": "Instintos: %s",
   "testmcp.recipes.generated": "[TestMCP] Cenário de receitas criado: %s. Rode com /testmcp run",
-  "testmcp.panel.saved": "Cerca de %s tokens economizados"
+  "testmcp.panel.saved": "Cerca de %s tokens economizados",
+  "testmcp.learn.started": "[TestMCP] Estou observando. Faça \"%s\" e digite /ia pronto",
+  "testmcp.learn.saving": "[TestMCP] Salvando o que vi",
+  "testmcp.learn.saved": "[TestMCP] Aprendi \"%s\" em %s passos",
+  "testmcp.learn.cancelled": "[TestMCP] Parei de observar"
 }

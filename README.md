@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.18.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.18.0/testmcp-0.18.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.19.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.19.0/testmcp-0.19.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -171,6 +171,11 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - `/ia salvar` agora guarda também construir (relativo a onde você está), atacar (vira `hunt`) e seguir.
 - `/ia save` now also keeps building (relative to where you stand), attacking (as `hunt`) and following.
+
+### Aprender vendo você / Learn by watching
+
+- `/ia aprender <nome>`, faça a tarefa, `/ia pronto`. Cortar, minerar, colher, colocar blocos, baús, alavancas, portas, mobs mortos e itens fabricados viram uma rotina, sem IA. `/ia cancelar` desiste.
+- `/ia learn <name>`, play the task, `/ia done`. Your actions become a routine, with no AI. `/ia cancel` gives up.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

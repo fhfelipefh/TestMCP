@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.19.0] - 2026-12-26
+
+### Added
+- Learn by watching: `/ia learn <name>`, play the task, `/ia done`. Chopping, mining, farming, placing blocks, chests, levers, doors, kills and crafting become a routine, with no AI.
+
 ## [0.18.0] - 2026-12-26
 
 ### Added
