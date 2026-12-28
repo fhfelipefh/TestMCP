@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.Writing;
+import com.fhfelipefh.testmcp.client.companion.FlyTask;
+import com.fhfelipefh.testmcp.client.companion.DriveTask;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.Direction;
@@ -154,13 +157,34 @@ public final class CompanionTools {
                 + "smithing, brewing, furnace, hopper, or your own inventory to equip armor and the off hand. action "
                 + "is open (x y z or entity_id), read, click (slot, button, mode pickup, quick_move, swap, throw, "
                 + "clone or pickup_all), button (button, for enchanting and stonecutter choices), trade (button is "
-                + "the trade number), rename (text, at an anvil) or close", ToolSpec.schema("action!:string",
+                + "the trade number), rename (text, at an anvil), beacon (text is the effect, or effect,second) or close", ToolSpec.schema("action!:string",
                 "x:integer", "y:integer", "z:integer", "entity_id:integer", "slot:integer", "button:integer",
                 "mode:string", "text:string"), true, CompanionTools::menu);
         act(runtime, "ai_sign", "Write on the sign at x y z, up to 4 lines", ToolSpec.schema("x!:integer",
                 "y!:integer", "z!:integer", "lines!:array"), true, (player, arguments) -> Hands.sign(player,
                 position(arguments), arguments.getAsJsonArray("lines").asList().stream()
                         .map(JsonElement::getAsString).toList()));
+        task(runtime, "ai_drive", "Steer what you are riding to x z: boat, minecart on rails, horse with saddle or "
+                + "pig with a carrot on a stick in hand. Mount with ai_use first", ToolSpec.schema("x!:integer",
+                "z!:integer"), arguments -> new DriveTask(Tools.integer(arguments, "x", 0) + 0.5,
+                Tools.integer(arguments, "z", 0) + 0.5));
+        task(runtime, "ai_fly", "Fly with the equipped elytra to x z, boosting with firework rockets up to altitude, "
+                + "then glide down to land", ToolSpec.schema("x!:integer", "z!:integer", "altitude:integer"),
+                arguments -> new FlyTask(Tools.integer(arguments, "x", 0) + 0.5,
+                        Tools.integer(arguments, "z", 0) + 0.5, Tools.integer(arguments, "altitude", -20)));
+        act(runtime, "ai_book", "Write the pages into the book and quill you carry. With title it is signed",
+                ToolSpec.schema("pages!:array", "title:string"), true, (player, arguments) -> Writing.book(player,
+                arguments.getAsJsonArray("pages").asList().stream().map(JsonElement::getAsString).toList(),
+                arguments.has("title") ? Tools.text(arguments, "title") : ""));
+        act(runtime, "ai_command_block", "Set the command of the command block at x y z; always_active runs it "
+                + "without redstone. Only works when the owner has cheats on and you are in creative, and only do "
+                + "what the owner asked", ToolSpec.schema("x!:integer", "y!:integer", "z!:integer",
+                "command!:string", "always_active:boolean"), true, (player, arguments) -> {
+                    ServerPlayer owner = Companion.owner(player.level().getServer());
+                    return Writing.command(player, owner != null && owner.canUseGameMasterBlocks(),
+                            position(arguments), Tools.text(arguments, "command"),
+                            Tools.flag(arguments, "always_active"));
+                });
         act(runtime, "ai_leave", "Get off what you are riding, or get out of bed", ToolSpec.schema(), true,
                 (player, arguments) -> Hands.leave(player));
         act(runtime, "ai_container", "Read the chest or machine at x y z, or move item between it and your inventory "
@@ -272,6 +296,7 @@ public final class CompanionTools {
             case "button" -> Menus.button(player, button);
             case "trade" -> Menus.trade(player, button);
             case "rename" -> Menus.rename(player, Tools.text(arguments, "text"));
+            case "beacon" -> Menus.beacon(player, Tools.text(arguments, "text"));
             case "close" -> Menus.close(player);
             default -> ToolResult.fail("Unknown action");
         };

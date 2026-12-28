@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.36.0] - 2026-12-27
+
+### Added
+- Steering boats, horses and minecarts (`ai_drive`), elytra flight (`ai_fly`), books (`ai_book`), command blocks (`ai_command_block`) and beacon effects.
+- `TESTING.md`, in-game scripts and architecture tests that keep them current.
+
+### Fixed
+- Brushing and other hold actions aimed at a block.
+
 ## [0.35.0] - 2026-12-27
 
 ### Added

@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.35.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.35.0/testmcp-0.35.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.36.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.36.0/testmcp-0.36.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -79,7 +79,7 @@ As notas ficam em `testmcp/notes.json`, persistem entre sessões e aparecem no m
 
 ### Jogador próprio da IA / AI companion (consentimento COMPANION)
 A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
-`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
+`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
 
 Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
 
@@ -220,6 +220,7 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Delete and rename (`ai_house_delete`, `ai_house_rename`): `/ia delete house beach`, `/ia rename house beach to lake`.
 
 - Orientação de blocos: repetidores, comparadores, pistões, observadores, funis, trilhos, placas e outros saem na mesma posição do projeto. Ver `KNOWN_ISSUES.md`.
+- Registro dos testes automatizados e no jogo, ferramenta por ferramenta: ver `TESTING.md`.
 - Block orientation now matches the blueprint, redstone components included.
 
 - Portas e repetidores voltam à posição do projeto também quando a obra pausa.
@@ -233,6 +234,9 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Sobe e desce escadas e interage com itens, entidades e menus (`ai_use`, `ai_menu`, `ai_sign`, `ai_leave`).
 - Climbs ladders and works items, entities and screens (`ai_use`, `ai_menu`, `ai_sign`, `ai_leave`).
+
+- Dirige barco, cavalo e carrinho, voa com élitros, escreve livros, usa sinalizador e blocos de comando (`ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`). Testes em `TESTING.md`.
+- Drives boats, horses and minecarts, flies with elytra, writes books, sets beacons and command blocks (`ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`). Tests in `TESTING.md`.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

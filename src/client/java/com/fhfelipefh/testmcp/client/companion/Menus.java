@@ -1,5 +1,11 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import java.util.Optional;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import java.util.Locale;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -86,6 +92,23 @@ public final class Menus {
         anvil.setItemName(name);
         anvil.broadcastChanges();
         return read(player);
+    }
+
+    public static ToolResult beacon(AiPlayer player, String effects) {
+        if (!(player.containerMenu instanceof BeaconMenu beacon)) {
+            return ToolResult.fail("No beacon is open");
+        }
+        String[] names = effects.split(",");
+        if (!beacon.updateEffects(effect(names[0]), names.length > 1 ? effect(names[1]) : Optional.empty())) {
+            return ToolResult.fail("Put a payment item in the beacon and use an effect its level allows");
+        }
+        return ToolResult.ok("Beacon set to " + effects);
+    }
+
+    private static Optional<Holder<MobEffect>> effect(String name) {
+        String id = name.trim();
+        return BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(id.contains(":") ? id : "minecraft:" + id))
+                .map(found -> found);
     }
 
     public static ToolResult close(AiPlayer player) {

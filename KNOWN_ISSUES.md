@@ -33,9 +33,12 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 
 ## Interações
 
-- [x] Testados: escadas, placa, tosquia, ordenha, troca com aldeão, cortador de pedra, armadura, arco, comida, barco, balde e cama.
-- [ ] Não testados: bigorna, encantamento, suporte de poções, tear, mesa de ferraria, escudo, tridente, besta, pincel, luneta, cipós e andaimes.
-- [ ] Não faz: dirigir barco, cavalo ou carrinho; voar com élitros; escrever em livros; escolher efeito do sinalizador; editar blocos de comando.
+- [x] Testados no jogo: ver TESTING.md.
+- [x] Dirige barco, cavalo e carrinho; voa com élitros; assina livros; escolhe efeito do sinalizador; configura blocos de comando.
+- [ ] Porco com cenoura na vareta não foi testado.
+- [ ] Voo e direção vão em linha reta: não desviam de morros nem de paredes.
+- [ ] Carrinho e barco são empurrados a velocidade fixa pelo companheiro.
+- [ ] Não faz: conduzir lhama, camelo com passageiro ou happy ghast (não testado).
 
 ## Não testado no jogo
 

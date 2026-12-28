@@ -5,11 +5,19 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 final class Sources {
 
+    private static final Pattern REGISTRATION = Pattern.compile("\\(runtime,\\s*\"([a-z][a-z0-9_]+)\"");
+
     private Sources() {
+    }
+
+    static List<String> tools() {
+        return production().stream().flatMap(path -> REGISTRATION.matcher(read(path)).results())
+                .map(match -> match.group(1)).distinct().sorted().toList();
     }
 
     static List<Path> production() {
