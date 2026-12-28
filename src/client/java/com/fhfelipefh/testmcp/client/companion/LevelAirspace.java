@@ -9,7 +9,24 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-public record LevelAirspace(Level level) implements Airspace {
+public record LevelAirspace(Level level, int from) implements Airspace {
+
+    private static final int OPEN_CLEARANCE = 14;
+    private static final int ROOFED_CLEARANCE = 6;
+
+    public boolean roofed() {
+        return level.dimensionType().hasCeiling();
+    }
+
+    @Override
+    public int bottom() {
+        return level.getMinY();
+    }
+
+    @Override
+    public int clearance() {
+        return roofed() ? ROOFED_CLEARANCE : OPEN_CLEARANCE;
+    }
 
     @Override
     public boolean solid(int x, int y, int z) {
@@ -24,7 +41,21 @@ public record LevelAirspace(Level level) implements Airspace {
     @Override
     public int surface(int x, int z) {
         BlockPos pos = new BlockPos(x, level.getMinY(), z);
-        return level.hasChunkAt(pos) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : level.getMinY();
+        if (!level.hasChunkAt(pos)) {
+            return level.getMinY();
+        }
+        return roofed() ? floorUnder(x, z) : level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+    }
+
+    private int floorUnder(int x, int z) {
+        if (solid(x, from, z)) {
+            return level.getMinY();
+        }
+        int y = from;
+        while (y > level.getMinY() && !solid(x, y - 1, z)) {
+            y--;
+        }
+        return y;
     }
 
     @Override

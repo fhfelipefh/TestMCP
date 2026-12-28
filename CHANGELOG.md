@@ -1,5 +1,17 @@
 # Changelog - TestMCP
 
+## [0.38.0] - 2026-12-28
+
+### Added
+- Strider riding over lava.
+- The flight pilot knows the Nether roof and the End void.
+- `dimensions.py` in-game script for the Nether and the End.
+
+### Fixed
+- Flying towards empty void in the End killed the companion; it now turns back and lands.
+- A flight that gave up or was stopped left the companion gliding; it now lands.
+- Happy ghast trapped under tree canopies.
+
 ## [0.37.1] - 2026-12-28
 
 ### Fixed

@@ -36,7 +36,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Testados no jogo: ver TESTING.md.
 - [x] Voo desvia de morros, muros e árvores e pousa em chão seco; montarias contornam muros, água e lava.
 - [ ] Voo pode pousar a até uns 60 blocos do alvo quando não acha lugar seguro mais perto.
-- [ ] Voo testado em uma semente de mundo normal; sem tempestade, Nether ou End.
+- [ ] Voo testado em uma semente de mundo; sem tempestade.
 - [x] Cavalo e camelo atravessam água a nado (0.37.1).
 - [ ] Porco não nada e para na margem.
 - [ ] Montaria sem saída desce até 8 blocos e pode levar um pouco de dano.
@@ -44,6 +44,9 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Carrinho de mina segue os trilhos e não desvia.
 - [ ] Barco e happy ghast são movidos pelo companheiro a velocidade fixa.
 - [ ] Lhama não pode ser guiada (regra do jogo).
+- [ ] Voo no Nether é pouco confiável: em 14 tentativas, 4 pousaram perto, 6 não decolaram e 4 não chegaram (sem mortes). Prefira strider, happy ghast ou caminhar.
+- [ ] Usar cama no Nether ou no End explode, como no jogo; o companheiro não impede.
+- [ ] Porco pode andar alguns blocos depois de chegar.
 
 ## Não testado no jogo
 

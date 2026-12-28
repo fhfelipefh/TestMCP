@@ -65,6 +65,16 @@ public record LevelTerrain(Level level) implements Terrain {
         return level.getBlockState(new BlockPos(x, y, z)).is(BlockTags.CLIMBABLE);
     }
 
+    public boolean lava(int x, int y, int z) {
+        return level.getFluidState(new BlockPos(x, y, z)).is(FluidTags.LAVA);
+    }
+
+    public boolean vacant(int x, int y, int z) {
+        BlockPos pos = new BlockPos(x, y, z);
+        return level.hasChunkAt(pos) && !lava(x, y, z)
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
     @Override
     public boolean water(int x, int y, int z) {
         return level.getFluidState(new BlockPos(x, y, z)).is(FluidTags.WATER);

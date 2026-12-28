@@ -3,6 +3,7 @@ package com.fhfelipefh.testmcp.pilot;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
+import java.util.function.IntPredicate;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -81,6 +82,42 @@ class FlightPilotTest {
     }
 
     @Test
+    void crossesTheVoidBetweenIslands() {
+        fly(islands(x -> x < 40 || x > 260), 300, 0);
+    }
+
+    @Test
+    void turnsBackWhenThereIsOnlyVoidAtTheTarget() {
+        FlightPilot pilot = new FlightPilot(300, 0, -1000, 1.2);
+        fly(pilot, islands(x -> Math.abs(x) < 40), 0, 0);
+        assertTrue(pilot.diverted());
+    }
+
+    private static Airspace islands(IntPredicate ground) {
+        return new Airspace() {
+            @Override
+            public boolean solid(int x, int y, int z) {
+                return ground.test(x) && y < 0;
+            }
+
+            @Override
+            public int surface(int x, int z) {
+                return ground.test(x) ? 0 : bottom();
+            }
+
+            @Override
+            public boolean landable(int x, int z) {
+                return ground.test(x);
+            }
+
+            @Override
+            public int bottom() {
+                return -1000;
+            }
+        };
+    }
+
+    @Test
     void landsWithoutHarmNearAForestTarget() {
         for (int seed = 0; seed < 12; seed++) {
             fly(air(forest(seed)), 160 + seed * 9, seed * 17 - 90);
@@ -126,6 +163,7 @@ class FlightPilotTest {
             }
             int x = (int) Math.floor(position[0]);
             int z = (int) Math.floor(position[2]);
+            assertTrue(position[1] > -20, "fell into the void at " + x + " " + z);
             if (position[1] < air.surface(x, z)) {
                 double off = Math.hypot(position[0] - targetX, position[2] - targetZ);
                 double impact = Math.hypot(velocity[0], velocity[2]);

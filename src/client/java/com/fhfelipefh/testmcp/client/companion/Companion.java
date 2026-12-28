@@ -10,6 +10,8 @@ import com.fhfelipefh.testmcp.trigger.Phrases;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
 import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
@@ -221,6 +223,10 @@ public class Companion {
             interrupted = true;
         } else if (task != null) {
             runTask();
+        }
+        if (task == null && triggers.active().isEmpty() && player.isFallFlying()
+                && player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)) {
+            start(FlyTask.touchDown(player));
         }
         if (task == null && triggers.active().isEmpty() && player.getVehicle() instanceof HappyGhast ghast) {
             anchor = anchor == null ? ghast.position() : anchor;

@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.FoodOnAStickItem;
@@ -43,6 +44,9 @@ public class DriveTask implements Task {
     private static final double HOVER_SPEED = 0.3;
     private static final double HOVER_CLIMB = 0.1;
     private static final double HOVER_SLOWDOWN = 24;
+    private static final int HOVER_PATIENCE = 60;
+    private static final int HOVER_TURN = 45;
+    private static final int HOVER_HEADINGS = 8;
 
     private final double x;
     private final double z;
@@ -174,7 +178,7 @@ public class DriveTask implements Task {
 
     private List<Cell> plan(AiPlayer player, Entity vehicle, Cell here, int drop) {
         MountGround ground = new MountGround(player.level(), vehicle instanceof AbstractBoat,
-                vehicle instanceof AbstractHorse, (int) Math.ceil(vehicle.getBbHeight() + RIDER_ROOM), drop);
+                vehicle instanceof AbstractHorse, vehicle instanceof Strider, (int) Math.ceil(vehicle.getBbHeight() + RIDER_ROOM), drop);
         return RoutePlanner.plan(ground, here, (int) Math.floor(x), (int) Math.floor(z), RANGE, avoided);
     }
 
@@ -183,7 +187,7 @@ public class DriveTask implements Task {
     }
 
     private void fly(AiPlayer player, Entity vehicle) {
-        LevelAirspace air = new LevelAirspace(player.level());
+        LevelAirspace air = new LevelAirspace(player.level(), vehicle.getBlockY());
         double dx = x - vehicle.getX();
         double dz = z - vehicle.getZ();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -191,21 +195,35 @@ public class DriveTask implements Task {
         if (left > HOVER_ARRIVED) {
             double sideX = -dz / left * HOVER_WIDTH;
             double sideZ = dx / left * HOVER_WIDTH;
-            needed = player.level().getMinY();
+            double ground = Double.NEGATIVE_INFINITY;
             for (double ahead = 0; ahead <= Math.min(HOVER_LOOK, left); ahead += 3) {
                 for (int side = -1; side <= 1; side++) {
                     int column = (int) Math.floor(vehicle.getX() + dx / left * ahead + sideX * side);
                     int row = (int) Math.floor(vehicle.getZ() + dz / left * ahead + sideZ * side);
-                    needed = Math.max(needed, air.surface(column, row) + HOVER_CLEARANCE);
+                    int surface = air.surface(column, row);
+                    if (surface > air.bottom()) {
+                        ground = Math.max(ground, surface + HOVER_CLEARANCE);
+                    }
                 }
             }
+            needed = ground > Double.NEGATIVE_INFINITY ? ground : vehicle.getY();
         }
         look(player, yaw, 0);
         double lift = Math.clamp((needed - vehicle.getY()) * HOVER_CLIMB, -HOVER_SPEED, HOVER_SPEED);
         double pace = vehicle.getY() < needed - HOVER_CLEARANCE
                 ? 0 : HOVER_SPEED * Math.clamp(left / HOVER_SLOWDOWN, 0.2, 1.0);
         vehicle.setYRot(yaw);
+        if (stalled > HOVER_PATIENCE) {
+            slip(vehicle, yaw, lift);
+            return;
+        }
         vehicle.setDeltaMovement(dx / left * pace, lift, dz / left * pace);
+    }
+
+    private void slip(Entity vehicle, float yaw, double lift) {
+        int turn = stalled / HOVER_PATIENCE % HOVER_HEADINGS * HOVER_TURN;
+        double heading = Math.toRadians(yaw + turn);
+        vehicle.setDeltaMovement(-Math.sin(heading) * HOVER_SPEED, lift, Math.cos(heading) * HOVER_SPEED);
     }
 
     private static void push(AiPlayer player, Entity vehicle, double towardX, double towardZ, double speed) {

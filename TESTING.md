@@ -22,6 +22,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `basics.py` | Ladder, sign, shearing, milking, villager trade, stonecutter, armour, food, bow, boat, bed |
 | `travel.py` | Normal world: long elytra flights, landing by the sea, horse, camel, pig, happy ghast and boat |
 | `course.py` | Flat obstacle course with walls, a lake and lava for horse, camel, pig and happy ghast |
+| `dimensions.py` | Nether and End: walking, elytra, strider, happy ghast and horse, including the void |
 | `tools.py` | Follow, collect, build, give, container, attack, fell, mine, break, bucket, farm, breed, fish, craft, make, store, guard, portal, triggers, memory, blueprints and houses |
 | `interactions.py` | Mounts, elytra, book, beacon, anvil, enchanting, brewing, loom, smithing, shield, trident, crossbow, spyglass, brush, vines, scaffolding, command block |
 
@@ -89,6 +90,18 @@ The tools for perception, chat, screens and scenarios that do not start with `ai
 ## Flight and driving simulator
 
 `FlightPilotTest` and `RoutePlannerTest` run the pilots without the game, with vanilla elytra physics: flat ground, a wide wall, a mountain, tall pillars, a target behind, a target inside a lake and twelve forests. A control run with the steering disabled hits the pillars, so that test does depend on the avoidance.
+
+## Nether and End (0.38.0)
+
+`dimensions.py` in the normal world `natural-smoke` and in small arenas.
+
+- End: walking off is refused by the horse, the happy ghast crosses the void, a flight over the island landed 3 to 6 blocks from the target, and a flight towards empty void turned back and landed at full health. Before 0.38.0 that last case killed the companion.
+- Nether arenas: strider over lava, happy ghast and horse arrived at full health.
+- Nether elytra, 14 attempts after the fixes: 4 landed within 55 blocks, 6 refused to take off, 4 could not get there. No deaths. Before 0.38.0 it refused to take off, and the first fix flew into walls and died.
+- Interrupting a flight with `ai_stop` lands the companion.
+- Happy ghast in the normal world: 8 of 8 arrived after adding a way out from under tree canopies; it had failed 2 of 5 traced trips before.
+- A boat trip in the normal world stopped 14 blocks short of its target.
+- A pig may wander some blocks after arriving.
 
 ## Latest in-game run (0.37.0)
 

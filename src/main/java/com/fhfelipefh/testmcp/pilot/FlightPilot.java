@@ -4,7 +4,6 @@ public final class FlightPilot {
 
     private static final double[] YAWS = {0, 12, -12, 25, -25, 40, -40, 60, -60, 85, -85, 115, -115, 150, -150, 180};
     private static final double LANDING_RANGE = 48;
-    private static final double CLEARANCE_ABOVE_GROUND = 14;
     private static final double LOOK_AHEAD_GROUND = 72;
     private static final double STEP = 0.75;
     private static final int LANDING_PATIENCE = 300;
@@ -12,9 +11,10 @@ public final class FlightPilot {
     private static final int BOOST_INTERVAL = 24;
     private static final int SPOT_RADIUS = 56;
     private static final int SURROUNDINGS = 9;
+    private static final double BLIND_CLIMB = 10;
 
-    private final double targetX;
-    private final double targetZ;
+    private double targetX;
+    private double targetZ;
     private final double minimumAltitude;
     private final double margin;
     private double turned;
@@ -24,6 +24,10 @@ public final class FlightPilot {
     private double spotX;
     private double spotZ;
     private int spotY;
+    private double cruising = Double.NaN;
+    private double refugeX = Double.NaN;
+    private double refugeZ;
+    private boolean diverted;
 
     public FlightPilot(double targetX, double targetZ, double minimumAltitude, double margin) {
         this.targetX = targetX;
@@ -36,11 +40,44 @@ public final class FlightPilot {
         return landing;
     }
 
+    public boolean diverted() {
+        return diverted;
+    }
+
+    public double refugeDistance(Flight flight) {
+        return Double.isNaN(refugeX) ? 0 : Math.hypot(refugeX - flight.x(), refugeZ - flight.z());
+    }
+
+    public void divert() {
+        if (diverted || Double.isNaN(refugeX)) {
+            return;
+        }
+        diverted = true;
+        landing = false;
+        targetX = refugeX;
+        targetZ = refugeZ;
+    }
+
+    public void abandon(Flight flight) {
+        if (!diverted && !Double.isNaN(refugeX)) {
+            divert();
+            return;
+        }
+        diverted = true;
+        landing = false;
+        targetX = flight.x();
+        targetZ = flight.z();
+    }
+
     public Heading steer(Flight flight, Airspace air) {
         sinceBoost++;
+        if (Double.isNaN(refugeX) || !diverted && flat(air, floor(flight.x()), floor(flight.z()))) {
+            refugeX = flight.x();
+            refugeZ = flight.z();
+        }
         double distance = Math.hypot(targetX - flight.x(), targetZ - flight.z());
         if (!landing && distance < LANDING_RANGE) {
-            chooseSpot(air);
+            chooseSpot(flight, air);
         }
         return landing ? land(flight, air) : cruise(flight, air);
     }
@@ -92,17 +129,23 @@ public final class FlightPilot {
     }
 
     private double altitude(Flight flight, Airspace air, double bearing) {
-        double highest = air.surface(floor(flight.x()), floor(flight.z()));
+        int below = air.surface(floor(flight.x()), floor(flight.z()));
+        double highest = below > air.bottom() ? below : Double.NEGATIVE_INFINITY;
         double limit = Math.min(LOOK_AHEAD_GROUND, Math.hypot(targetX - flight.x(), targetZ - flight.z()));
         for (double ahead = 4; ahead <= limit; ahead += 4) {
             double x = flight.x() - Math.sin(Math.toRadians(bearing)) * ahead;
             double z = flight.z() + Math.cos(Math.toRadians(bearing)) * ahead;
             int surface = air.surface(floor(x), floor(z));
-            if (surface < flight.y() + 40) {
+            if (surface > air.bottom() && surface < flight.y() + 40) {
                 highest = Math.max(highest, surface);
             }
         }
-        return Math.max(minimumAltitude, highest + CLEARANCE_ABOVE_GROUND);
+        if (highest > Double.NEGATIVE_INFINITY) {
+            cruising = highest + air.clearance();
+        } else if (Double.isNaN(cruising)) {
+            cruising = flight.y() + BLIND_CLIMB;
+        }
+        return Math.max(minimumAltitude, cruising);
     }
 
     private Heading avoid(Flight flight, Airspace air, double bearing, double pitch) {
@@ -161,7 +204,7 @@ public final class FlightPilot {
         return limit;
     }
 
-    private void chooseSpot(Airspace air) {
+    private void chooseSpot(Flight flight, Airspace air) {
         int centerX = floor(targetX);
         int centerZ = floor(targetZ);
         int chosenX = centerX;
@@ -182,7 +225,11 @@ public final class FlightPilot {
                 }
             }
         }
-        settle(air, chosenX, chosenZ);
+        if (best < Double.MAX_VALUE || air.surface(chosenX, chosenZ) > air.bottom()) {
+            settle(air, chosenX, chosenZ);
+        } else if (!diverted && refugeDistance(flight) > LANDING_RANGE) {
+            divert();
+        }
     }
 
     private static double hazards(Airspace air, int x, int z) {

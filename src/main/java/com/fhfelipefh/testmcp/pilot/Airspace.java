@@ -7,4 +7,12 @@ public interface Airspace {
     int surface(int x, int z);
 
     boolean landable(int x, int z);
+
+    default int bottom() {
+        return Integer.MIN_VALUE;
+    }
+
+    default int clearance() {
+        return 14;
+    }
 }

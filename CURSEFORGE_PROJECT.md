@@ -124,6 +124,8 @@ Flies and rides to a destination on its own, avoiding obstacles.
 
 Horses and camels swim across water when needed.
 
+Works in the Nether and End: striders cross lava and flights turn back from the void. Nether elytra flight is still unreliable.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.
