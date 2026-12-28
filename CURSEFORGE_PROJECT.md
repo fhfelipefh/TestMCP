@@ -87,6 +87,10 @@ Run a saved routine at a time of the game day or on an interval: `/ia every morn
 
 `/ia guard the base` patrols your saved places, warns you and fights hostile mobs (tool `ai_guard`). `/ia stop` ends it. Never attacks players.
 
+## Flight and mounts
+
+Give the companion a destination and it pilots by itself, every tick, without asking the AI agent: elytra flight climbs over hills, goes around obstacles and lands on dry ground; horses, camels, pigs and boats plan their way around walls, cliffs, water and lava; happy ghasts fly over what is ahead.
+
 ## Blueprints
 Read `.litematic`, `.schem` and `.nbt` files and list materials and what is missing: `ai_blueprint_list`, `ai_blueprint_info`.
 
@@ -115,6 +119,8 @@ Reaches high roofs, fights back while building and picks up its crafting table.
 Climbs ladders and can use items, entities and screens, including villager trades.
 
 Can ride and steer mounts, fly with elytra, write books and work beacons and command blocks.
+
+Flies and rides to a destination on its own, avoiding obstacles.
 
 ## Security and privacy
 

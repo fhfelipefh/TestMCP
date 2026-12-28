@@ -37,10 +37,10 @@ def wait_up():
     raise SystemExit('server did not come up')
 
 
-def setup():
+def setup(scenario='vanilla-smoke'):
     wait_up()
     time.sleep(6)
-    print(tool('run_scenario', id='vanilla-smoke'))
+    print(tool('run_scenario', id=scenario))
     while True:
         time.sleep(3)
         if json.loads(tool('get_scenario_status'))['phase'] == 'IDLE':

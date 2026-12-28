@@ -1,37 +1,57 @@
 package com.fhfelipefh.testmcp.client.companion;
 
 import com.fhfelipefh.testmcp.mcp.ToolResult;
+import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.pilot.Flight;
+import com.fhfelipefh.testmcp.pilot.FlightPilot;
+import com.fhfelipefh.testmcp.pilot.Heading;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 public class FlyTask implements Task {
 
-    private static final int BOOST_TICKS = 30;
-    private static final int TAKEOFF_TICKS = 40;
-    private static final double LANDING = 14;
+    private static final double MARGIN = 1.2;
+    private static final double LANDED = 64;
+    private static final int TAKEOFF_TICKS = 60;
+    private static final int LAUNCH_SEARCH = 24;
+    private static final int SKY = 24;
+    private static final int SWIM_SEARCH = 64;
+    private static final int PATIENCE = 1200;
 
     private final double x;
     private final double z;
     private final int altitude;
+    private FlightPilot pilot;
+    private Walker walker;
+    private double best;
+    private double left;
+    private int height;
     private int ticks;
-    private int boost;
+    private int stalled;
     private boolean airborne;
 
     public FlyTask(double x, double z, int altitude) {
         this.x = x;
         this.z = z;
         this.altitude = altitude;
+        resume();
     }
 
     @Override
     public String describe() {
-        return "flying to " + (int) x + ", " + (int) z;
+        return "flying to " + (int) x + ", " + (int) z + ", " + (int) left + " blocks left at y " + height
+                + (pilot.landing() ? ", landing" : "");
     }
 
     @Override
     public void resume() {
+        pilot = new FlightPilot(x, z, altitude, MARGIN);
+        walker = null;
+        best = Double.MAX_VALUE;
         ticks = 0;
+        stalled = 0;
         airborne = false;
     }
 
@@ -40,39 +60,120 @@ public class FlyTask implements Task {
         if (!player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
             return ToolResult.fail("Equip an elytra first");
         }
-        double dx = x - player.getX();
-        double dz = z - player.getZ();
-        double distance = Math.hypot(dx, dz);
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        player.setYRot(yaw);
-        player.setYHeadRot(yaw);
-        if (airborne && player.onGround()) {
+        left = Math.hypot(x - player.getX(), z - player.getZ());
+        height = player.getBlockY();
+        if (airborne && (player.onGround() || player.isInWater())) {
             player.stopFallFlying();
+            String where = player.blockPosition().toShortString() + ", health " + (int) player.getHealth()
+                    + (player.isInWater() ? ", in water" : "");
+            return left < LANDED ? ToolResult.ok("Landed " + (int) left + " blocks from the target, at " + where)
+                    : ToolResult.fail("Came down " + (int) left + " blocks short, at " + where);
+        }
+        if (!airborne) {
+            return takeOff(player);
         }
         if (!player.isFallFlying()) {
-            if (player.onGround() && distance < LANDING) {
-                return ToolResult.ok("Landed at " + player.blockPosition().toShortString());
-            }
-            if (player.onGround() && airborne) {
-                return ToolResult.fail("Came down " + (int) distance + " blocks short");
-            }
-            if (player.onGround() && ticks++ > TAKEOFF_TICKS) {
-                return ToolResult.fail("Could not take off");
-            }
-            player.setJumping(player.onGround());
-            if (!player.onGround() && player.getDeltaMovement().y < 0) {
+            if (player.getDeltaMovement().y < 0) {
                 player.tryToStartFallFlying();
             }
             return null;
         }
-        airborne = true;
-        player.setJumping(false);
-        boolean climbing = distance > LANDING && player.getY() < altitude;
-        player.setXRot(distance <= LANDING ? 35 : climbing ? -35 : 5);
-        if (climbing && boost-- <= 0 && Hands.hold(player, Items.FIREWORK_ROCKET) == null) {
-            player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
-            boost = BOOST_TICKS;
+        if (left < best - 4) {
+            best = left;
+            stalled = 0;
+        }
+        if (stalled++ > PATIENCE && !pilot.landing()) {
+            return ToolResult.fail("Cannot get closer, " + (int) left + " blocks left");
+        }
+        Vec3 motion = player.getDeltaMovement();
+        apply(player, pilot.steer(new Flight(player.getX(), player.getY(), player.getZ(), motion.x, motion.y,
+                motion.z), new LevelAirspace(player.level())));
+        return null;
+    }
+
+    private ToolResult takeOff(AiPlayer player) {
+        if (walker != null || player.isInWater()
+                || !openSky(player, player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
+            return walkOut(player);
+        }
+        if (Hands.hold(player, Items.FIREWORK_ROCKET) != null) {
+            return ToolResult.fail("You need firework rockets");
+        }
+        if (ticks++ > TAKEOFF_TICKS) {
+            return ToolResult.fail("Could not take off");
+        }
+        player.setXRot(-45);
+        player.setJumping(player.onGround());
+        if (!player.onGround() && player.getDeltaMovement().y < 0 && player.tryToStartFallFlying()) {
+            player.setJumping(false);
+            airborne = true;
+            rocket(player);
         }
         return null;
+    }
+
+    private ToolResult walkOut(AiPlayer player) {
+        if (walker == null) {
+            Cell spot = openSpot(player);
+            if (spot == null) {
+                return ToolResult.fail("No open sky nearby to take off from");
+            }
+            walker = new Walker(cell -> cell.x() == spot.x() && cell.z() == spot.z(), spot);
+        }
+        switch (walker.tick(player)) {
+            case ARRIVED -> walker = null;
+            case FAILED -> {
+                return ToolResult.fail("Cannot walk to open sky to take off");
+            }
+            case MOVING -> {
+            }
+        }
+        return null;
+    }
+
+    private Cell openSpot(AiPlayer player) {
+        LevelAirspace air = new LevelAirspace(player.level());
+        int reach = player.isInWater() ? SWIM_SEARCH : LAUNCH_SEARCH;
+        for (int radius = 1; radius <= reach; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    int column = player.getBlockX() + dx;
+                    int row = player.getBlockZ() + dz;
+                    int surface = air.surface(column, row);
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == radius && (player.isInWater() || Math.abs(surface - player.getBlockY()) < 6)
+                            && air.landable(column, row) && openSky(player, column, surface, row)) {
+                        return new Cell(column, surface, row);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean openSky(AiPlayer player, int column, int from, int row) {
+        LevelAirspace air = new LevelAirspace(player.level());
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int up = 2; up < SKY; up++) {
+                    if (air.solid(column + dx, from + up, row + dz)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private void apply(AiPlayer player, Heading heading) {
+        player.setYRot(heading.yaw());
+        player.setYHeadRot(heading.yaw());
+        player.setXRot(heading.pitch());
+        if (heading.boost() && Hands.hold(player, Items.FIREWORK_ROCKET) == null) {
+            rocket(player);
+        }
+    }
+
+    private static void rocket(AiPlayer player) {
+        player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
     }
 }

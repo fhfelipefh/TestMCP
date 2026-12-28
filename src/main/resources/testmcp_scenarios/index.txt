@@ -3,3 +3,4 @@ vanilla-walk.json
 sandstorm-exclusion-beacon.json
 sandstorm-mob-parade.json
 sandstorm-recipes.json
+natural-smoke.json

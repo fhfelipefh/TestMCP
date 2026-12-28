@@ -20,6 +20,9 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `piston.py` | Copies a small piston door and operates the lever on each copy |
 | `circuit.py` | Copies a 31x7 redstone circuit and compares all block states on and off, in creative and survival |
 | `basics.py` | Ladder, sign, shearing, milking, villager trade, stonecutter, armour, food, bow, boat, bed |
+| `travel.py` | Normal world: long elytra flights, landing by the sea, horse, camel, pig, happy ghast and boat |
+| `course.py` | Flat obstacle course with walls, a lake and lava for horse, camel, pig and happy ghast |
+| `tools.py` | Follow, collect, build, give, container, attack, fell, mine, break, bucket, farm, breed, fish, craft, make, store, guard, portal, triggers, memory, blueprints and houses |
 | `interactions.py` | Mounts, elytra, book, beacon, anvil, enchanting, brewing, loom, smithing, shield, trident, crossbow, spyglass, brush, vines, scaffolding, command block |
 
 ## Tools
@@ -33,62 +36,71 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_status` | Game | every script |
 | `ai_look_around` | Game | entity ids in `interactions.py` |
 | `ai_goto` | Game | ladder, vines, scaffolding |
-| `ai_follow` | Not repeated | |
+| `ai_follow` | Game | `tools.py`, follows the owner |
 | `ai_stop` | Game | flight check |
 | `ai_break` | Game | used by build repair |
-| `ai_collect` | Not repeated | |
-| `ai_build` | Not repeated | |
-| `ai_craft` | Game | builds that craft stairs |
-| `ai_give` | Not repeated | |
+| `ai_collect` | Game | `tools.py`, 3 logs |
+| `ai_build` | Game | `tools.py`, fill of 3 blocks |
+| `ai_craft` | Game | `tools.py`, planks |
+| `ai_give` | Game | `tools.py`, tosses to the owner |
 | `ai_use` | Game | `basics.py`, `interactions.py` |
 | `ai_menu` | Game | `basics.py`, `interactions.py` |
 | `ai_sign` | Game | `basics.py` |
 | `ai_leave` | Game | boat and bed |
-| `ai_drive` | Game | boat, horse, minecart; pig not tried |
-| `ai_fly` | Game | elytra |
+| `ai_drive` | Game | `course.py` and `travel.py`: horse, camel, pig, happy ghast, boat; minecart in `interactions.py` |
+| `ai_fly` | Game | `travel.py` in a normal world, `interactions.py`, and a flight simulator in the unit tests |
 | `ai_book` | Game | signed book |
 | `ai_command_block` | Game | `interactions.py` |
-| `ai_container` | Not repeated | |
-| `ai_attack` | Not repeated | |
-| `ai_fell` | Not repeated | |
-| `ai_mine` | Not repeated | |
-| `ai_portal` | Not repeated | |
-| `ai_fill_bucket` | Not repeated | |
-| `ai_farm` | Not repeated | |
-| `ai_breed` | Not repeated | |
-| `ai_fish` | Not repeated | |
-| `ai_make` | Game | survival builds |
-| `ai_store` | Not repeated | |
-| `ai_guard` | Not repeated | |
-| `ai_trigger_set` | Unit | |
-| `ai_trigger_list` | Unit | |
-| `ai_trigger_run` | Unit | |
-| `ai_trigger_remove` | Unit | |
-| `ai_trigger_export` | Unit | |
-| `ai_trigger_import` | Unit | |
-| `ai_place_set` | Unit | |
-| `ai_place_list` | Unit | |
-| `ai_memory_find` | Unit | |
-| `ai_blueprint_list` | Not repeated | |
-| `ai_blueprint_info` | Not repeated | |
+| `ai_container` | Game | `tools.py`, put and read a chest |
+| `ai_attack` | Game | `tools.py`, killed a low health pig |
+| `ai_fell` | Game | `tools.py`, one oak |
+| `ai_mine` | Game | `tools.py`, one iron ore |
+| `ai_portal` | Game | `tools.py`, entered the nether |
+| `ai_fill_bucket` | Game | `tools.py`, water source |
+| `ai_farm` | Game | `tools.py`, harvest and replant |
+| `ai_breed` | Game | `tools.py`, two cows |
+| `ai_fish` | Game | `tools.py`, one catch |
+| `ai_make` | Game | `tools.py`, sticks from logs |
+| `ai_store` | Game | `tools.py`, into a chest |
+| `ai_guard` | Game | `tools.py`, routine starts and stops; no fight tried |
+| `ai_trigger_set` | Game | `tools.py`, command routine |
+| `ai_trigger_list` | Game | `tools.py` |
+| `ai_trigger_run` | Game | `tools.py` |
+| `ai_trigger_remove` | Game | `tools.py` |
+| `ai_trigger_export` | Game | `tools.py` |
+| `ai_trigger_import` | Game | `tools.py` |
+| `ai_place_set` | Game | `tools.py` |
+| `ai_place_list` | Game | `tools.py` |
+| `ai_memory_find` | Game | `tools.py`, item in an opened chest |
+| `ai_blueprint_list` | Game | `tools.py` |
+| `ai_blueprint_info` | Game | `tools.py` |
 | `ai_blueprint_build` | Game | every build script |
 | `ai_blueprint_resume` | Game | resume after closing the game |
 | `ai_blueprint_check` | Game | every build script |
-| `ai_blueprint_export` | Not repeated | |
-| `ai_blueprint_capture` | Game | piston door and circuit |
-| `ai_blueprint_save` | Game | crafting table check |
-| `ai_house_list` | Unit | |
-| `ai_house_delete` | Unit | |
-| `ai_house_rename` | Unit | |
+| `ai_blueprint_export` | Game | `tools.py` |
+| `ai_blueprint_capture` | Game | `tools.py`, house next to the owner |
+| `ai_blueprint_save` | Game | `tools.py` |
+| `ai_house_list` | Game | `tools.py` |
+| `ai_house_delete` | Game | `tools.py` |
+| `ai_house_rename` | Game | `tools.py` |
 
 The tools for perception, chat, screens and scenarios that do not start with `ai_` are used by the scripts (`run_command`, `run_scenario`, `get_scenario_status`) or covered by the automated scenario tests.
 
-## Latest in-game run (0.36.0)
+## Flight and driving simulator
 
-`interactions.py` and `basics.py` passed. `circuit.py` last passed on 0.35.0: 63 of 63 blocks, identical states on and off, in creative and survival. `orientation.py` and `piston.py` were not repeated for this version.
+`FlightPilotTest` and `RoutePlannerTest` run the pilots without the game, with vanilla elytra physics: flat ground, a wide wall, a mountain, tall pillars, a target behind, a target inside a lake and twelve forests. A control run with the steering disabled hits the pillars, so that test does depend on the avoidance.
+
+## Latest in-game run (0.37.0)
+
+Flat world: `interactions.py`, `tools.py` and `course.py`. Normal world, seed 20261227: `travel.py`.
+
+- Obstacle course (wall, lake, lava): horse 21 s, camel 66 s, pig 29 s, happy ghast 22 s, all arrived at full health.
+- Four elytra flights of 300 to 640 blocks: all landed at full health in the last run, 3 to 50 blocks from the target.
+- Normal world mounts: pig and boat arrived; horse stopped 6 blocks short; camel gave up in a forest, 47 blocks short.
+- `circuit.py`, `orientation.py`, `piston.py` and `basics.py` were not repeated for this version.
 
 Limits of these checks:
 
-- Flying and driving were tried only over flat, open ground.
-- The elytra flight was made with a resistance effect on, so fall damage was not checked.
-- The enchanting check confirms an enchantment appeared, not which one.
+- One world seed and four flight routes are a small sample. Earlier rounds did take damage before the landing fixes.
+- No storms, Nether or End flights were tried.
+- Camels need about four blocks of headroom, so dense forest often has no route for them.

@@ -1,8 +1,14 @@
 package com.fhfelipefh.testmcp.client.companion;
 
 import com.fhfelipefh.testmcp.mcp.ToolResult;
+import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.pilot.RoutePlanner;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.phys.Vec3;
@@ -10,29 +16,54 @@ import net.minecraft.world.phys.Vec3;
 public class DriveTask implements Task {
 
     private static final double ARRIVED = 2.5;
+    private static final double CLOSE_ENOUGH = 8;
+    private static final double HOVER_ARRIVED = 5;
     private static final double BOAT_SPEED = 0.3;
     private static final double CART_SPEED = 0.25;
-    private static final int STUCK_TICKS = 100;
+    private static final int RANGE = 40;
+    private static final int REPLAN_TICKS = 20;
+    private static final int STUCK_TICKS = 40;
+    private static final int RETRIES = 10;
+    private static final int PATIENCE = 900;
+    private static final double RIDER_ROOM = 1.0;
+    private static final double HOVER_WIDTH = 3;
+    private static final double HOVER_LOOK = 24;
+    private static final double HOVER_CLEARANCE = 3;
+    private static final double HOVER_SPEED = 0.3;
+    private static final double HOVER_CLIMB = 0.1;
+    private static final double HOVER_SLOWDOWN = 24;
 
     private final double x;
     private final double z;
-    private double best = Double.MAX_VALUE;
+    private final Set<Cell> avoided = new HashSet<>();
+    private List<Cell> route = List.of();
+    private Vec3 anchor;
+    private double best;
+    private double left;
+    private int ticks;
     private int stalled;
+    private int retries;
 
     public DriveTask(double x, double z) {
         this.x = x;
         this.z = z;
+        resume();
     }
 
     @Override
     public String describe() {
-        return "driving to " + (int) x + ", " + (int) z;
+        return "driving to " + (int) x + ", " + (int) z + ", " + (int) left + " blocks left";
     }
 
     @Override
     public void resume() {
-        stalled = 0;
+        avoided.clear();
+        route = List.of();
+        anchor = null;
         best = Double.MAX_VALUE;
+        ticks = 0;
+        stalled = 0;
+        retries = 0;
     }
 
     @Override
@@ -41,32 +72,123 @@ public class DriveTask implements Task {
         if (vehicle == null) {
             return ToolResult.fail("Not riding anything, use ai_use on the mount first");
         }
-        double dx = x - vehicle.getX();
-        double dz = z - vehicle.getZ();
-        double distance = Math.hypot(dx, dz);
-        if (distance < best - 0.2) {
-            best = distance;
+        left = Math.hypot(x - vehicle.getX(), z - vehicle.getZ());
+        if (left < best - 1) {
+            best = left;
             stalled = 0;
         }
-        boolean arrived = distance < ARRIVED;
-        if (arrived || stalled++ > STUCK_TICKS) {
-            player.zza = 0.0F;
-            vehicle.setDeltaMovement(Vec3.ZERO);
-            return arrived ? ToolResult.ok("Arrived riding") : ToolResult.fail("The mount stopped "
-                    + (int) distance + " blocks away");
+        if (left < (vehicle instanceof HappyGhast ? HOVER_ARRIVED : ARRIVED)) {
+            stop(player, vehicle);
+            return ToolResult.ok("Arrived riding");
         }
+        if (stalled++ > PATIENCE || retries > RETRIES) {
+            stop(player, vehicle);
+            if (left < CLOSE_ENOUGH) {
+                return ToolResult.ok("Stopped " + (int) left + " blocks away, as close as the ground allows");
+            }
+            return ToolResult.fail("No way found, stopped " + (int) left + " blocks away");
+        }
+        if (vehicle instanceof AbstractMinecart) {
+            push(player, vehicle, x, z, CART_SPEED);
+            return null;
+        }
+        if (vehicle instanceof LivingEntity mount && mount.getControllingPassenger() != player) {
+            stop(player, vehicle);
+            return ToolResult.fail("That mount cannot be steered, it may need a saddle or harness");
+        }
+        if (vehicle instanceof HappyGhast) {
+            fly(player, vehicle);
+            return null;
+        }
+        return follow(player, vehicle);
+    }
+
+    private ToolResult follow(AiPlayer player, Entity vehicle) {
+        Cell here = new Cell(vehicle.getBlockX(), (int) Math.floor(vehicle.getY() + 0.5), vehicle.getBlockZ());
+        boolean stuck = ticks % STUCK_TICKS == STUCK_TICKS - 1 && anchor != null
+                && anchor.distanceTo(vehicle.position()) < 1;
+        if (stuck && !route.isEmpty()) {
+            avoided.add(route.getFirst());
+            retries++;
+        }
+        if (ticks % STUCK_TICKS == 0 || anchor == null) {
+            anchor = vehicle.position();
+        }
+        if (stuck || ticks % REPLAN_TICKS == 0) {
+            route = RoutePlanner.plan(new MountGround(player.level(), vehicle instanceof AbstractBoat,
+                    (int) Math.ceil(vehicle.getBbHeight() + RIDER_ROOM)), here,
+                    (int) Math.floor(x), (int) Math.floor(z), RANGE, avoided);
+            if (route.isEmpty()) {
+                retries++;
+                avoided.clear();
+            }
+        }
+        ticks++;
+        while (route.size() > 1 && near(vehicle, route.getFirst())) {
+            route = route.subList(1, route.size());
+        }
+        if (route.isEmpty()) {
+            player.zza = 0.0F;
+            return null;
+        }
+        Cell next = route.get(Math.min(1, route.size() - 1));
+        push(player, vehicle, next.x() + 0.5, next.z() + 0.5,
+                vehicle instanceof AbstractBoat ? BOAT_SPEED : 0);
+        return null;
+    }
+
+    private static boolean near(Entity vehicle, Cell cell) {
+        return Math.hypot(cell.x() + 0.5 - vehicle.getX(), cell.z() + 0.5 - vehicle.getZ()) < 1.3;
+    }
+
+    private void fly(AiPlayer player, Entity vehicle) {
+        LevelAirspace air = new LevelAirspace(player.level());
+        double dx = x - vehicle.getX();
+        double dz = z - vehicle.getZ();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        double needed = vehicle.getY();
+        if (left > HOVER_ARRIVED) {
+            double sideX = -dz / left * HOVER_WIDTH;
+            double sideZ = dx / left * HOVER_WIDTH;
+            needed = player.level().getMinY();
+            for (double ahead = 0; ahead <= Math.min(HOVER_LOOK, left); ahead += 3) {
+                for (int side = -1; side <= 1; side++) {
+                    int column = (int) Math.floor(vehicle.getX() + dx / left * ahead + sideX * side);
+                    int row = (int) Math.floor(vehicle.getZ() + dz / left * ahead + sideZ * side);
+                    needed = Math.max(needed, air.surface(column, row) + HOVER_CLEARANCE);
+                }
+            }
+        }
+        look(player, yaw, 0);
+        double lift = Math.clamp((needed - vehicle.getY()) * HOVER_CLIMB, -HOVER_SPEED, HOVER_SPEED);
+        double pace = vehicle.getY() < needed - HOVER_CLEARANCE
+                ? 0 : HOVER_SPEED * Math.clamp(left / HOVER_SLOWDOWN, 0.2, 1.0);
+        vehicle.setYRot(yaw);
+        vehicle.setDeltaMovement(dx / left * pace, lift, dz / left * pace);
+    }
+
+    private static void push(AiPlayer player, Entity vehicle, double towardX, double towardZ, double speed) {
+        double dx = towardX - vehicle.getX();
+        double dz = towardZ - vehicle.getZ();
+        double length = Math.max(0.001, Math.hypot(dx, dz));
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        look(player, yaw, 0);
+        player.zza = 1.0F;
+        if (speed > 0) {
+            vehicle.setYRot(yaw);
+            vehicle.setDeltaMovement(dx / length * speed, vehicle.getDeltaMovement().y, dz / length * speed);
+        }
+    }
+
+    private static void look(AiPlayer player, float yaw, float pitch) {
         player.setYRot(yaw);
         player.setYHeadRot(yaw);
-        player.setXRot(0);
-        player.zza = 1.0F;
-        if (vehicle instanceof AbstractBoat || vehicle instanceof AbstractMinecart) {
-            double speed = vehicle instanceof AbstractBoat ? BOAT_SPEED : CART_SPEED;
-            vehicle.setYRot(yaw);
-            vehicle.setDeltaMovement(dx / distance * speed, vehicle.getDeltaMovement().y, dz / distance * speed);
-        } else if (vehicle instanceof LivingEntity mount && mount.getControllingPassenger() != player) {
-            return ToolResult.fail("That mount cannot be steered, it may need a saddle");
-        }
-        return null;
+        player.setXRot(pitch);
+    }
+
+    private static void stop(AiPlayer player, Entity vehicle) {
+        player.zza = 0.0F;
+        player.setJumping(false);
+        vehicle.setDeltaMovement(Vec3.ZERO);
     }
 }

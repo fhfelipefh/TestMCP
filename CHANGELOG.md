@@ -1,5 +1,15 @@
 # Changelog - TestMCP
 
+## [0.37.0] - 2026-12-27
+
+### Added
+- Reactive pilots that run in game: elytra flight avoids terrain and obstacles and lands on safe ground; mounts plan around walls, cliffs, water and lava.
+- A normal-world scenario (`natural-smoke`), a flight simulator in the tests and in-game scripts for travel, obstacle course and tools.
+
+### Fixed
+- Landing in water and staying at the bottom; idle companions now float.
+- Filling a bucket from a few blocks away; reaching large entities; the status now shows the running routine.
+
 ## [0.36.0] - 2026-12-27
 
 ### Added

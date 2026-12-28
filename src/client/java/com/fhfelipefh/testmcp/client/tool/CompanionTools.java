@@ -164,14 +164,16 @@ public final class CompanionTools {
                 "y!:integer", "z!:integer", "lines!:array"), true, (player, arguments) -> Hands.sign(player,
                 position(arguments), arguments.getAsJsonArray("lines").asList().stream()
                         .map(JsonElement::getAsString).toList()));
-        task(runtime, "ai_drive", "Steer what you are riding to x z: boat, minecart on rails, horse with saddle or "
-                + "pig with a carrot on a stick in hand. Mount with ai_use first", ToolSpec.schema("x!:integer",
+        task(runtime, "ai_drive", "Steer what you are riding to x z, going around walls, cliffs, water and lava by "
+                + "itself: boat, horse with saddle, camel, pig with a carrot on a stick in hand, happy ghast with a "
+                + "harness. Minecarts follow their rails. Mount with ai_use first", ToolSpec.schema("x!:integer",
                 "z!:integer"), arguments -> new DriveTask(Tools.integer(arguments, "x", 0) + 0.5,
                 Tools.integer(arguments, "z", 0) + 0.5));
-        task(runtime, "ai_fly", "Fly with the equipped elytra to x z, boosting with firework rockets up to altitude, "
-                + "then glide down to land", ToolSpec.schema("x!:integer", "z!:integer", "altitude:integer"),
+        task(runtime, "ai_fly", "Fly with the equipped elytra and firework rockets to x z, avoiding terrain and "
+                + "obstacles by itself and landing near the target. altitude is a minimum height",
+                ToolSpec.schema("x!:integer", "z!:integer", "altitude:integer"),
                 arguments -> new FlyTask(Tools.integer(arguments, "x", 0) + 0.5,
-                        Tools.integer(arguments, "z", 0) + 0.5, Tools.integer(arguments, "altitude", -20)));
+                        Tools.integer(arguments, "z", 0) + 0.5, Tools.integer(arguments, "altitude", -64)));
         act(runtime, "ai_book", "Write the pages into the book and quill you carry. With title it is signed",
                 ToolSpec.schema("pages!:array", "title:string"), true, (player, arguments) -> Writing.book(player,
                 arguments.getAsJsonArray("pages").asList().stream().map(JsonElement::getAsString).toList(),
@@ -328,6 +330,7 @@ public final class CompanionTools {
         AiPlayer player = companion.player();
         json.addProperty("spawned", player != null);
         json.addProperty("task", companion.task() == null ? "idle" : companion.task().describe());
+        json.addProperty("routine", companion.triggers().active());
         json.addProperty("lastResult", companion.lastResult());
         if (player != null) {
             json.addProperty("position", player.blockPosition().toShortString());

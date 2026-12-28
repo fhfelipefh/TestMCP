@@ -34,11 +34,14 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 ## Interações
 
 - [x] Testados no jogo: ver TESTING.md.
-- [x] Dirige barco, cavalo e carrinho; voa com élitros; assina livros; escolhe efeito do sinalizador; configura blocos de comando.
-- [ ] Porco com cenoura na vareta não foi testado.
-- [ ] Voo e direção vão em linha reta: não desviam de morros nem de paredes.
-- [ ] Carrinho e barco são empurrados a velocidade fixa pelo companheiro.
-- [ ] Não faz: conduzir lhama, camelo com passageiro ou happy ghast (não testado).
+- [x] Voo desvia de morros, muros e árvores e pousa em chão seco; montarias contornam muros, água e lava.
+- [ ] Voo pode pousar a até uns 60 blocos do alvo quando não acha lugar seguro mais perto.
+- [ ] Voo testado em uma semente de mundo normal; sem tempestade, Nether ou End.
+- [ ] Camelo precisa de uns 4 blocos de altura livre e costuma desistir em mata fechada.
+- [ ] Montarias não pulam vãos nem atravessam rios a nado.
+- [ ] Carrinho de mina segue os trilhos e não desvia.
+- [ ] Barco e happy ghast são movidos pelo companheiro a velocidade fixa.
+- [ ] Lhama não pode ser guiada (regra do jogo).
 
 ## Não testado no jogo
 

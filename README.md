@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.36.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.36.0/testmcp-0.36.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.37.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.37.0/testmcp-0.37.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -237,6 +237,19 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Dirige barco, cavalo e carrinho, voa com élitros, escreve livros, usa sinalizador e blocos de comando (`ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`). Testes em `TESTING.md`.
 - Drives boats, horses and minecarts, flies with elytra, writes books, sets beacons and command blocks (`ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`). Tests in `TESTING.md`.
+
+### Voo e montarias / Flight and mounts
+
+`ai_fly` e `ai_drive` recebem só o destino. A pilotagem roda dentro do jogo, a cada tick, sem voltar ao agente e sem gastar tokens.
+
+- Voo: mede o terreno à frente, ganha altitude antes de morros, sonda um leque de direções para contornar obstáculos, procura chão seco e plano perto do alvo e pousa nele. Na água, nada até a margem antes de decolar.
+- Montarias: planejam a rota em volta de muros, barrancos, água e lava (refeita a cada segundo), com a altura livre de cada animal. Barco segue só pela água; happy ghast sobe acima do que há à frente.
+- Carrinho de mina segue os trilhos e não desvia.
+
+`ai_fly` and `ai_drive` only take the destination; steering runs in game every tick, with no round trip to the agent.
+
+- Voo e montarias desviam de obstáculos sozinhos, dentro do jogo, sem consultar o agente. Testado em mundo normal (ver `TESTING.md`).
+- Flight and mounts avoid obstacles by themselves, in game, without asking the agent. Tested in a normal world (see `TESTING.md`).
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

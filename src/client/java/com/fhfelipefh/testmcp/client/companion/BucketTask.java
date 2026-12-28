@@ -15,6 +15,7 @@ public class BucketTask implements Task {
     private static final int RADIUS = 32;
     private static final int HEIGHT = 12;
     private static final double REACH = 4.0;
+    private static final double SURFACE = 0.8;
 
     private final String fluid;
     private final Set<BlockPos> rejected = new HashSet<>();
@@ -69,7 +70,7 @@ public class BucketTask implements Task {
         Walker.halt(player);
         int before = Items.count(player, full);
         Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == empty);
-        Actions.face(player, center);
+        Actions.face(player, new Vec3(center.x, source.getY() + SURFACE, center.z));
         player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
         if (Items.count(player, full) > before) {
             return ToolResult.ok("Got " + fluid + " from " + source.toShortString());

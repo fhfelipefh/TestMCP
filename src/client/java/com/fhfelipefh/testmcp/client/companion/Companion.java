@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.tags.FluidTags;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import com.fhfelipefh.testmcp.trigger.Phrases;
 import net.minecraft.world.level.GameType;
@@ -35,6 +38,8 @@ public class Companion {
 
     private final ControlState control;
     private AiPlayer player;
+    private static final double HOLD = 0.2;
+    private Vec3 anchor;
     private Task task;
     private CompletableFuture<ToolResult> future;
     private String lastResult = "";
@@ -214,6 +219,15 @@ public class Companion {
             interrupted = true;
         } else if (task != null) {
             runTask();
+        }
+        if (task == null && triggers.active().isEmpty() && player.getVehicle() instanceof HappyGhast ghast) {
+            anchor = anchor == null ? ghast.position() : anchor;
+            ghast.setDeltaMovement(anchor.subtract(ghast.position()).scale(HOLD));
+        } else {
+            anchor = null;
+        }
+        if (task == null && triggers.active().isEmpty() && !player.isPassenger() && triggers.instincts().enabled()) {
+            player.setJumping(player.isEyeInFluid(FluidTags.WATER));
         }
         if (player.isChangingDimension()) {
             player.hasChangedDimension();

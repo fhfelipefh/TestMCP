@@ -66,7 +66,7 @@ public final class Hands {
         if (target == null || target instanceof Player) {
             return ToolResult.fail("No usable entity with that id");
         }
-        if (player.distanceTo(target) > REACH) {
+        if (target.getBoundingBox().distanceToSqr(player.getEyePosition()) > REACH * REACH) {
             return ToolResult.fail("Out of reach, use ai_goto first");
         }
         Vec3 center = target.getBoundingBox().getCenter();

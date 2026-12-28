@@ -124,7 +124,7 @@ public class ScenarioService {
                     return;
                 }
                 phase = Phase.SETTLING;
-                ScratchWorlds.create(minecraft, worldName, scenario.seed());
+                ScratchWorlds.create(minecraft, worldName, scenario.seed(), scenario.natural());
             }
             case SETTLING -> settle(minecraft);
             case RUNNING -> run(minecraft);

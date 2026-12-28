@@ -34,7 +34,8 @@ public final class ScenarioParser {
             if (steps.isEmpty()) {
                 throw new IllegalArgumentException("Scenario has no steps");
             }
-            return new Scenario(id, description, List.copyOf(mods), seed, List.copyOf(steps));
+            boolean natural = root.has("world") && root.get("world").getAsString().equals("normal");
+            return new Scenario(id, description, List.copyOf(mods), seed, natural, List.copyOf(steps));
         } catch (JsonParseException | IllegalStateException | NullPointerException exception) {
             throw new IllegalArgumentException("Invalid scenario: " + exception.getMessage(), exception);
         }

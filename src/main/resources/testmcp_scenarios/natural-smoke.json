@@ -1,0 +1,11 @@
+{
+  "id": "natural-smoke",
+  "description": "Mundo normal para testar voo e montaria",
+  "world": "normal",
+  "seed": 20261227,
+  "steps": [
+    {
+      "command": "time set day"
+    }
+  ]
+}

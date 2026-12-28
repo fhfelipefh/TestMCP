@@ -32,14 +32,14 @@ final class ScratchWorlds {
         minecraft.disconnectFromWorld(Component.translatable("testmcp.scenario.leaving"));
     }
 
-    static void create(Minecraft minecraft, String name, long seed) {
+    static void create(Minecraft minecraft, String name, long seed, boolean natural) {
         deleteOld(minecraft.getLevelSource());
         LevelSettings settings = new LevelSettings(name, GameType.CREATIVE,
                 new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
                 WorldDataConfiguration.DEFAULT);
         minecraft.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(seed, false, false),
                 registries -> registries.lookupOrThrow(Registries.WORLD_PRESET)
-                        .getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                        .getOrThrow(natural ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                 new TitleScreen());
     }
 
