@@ -96,7 +96,7 @@ Flat world: `interactions.py`, `tools.py` and `course.py`. Normal world, seed 20
 
 - Obstacle course (wall, lake, lava): horse 26 s, camel 68 to 93 s, pig 45 s, happy ghast 21 s, all arrived at full health (0.37.1). A camel starting on a leaf platform also gets down and arrives; without the 0.37.1 fix it gave up 91 blocks short.
 - Four elytra flights of 300 to 640 blocks: all landed at full health in the last run, 3 to 50 blocks from the target.
-- Normal world mounts, repeated after the release: horse, pig, happy ghast and boat arrived at full health (2 to 5 blocks off); camel gave up 45 to 97 blocks short. Those camel failures were not about forest: the target was in the sea, and in one run the camel had spawned on a tree top. After 0.37.1 the camel swam there or arrived in 6 of 6 runs, and the horse in 2 of 2.
+- Normal world mounts, repeated after the release: horse, pig, happy ghast and boat arrived at full health (2 to 5 blocks off); camel gave up 45 to 97 blocks short. Those camel failures were not about forest: the target was in the sea, and in one run the camel had spawned on a tree top. With the released 0.37.1 code the camel arrived in 4 of 4 normal world runs and the horse in 4 of 4. A pig stays still after `ai_stop`.
 - Repeated after the release: `circuit.py` (63 of 63 blocks, creative and survival), `orientation.py` (292 block states, 0 wrong), `piston.py` (copied door works) and `basics.py` (ladders up and down, items and menus).
 
 Limits of these checks:
