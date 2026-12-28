@@ -99,7 +99,7 @@ The tools for perception, chat, screens and scenarios that do not start with `ai
 - Nether arenas: strider over lava, happy ghast and horse arrived at full health.
 - Nether elytra, 14 attempts after the fixes: 4 landed within 55 blocks, 6 refused to take off, 4 could not get there. No deaths. Before 0.38.0 it refused to take off, and the first fix flew into walls and died.
 - Interrupting a flight with `ai_stop` lands the companion.
-- Happy ghast in the normal world: 8 of 8 arrived after adding a way out from under tree canopies; it had failed 2 of 5 traced trips before.
+- Happy ghast in the normal world: 8 of 8 arrived after adding a way out from under tree canopies; it had failed 2 of 5 traced trips before. One earlier batch with the fix had 2 of 8 that did not arrive; the cause was not logged, probably the script not managing to mount.
 - A boat trip in the normal world stopped 14 blocks short of its target.
 - A pig may wander some blocks after arriving.
 
