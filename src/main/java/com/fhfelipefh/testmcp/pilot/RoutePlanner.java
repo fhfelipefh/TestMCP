@@ -48,7 +48,7 @@ public final class RoutePlanner {
                         continue;
                     }
                     double cost = node.cost() + Math.hypot(dx, dz) + Math.abs(next.y() - cell.y()) * 0.5
-                            + crowding(ground, next);
+                            + crowding(ground, next) + ground.toll(next.x(), next.y(), next.z());
                     if (cost < costs.getOrDefault(next, Double.MAX_VALUE)) {
                         costs.put(next, cost);
                         parents.put(next, cell);

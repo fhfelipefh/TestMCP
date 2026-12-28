@@ -31,19 +31,22 @@ def course():
     cmd('fill 172 -61 95 176 -61 125 lava')
 
 
-def ride(kind, nbt, hold=None):
+def ride(kind, nbt, hold=None, perch=False):
     tool('ai_stop')
     tool('ai_leave')
     cmd('kill @e[type=!player]')
     cmd('clear IA_TestMCP')
     cmd('tp IA_TestMCP 100 -60 100')
     cmd('tp @s 95 -60 95')
+    if perch:
+        cmd('fill 100 -55 98 104 -55 104 oak_leaves[persistent=true]')
+        cmd('tp IA_TestMCP 100 -54 100')
     time.sleep(2)
     if hold:
         cmd('give IA_TestMCP ' + hold)
     for _ in range(4):
         cmd('kill @e[type=%s]' % kind)
-        cmd('summon %s %s %s' % (kind, '100 -59 102' if kind == 'happy_ghast' else '102 -60 100', nbt))
+        cmd('summon %s %s %s' % (kind, '100 -59 102' if kind == 'happy_ghast' else '102 -54 100' if perch else '102 -60 100', nbt))
         time.sleep(0.3 if kind == 'happy_ghast' else 2)
         nearby = tool('ai_look_around', radius=16).replace(' ', '')
         found = re.search(r'"id":(\d+),"type":"minecraft:%s"' % kind, nearby)
@@ -71,3 +74,5 @@ for kind, nbt, hold in [('horse', '{Tame:1b,equipment:{saddle:{id:"minecraft:sad
                         ('happy_ghast', '{equipment:{body:{id:"minecraft:white_harness"}}}', None)]:
     if not sys.argv[1:] or kind in sys.argv[1:]:
         ride(kind, nbt, hold)
+if not sys.argv[1:] or 'perch' in sys.argv[1:]:
+    ride('camel', '{Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}}}', perch=True)

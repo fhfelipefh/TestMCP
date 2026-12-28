@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.37.1] - 2026-12-28
+
+### Fixed
+- Horses and camels now swim across water when going around is much longer, and say so when a mount cannot reach a target in the water.
+- A mount stuck on a tree top or ledge climbs down up to 8 blocks instead of giving up.
+- A ridden pig no longer walks past the target or keeps walking after `ai_stop`.
+
 ## [0.37.0] - 2026-12-27
 
 ### Added

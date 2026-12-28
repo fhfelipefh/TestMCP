@@ -4,21 +4,28 @@ import com.fhfelipefh.testmcp.pilot.Ground;
 import java.util.OptionalInt;
 import net.minecraft.world.level.Level;
 
-public record MountGround(Level level, boolean boat, int headroom) implements Ground {
+public record MountGround(Level level, boolean boat, boolean swims, int headroom, int drop) implements Ground {
 
-    private static final int DROP = 3;
+    private static final double SWIM_TOLL = 5;
 
     @Override
     public OptionalInt standing(int x, int z, int near) {
         LevelTerrain terrain = new LevelTerrain(level);
-        for (int y = near + 1; y >= near - DROP; y--) {
-            boolean base = boat ? terrain.water(x, y - 1, z) && !terrain.water(x, y, z)
-                    : terrain.floor(x, y - 1, z) && !terrain.water(x, y + 1, z);
+        for (int y = near + 1; y >= near - drop; y--) {
+            boolean surface = terrain.water(x, y - 1, z) && !terrain.water(x, y, z);
+            boolean base = boat ? surface
+                    : terrain.floor(x, y - 1, z) && !terrain.water(x, y + 1, z) || swims && surface;
             if (base && clear(terrain, x, y, z)) {
                 return OptionalInt.of(y);
             }
         }
         return OptionalInt.empty();
+    }
+
+    @Override
+    public double toll(int x, int y, int z) {
+        LevelTerrain terrain = new LevelTerrain(level);
+        return !boat && terrain.water(x, y - 1, z) && !terrain.floor(x, y - 2, z) ? SWIM_TOLL : 0;
     }
 
     private boolean clear(LevelTerrain terrain, int x, int y, int z) {

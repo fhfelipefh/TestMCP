@@ -122,6 +122,8 @@ Can ride and steer mounts, fly with elytra, write books and work beacons and com
 
 Flies and rides to a destination on its own, avoiding obstacles.
 
+Horses and camels swim across water when needed.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

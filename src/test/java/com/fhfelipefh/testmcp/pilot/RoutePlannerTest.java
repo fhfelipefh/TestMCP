@@ -22,6 +22,34 @@ class RoutePlannerTest {
     }
 
     @Test
+    void prefersADryDetourToSwimming() {
+        List<Cell> route = RoutePlanner.plan(river(6), new Cell(0, 0, 0), 20, 0, 40, Set.of());
+        assertEquals(new Cell(20, 0, 0), route.getLast());
+        assertTrue(route.stream().noneMatch(cell -> cell.x() >= 8 && cell.x() <= 12 && cell.z() < 6));
+    }
+
+    @Test
+    void swimsWhenTheDetourIsTooLong() {
+        List<Cell> route = RoutePlanner.plan(river(30), new Cell(0, 0, 0), 20, 0, 40, Set.of());
+        assertEquals(new Cell(20, 0, 0), route.getLast());
+        assertTrue(route.stream().allMatch(cell -> Math.abs(cell.z()) < 6));
+    }
+
+    private static Ground river(int bridge) {
+        return new Ground() {
+            @Override
+            public OptionalInt standing(int x, int z, int near) {
+                return OptionalInt.of(0);
+            }
+
+            @Override
+            public double toll(int x, int y, int z) {
+                return x >= 8 && x <= 12 && z != bridge ? 2 : 0;
+            }
+        };
+    }
+
+    @Test
     void refusesAGapItCannotFitThrough() {
         Ground ground = (x, z, near) -> x == 10 && z != 0 ? OptionalInt.empty() : OptionalInt.of(0);
         List<Cell> route = RoutePlanner.plan(ground, new Cell(0, 0, 0), 20, 0, 40, Set.of());

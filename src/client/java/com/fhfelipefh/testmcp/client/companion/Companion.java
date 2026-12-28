@@ -2,6 +2,8 @@ package com.fhfelipefh.testmcp.client.companion;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.ItemSteerable;
+import net.minecraft.world.item.FoodOnAStickItem;
 import net.minecraft.tags.FluidTags;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import com.fhfelipefh.testmcp.trigger.Phrases;
@@ -225,6 +227,10 @@ public class Companion {
             ghast.setDeltaMovement(anchor.subtract(ghast.position()).scale(HOLD));
         } else {
             anchor = null;
+        }
+        if (task == null && player.getVehicle() instanceof ItemSteerable
+                && player.getMainHandItem().getItem() instanceof FoodOnAStickItem) {
+            Items.hold(player, stack -> !(stack.getItem() instanceof FoodOnAStickItem));
         }
         if (task == null && triggers.active().isEmpty() && !player.isPassenger() && triggers.instincts().enabled()) {
             player.setJumping(player.isEyeInFluid(FluidTags.WATER));

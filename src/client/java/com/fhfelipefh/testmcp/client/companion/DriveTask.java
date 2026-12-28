@@ -6,11 +6,17 @@ import com.fhfelipefh.testmcp.pilot.RoutePlanner;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.item.FoodOnAStickItem;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class DriveTask implements Task {
@@ -20,6 +26,11 @@ public class DriveTask implements Task {
     private static final double HOVER_ARRIVED = 5;
     private static final double BOAT_SPEED = 0.3;
     private static final double CART_SPEED = 0.25;
+    private static final double SWIM_SPEED = 0.15;
+    private static final double SWIM_LIFT = 0.08;
+    private static final double BANK_HOP = 0.35;
+    private static final int SAFE_DROP = 3;
+    private static final int ESCAPE_DROP = 8;
     private static final int RANGE = 40;
     private static final int REPLAN_TICKS = 20;
     private static final int STUCK_TICKS = 40;
@@ -86,11 +97,15 @@ public class DriveTask implements Task {
             if (left < CLOSE_ENOUGH) {
                 return ToolResult.ok("Stopped " + (int) left + " blocks away, as close as the ground allows");
             }
-            return ToolResult.fail("No way found, stopped " + (int) left + " blocks away");
+            String where = wet(player) ? ", the target is in water this mount cannot cross" : "";
+            return ToolResult.fail("No way found, stopped " + (int) left + " blocks away" + where);
         }
         if (vehicle instanceof AbstractMinecart) {
             push(player, vehicle, x, z, CART_SPEED);
             return null;
+        }
+        if (vehicle instanceof ItemSteerable) {
+            Items.hold(player, stack -> stack.getItem() instanceof FoodOnAStickItem);
         }
         if (vehicle instanceof LivingEntity mount && mount.getControllingPassenger() != player) {
             stop(player, vehicle);
@@ -115,9 +130,10 @@ public class DriveTask implements Task {
             anchor = vehicle.position();
         }
         if (stuck || ticks % REPLAN_TICKS == 0) {
-            route = RoutePlanner.plan(new MountGround(player.level(), vehicle instanceof AbstractBoat,
-                    (int) Math.ceil(vehicle.getBbHeight() + RIDER_ROOM)), here,
-                    (int) Math.floor(x), (int) Math.floor(z), RANGE, avoided);
+            route = plan(player, vehicle, here, SAFE_DROP);
+            if (route.isEmpty()) {
+                route = plan(player, vehicle, here, ESCAPE_DROP);
+            }
             if (route.isEmpty()) {
                 retries++;
                 avoided.clear();
@@ -132,9 +148,34 @@ public class DriveTask implements Task {
             return null;
         }
         Cell next = route.get(Math.min(1, route.size() - 1));
+        if (vehicle instanceof AbstractHorse && vehicle.isInWater() && !vehicle.onGround()) {
+            swim(player, vehicle, next.x() + 0.5, next.z() + 0.5);
+            return null;
+        }
         push(player, vehicle, next.x() + 0.5, next.z() + 0.5,
                 vehicle instanceof AbstractBoat ? BOAT_SPEED : 0);
         return null;
+    }
+
+    private static void swim(AiPlayer player, Entity vehicle, double towardX, double towardZ) {
+        push(player, vehicle, towardX, towardZ, SWIM_SPEED);
+        Vec3 motion = vehicle.getDeltaMovement();
+        double lift = vehicle.horizontalCollision ? BANK_HOP
+                : vehicle.isEyeInFluid(FluidTags.WATER) ? SWIM_LIFT : motion.y;
+        vehicle.setDeltaMovement(motion.x, lift, motion.z);
+    }
+
+    private boolean wet(AiPlayer player) {
+        int column = (int) Math.floor(x);
+        int row = (int) Math.floor(z);
+        int top = player.level().getHeight(Heightmap.Types.WORLD_SURFACE, column, row) - 1;
+        return player.level().getFluidState(new BlockPos(column, top, row)).is(FluidTags.WATER);
+    }
+
+    private List<Cell> plan(AiPlayer player, Entity vehicle, Cell here, int drop) {
+        MountGround ground = new MountGround(player.level(), vehicle instanceof AbstractBoat,
+                vehicle instanceof AbstractHorse, (int) Math.ceil(vehicle.getBbHeight() + RIDER_ROOM), drop);
+        return RoutePlanner.plan(ground, here, (int) Math.floor(x), (int) Math.floor(z), RANGE, avoided);
     }
 
     private static boolean near(Entity vehicle, Cell cell) {
