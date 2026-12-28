@@ -1,5 +1,16 @@
 # Changelog - TestMCP
 
+## [0.40.0] - 2026-12-28
+
+### Added
+- With no room to take off, the companion breaks natural blocks overhead: never built blocks, nor under lava or falling blocks.
+
+### Fixed
+- Stop walking forever towards a launch spot it cannot reach.
+
+### Known issues
+- Nether elytra flight can still kill the companion.
+
 ## [0.39.0] - 2026-12-28
 
 ### Changed

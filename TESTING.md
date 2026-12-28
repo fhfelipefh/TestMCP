@@ -22,6 +22,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `basics.py` | Ladder, sign, shearing, milking, villager trade, stonecutter, armour, food, bow, boat, bed |
 | `travel.py` | Normal world: long elytra flights, landing by the sea, horse, camel, pig, happy ghast and boat |
 | `course.py` | Flat obstacle course with walls, a lake and lava for horse, camel, pig and happy ghast |
+| `launch.py` | Sealed room: take off by breaking the roof, and refusing lava or built blocks |
 | `dimensions.py` | Nether and End: walking, elytra, strider, happy ghast and horse, including the void |
 | `tools.py` | Follow, collect, build, give, container, attack, fell, mine, break, bucket, farm, breed, fish, craft, make, store, guard, portal, triggers, memory, blueprints and houses |
 | `interactions.py` | Mounts, elytra, book, beacon, anvil, enchanting, brewing, loom, smithing, shield, trident, crossbow, spyglass, brush, vines, scaffolding, command block |
@@ -97,7 +98,8 @@ The tools for perception, chat, screens and scenarios that do not start with `ai
 
 - End: walking off is refused by the horse, the happy ghast crosses the void, a flight over the island landed 3 to 6 blocks from the target, and a flight towards empty void turned back and landed at full health. Before 0.38.0 that last case killed the companion.
 - Nether arenas: strider over lava, happy ghast and horse arrived at full health.
-- Nether elytra (0.39.0), `dimensions.py netherfly`, 16 flights: 11 landed within 56 blocks, 2 came down far short, 2 found no way to take off, 1 ran out of rockets. No deaths. A round of 14 just before had one hard landing (health 7). In 0.38.0 only 4 of 14 got close.
+- Nether elytra, `dimensions.py netherfly`, 16 flights per version on the same routes: 0.40.0 landed within 65 blocks 11 times, never failed to take off, died 3 times. 0.39.0 rerun: 11 landed, 1 failed to take off, died 2 times. The 0.39.0 rounds with no deaths were luck.
+- `launch.py` in a sealed room: breaks a dirt or natural leaf roof and lands 3 blocks from the target; leaves a stone brick roof and a roof with lava above untouched.
 - Offline, the pilot over captured Nether terrain (180 trips): arrivals went from 103 to 131 and deaths from 13 to 4. Lava and walls can still kill.
 - Interrupting a flight with `ai_stop` lands the companion.
 - Happy ghast in the normal world: 8 of 8 arrived after adding a way out from under tree canopies; it had failed 2 of 5 traced trips before. One earlier batch with the fix had 2 of 8 that did not arrive; the cause was not logged, probably the script not managing to mount.

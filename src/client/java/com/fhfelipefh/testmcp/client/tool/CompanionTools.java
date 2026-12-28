@@ -170,7 +170,8 @@ public final class CompanionTools {
                 "z!:integer"), arguments -> new DriveTask(Tools.integer(arguments, "x", 0) + 0.5,
                 Tools.integer(arguments, "z", 0) + 0.5));
         task(runtime, "ai_fly", "Fly with the equipped elytra and firework rockets to x z, avoiding terrain and "
-                + "obstacles by itself and landing near the target. altitude is a minimum height",
+                + "obstacles by itself and landing near the target. With no room to take off it breaks natural blocks "
+                        + "overhead, never built ones nor under lava. altitude is a minimum height",
                 ToolSpec.schema("x!:integer", "z!:integer", "altitude:integer"),
                 arguments -> new FlyTask(Tools.integer(arguments, "x", 0) + 0.5,
                         Tools.integer(arguments, "z", 0) + 0.5, Tools.integer(arguments, "altitude", -64)));

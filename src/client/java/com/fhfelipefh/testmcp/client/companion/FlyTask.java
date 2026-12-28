@@ -2,9 +2,16 @@ package com.fhfelipefh.testmcp.client.companion;
 
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.path.PathFinder;
 import com.fhfelipefh.testmcp.pilot.Flight;
 import com.fhfelipefh.testmcp.pilot.FlightPilot;
 import com.fhfelipefh.testmcp.pilot.Heading;
+import com.fhfelipefh.testmcp.pilot.LaunchShaft;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.world.InteractionHand;
@@ -26,6 +33,10 @@ public class FlyTask implements Task {
     private static final int OPEN_PITCH = -45;
     private static final int SPOTS_TRIED = 8;
     private static final int HOPS = 5;
+    private static final int DIG_SEARCH = 8;
+    private static final int DIG_REACH = 5;
+    private static final int WIDE_BUDGET = 12;
+    private static final int DIGS = 3;
     private static final double HOP_GAIN = 16;
     private static final int ROCKET_REACH = 40;
     private static final int ROCKET_RESERVE = 3;
@@ -47,6 +58,11 @@ public class FlyTask implements Task {
     private Cell goingTo;
     private double launched;
     private boolean narrow;
+    private final List<BlockPos> clearing = new ArrayList<>();
+    private Cell digSpot;
+    private BreakTask breaking;
+    private int digs;
+    private int broken;
     private int hops;
 
     public FlyTask(double x, double z, int altitude) {
@@ -75,7 +91,8 @@ public class FlyTask implements Task {
     @Override
     public String describe() {
         return "flying to " + (int) x + ", " + (int) z + ", " + (int) left + " blocks left at y " + height
-                + (pilot.landing() ? ", landing" : "");
+                + (pilot.landing() ? ", landing" : "")
+                + (digSpot == null ? "" : ", clearing space to take off");
     }
 
     @Override
@@ -90,6 +107,8 @@ public class FlyTask implements Task {
         launched = Double.MAX_VALUE;
         hops = 0;
         narrow = false;
+        stopDigging();
+        digs = 0;
     }
 
     @Override
@@ -112,7 +131,9 @@ public class FlyTask implements Task {
                 hop();
                 return null;
             }
-            return left < LANDED ? ToolResult.ok("Landed " + (int) left + " blocks from the target, at " + where)
+            String dug = broken == 0 ? "" : ", broke " + broken + " blocks to take off";
+            return left < LANDED
+                    ? ToolResult.ok("Landed " + (int) left + " blocks from the target, at " + where + dug)
                     : ToolResult.fail("Came down " + (int) left + " blocks short, at " + where);
         }
         if (!airborne) {
@@ -144,6 +165,9 @@ public class FlyTask implements Task {
     }
 
     private ToolResult takeOff(AiPlayer player) {
+        if (digSpot != null) {
+            return excavate(player);
+        }
         if (walker != null || player.isInWater()
                 || player.onGround() && !openSky(player, player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
             return walkOut(player);
@@ -170,7 +194,7 @@ public class FlyTask implements Task {
         if (walker == null) {
             Cell spot = openSpot(player);
             if (spot == null) {
-                return squeeze(player, "No open sky nearby to take off from");
+                return squeeze(player, "No open sky nearby to take off from, and no safe roof to break");
             }
             goingTo = spot;
             walker = new Walker(cell -> cell.x() == spot.x() && cell.z() == spot.z(), spot);
@@ -206,32 +230,136 @@ public class FlyTask implements Task {
     }
 
     private ToolResult squeeze(AiPlayer player, String failure) {
-        if (narrow || !air(player).roofed()) {
-            return ToolResult.fail(failure);
+        if (!narrow && air(player).roofed()) {
+            narrow = true;
+            unreachable.clear();
+            return null;
         }
-        narrow = true;
-        unreachable.clear();
+        return digs++ < DIGS && planDig(player) ? null : ToolResult.fail(failure);
+    }
+
+    private static void explore(AiPlayer player, Predicate<Cell> goal) {
+        Cell start = Walker.cell(player);
+        PathFinder.find(new LevelTerrain(player.level()), start, goal, start, PathFinder.DEFAULT_NODES);
+    }
+
+    private boolean planDig(AiPlayer player) {
+        LevelAirspace air = air(player);
+        LevelCeiling ceiling = new LevelCeiling(player.level());
+        int sky = air.roofed() ? ROOFED_SKY : SKY;
+        Shaft best = new Shaft();
+        explore(player, feet -> {
+            int away = Math.abs(feet.x() - player.getBlockX()) + Math.abs(feet.z() - player.getBlockZ());
+            if (away > DIG_SEARCH || unreachable.contains(feet)) {
+                return false;
+            }
+            for (int width = 1; width >= 0; width--) {
+                Optional<List<Cell>> plan = LaunchShaft.plan(ceiling, feet, width, DIG_REACH, sky);
+                if (plan.isEmpty() || width == 1 && plan.get().size() > WIDE_BUDGET) {
+                    continue;
+                }
+                best.offer(feet, plan.get(), width == 0, plan.get().size() + away + (width == 0 ? WIDE_BUDGET : 0));
+            }
+            return false;
+        });
+        if (best.spot == null) {
+            return false;
+        }
+        Cell chosen = best.spot;
+        digSpot = chosen;
+        narrow = best.thin;
+        walker = new Walker(cell -> cell.x() == chosen.x() && cell.z() == chosen.z(), chosen);
+        clearing.clear();
+        best.blocks.forEach(cell -> clearing.add(new BlockPos(cell.x(), cell.y(), cell.z())));
+        return true;
+    }
+
+    private static final class Shaft {
+
+        private Cell spot;
+        private List<Cell> blocks = List.of();
+        private boolean thin;
+        private int price = Integer.MAX_VALUE;
+
+        private void offer(Cell feet, List<Cell> plan, boolean narrowed, int cost) {
+            if (cost < price) {
+                price = cost;
+                spot = feet;
+                blocks = plan;
+                thin = narrowed;
+            }
+        }
+    }
+
+    private ToolResult excavate(AiPlayer player) {
+        if (walker != null) {
+            Walker.State walked = walker.tick(player);
+            if (walked == Walker.State.FAILED) {
+                unreachable.add(digSpot);
+                stopDigging();
+            } else if (walked == Walker.State.ARRIVED) {
+                walker = null;
+            }
+            return null;
+        }
+        if (breaking != null) {
+            ToolResult result = breaking.tick(player);
+            if (result == null) {
+                return null;
+            }
+            breaking = null;
+            if (result.error()) {
+                return ToolResult.fail("Cannot clear space to take off: " + result.text());
+            }
+            broken++;
+            return null;
+        }
+        if (!clearing.isEmpty()) {
+            breaking = new BreakTask(clearing.removeFirst());
+            return null;
+        }
+        digSpot = null;
         return null;
+    }
+
+    private void stopDigging() {
+        digSpot = null;
+        breaking = null;
+        walker = null;
+        clearing.clear();
     }
 
     private Cell openSpot(AiPlayer player) {
         LevelAirspace air = air(player);
+        Set<Cell> reachable = player.isInWater() ? Set.of() : reachable(player);
         int reach = player.isInWater() ? SWIM_SEARCH : air.roofed() ? ROOFED_SEARCH : LAUNCH_SEARCH;
-        for (int radius = 1; radius <= reach; radius++) {
+        for (int radius = 0; radius <= reach; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     int column = player.getBlockX() + dx;
                     int row = player.getBlockZ() + dz;
                     int surface = air.surface(column, row);
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == radius && (player.isInWater() || Math.abs(surface - player.getBlockY()) < 6)
+                    Cell cell = new Cell(column, surface, row);
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == radius
+                            && (player.isInWater() || Math.abs(surface - player.getBlockY()) < 6
+                            && reachable.contains(cell))
                             && air.landable(column, row) && openSky(player, column, surface, row)
-                            && !unreachable.contains(new Cell(column, surface, row))) {
-                        return new Cell(column, surface, row);
+                            && !unreachable.contains(cell)) {
+                        return cell;
                     }
                 }
             }
         }
         return null;
+    }
+
+    private static Set<Cell> reachable(AiPlayer player) {
+        Set<Cell> cells = new HashSet<>();
+        explore(player, cell -> {
+            cells.add(cell);
+            return false;
+        });
+        return cells;
     }
 
     private boolean openSky(AiPlayer player, int column, int from, int row) {
