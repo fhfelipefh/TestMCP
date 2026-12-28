@@ -96,8 +96,8 @@ Flat world: `interactions.py`, `tools.py` and `course.py`. Normal world, seed 20
 
 - Obstacle course (wall, lake, lava): horse 21 s, camel 66 s, pig 29 s, happy ghast 22 s, all arrived at full health.
 - Four elytra flights of 300 to 640 blocks: all landed at full health in the last run, 3 to 50 blocks from the target.
-- Normal world mounts: pig and boat arrived; horse stopped 6 blocks short; camel gave up in a forest, 47 blocks short.
-- `circuit.py`, `orientation.py`, `piston.py` and `basics.py` were not repeated for this version.
+- Normal world mounts, repeated after the release: horse, pig, happy ghast and boat arrived at full health (2 to 5 blocks off); camel gave up in a forest, 45 blocks short.
+- Repeated after the release: `circuit.py` (63 of 63 blocks, creative and survival), `orientation.py` (292 block states, 0 wrong), `piston.py` (copied door works) and `basics.py` (ladders up and down, items and menus).
 
 Limits of these checks:
 
