@@ -14,6 +14,7 @@ public record LevelAirspace(Level level, int from) implements Airspace {
     private static final int OPEN_CLEARANCE = 14;
     private static final int ROOFED_CLEARANCE = 6;
 
+    @Override
     public boolean roofed() {
         return level.dimensionType().hasCeiling();
     }

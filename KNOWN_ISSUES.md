@@ -44,7 +44,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Carrinho de mina segue os trilhos e não desvia.
 - [ ] Barco e happy ghast são movidos pelo companheiro a velocidade fixa.
 - [ ] Lhama não pode ser guiada (regra do jogo).
-- [ ] Voo no Nether é pouco confiável: em 14 tentativas, 4 pousaram perto, 6 não decolaram e 4 não chegaram (sem mortes). Prefira strider, happy ghast ou caminhar.
+- [ ] Voo no Nether ainda falha cerca de 1 em 3 vezes (não decola, pousa longe ou fica sem foguetes). No simulador, cerca de 2 em 100 viagens terminam em morte: não use com itens que não pode perder.
 - [ ] Usar cama no Nether ou no End explode, como no jogo; o companheiro não impede.
 - [ ] Porco pode andar alguns blocos depois de chegar.
 

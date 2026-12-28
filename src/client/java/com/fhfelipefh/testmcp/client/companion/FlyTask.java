@@ -5,6 +5,8 @@ import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.pilot.Flight;
 import com.fhfelipefh.testmcp.pilot.FlightPilot;
 import com.fhfelipefh.testmcp.pilot.Heading;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,7 +20,13 @@ public class FlyTask implements Task {
     private static final int TAKEOFF_TICKS = 60;
     private static final int LAUNCH_SEARCH = 24;
     private static final int SKY = 24;
-    private static final int ROOFED_SKY = 8;
+    private static final int ROOFED_SKY = 6;
+    private static final int ROOFED_SEARCH = 40;
+    private static final int ROOFED_PITCH = -20;
+    private static final int OPEN_PITCH = -45;
+    private static final int SPOTS_TRIED = 8;
+    private static final int HOPS = 5;
+    private static final double HOP_GAIN = 16;
     private static final int ROCKET_REACH = 40;
     private static final int ROCKET_RESERVE = 3;
     private static final int SWIM_SEARCH = 64;
@@ -35,12 +43,27 @@ public class FlyTask implements Task {
     private int ticks;
     private int stalled;
     private boolean airborne;
+    private final Set<Cell> unreachable = new HashSet<>();
+    private Cell goingTo;
+    private double launched;
+    private boolean narrow;
+    private int hops;
 
     public FlyTask(double x, double z, int altitude) {
         this.x = x;
         this.z = z;
         this.altitude = altitude;
         resume();
+    }
+
+    private void hop() {
+        pilot = new FlightPilot(x, z, altitude, MARGIN);
+        walker = null;
+        unreachable.clear();
+        airborne = false;
+        ticks = 0;
+        stalled = 0;
+        best = Double.MAX_VALUE;
     }
 
     public static FlyTask touchDown(AiPlayer player) {
@@ -63,6 +86,10 @@ public class FlyTask implements Task {
         ticks = 0;
         stalled = 0;
         airborne = false;
+        unreachable.clear();
+        launched = Double.MAX_VALUE;
+        hops = 0;
+        narrow = false;
     }
 
     @Override
@@ -79,6 +106,11 @@ public class FlyTask implements Task {
                     + (player.isInWater() ? ", in water" : "");
             if (pilot.diverted()) {
                 return ToolResult.fail("No safe way to the target, turned back and landed at " + where);
+            }
+            if (left >= LANDED && air(player).roofed() && !player.isInWater() && left < launched - HOP_GAIN
+                    && ++hops < HOPS) {
+                hop();
+                return null;
             }
             return left < LANDED ? ToolResult.ok("Landed " + (int) left + " blocks from the target, at " + where)
                     : ToolResult.fail("Came down " + (int) left + " blocks short, at " + where);
@@ -113,16 +145,18 @@ public class FlyTask implements Task {
 
     private ToolResult takeOff(AiPlayer player) {
         if (walker != null || player.isInWater()
-                || !openSky(player, player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
+                || player.onGround() && !openSky(player, player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
             return walkOut(player);
         }
         if (Hands.hold(player, Items.FIREWORK_ROCKET) != null) {
-            return ToolResult.fail("You need firework rockets");
+            return ToolResult.fail(hops == 0 ? "You need firework rockets"
+                    : "Ran out of firework rockets, " + (int) left + " blocks short");
         }
         if (ticks++ > TAKEOFF_TICKS) {
             return ToolResult.fail("Could not take off");
         }
-        player.setXRot(-45);
+        launched = left;
+        player.setXRot(air(player).roofed() ? ROOFED_PITCH : OPEN_PITCH);
         player.setJumping(player.onGround());
         if (!player.onGround() && player.getDeltaMovement().y < 0 && player.tryToStartFallFlying()) {
             player.setJumping(false);
@@ -136,14 +170,19 @@ public class FlyTask implements Task {
         if (walker == null) {
             Cell spot = openSpot(player);
             if (spot == null) {
-                return ToolResult.fail("No open sky nearby to take off from");
+                return squeeze(player, "No open sky nearby to take off from");
             }
+            goingTo = spot;
             walker = new Walker(cell -> cell.x() == spot.x() && cell.z() == spot.z(), spot);
         }
         switch (walker.tick(player)) {
             case ARRIVED -> walker = null;
             case FAILED -> {
-                return ToolResult.fail("Cannot walk to open sky to take off");
+                unreachable.add(goingTo);
+                walker = null;
+                if (unreachable.size() >= SPOTS_TRIED) {
+                    return squeeze(player, "Cannot walk to open sky to take off");
+                }
             }
             case MOVING -> {
             }
@@ -166,9 +205,18 @@ public class FlyTask implements Task {
         return count;
     }
 
+    private ToolResult squeeze(AiPlayer player, String failure) {
+        if (narrow || !air(player).roofed()) {
+            return ToolResult.fail(failure);
+        }
+        narrow = true;
+        unreachable.clear();
+        return null;
+    }
+
     private Cell openSpot(AiPlayer player) {
         LevelAirspace air = air(player);
-        int reach = player.isInWater() ? SWIM_SEARCH : LAUNCH_SEARCH;
+        int reach = player.isInWater() ? SWIM_SEARCH : air.roofed() ? ROOFED_SEARCH : LAUNCH_SEARCH;
         for (int radius = 1; radius <= reach; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -176,7 +224,8 @@ public class FlyTask implements Task {
                     int row = player.getBlockZ() + dz;
                     int surface = air.surface(column, row);
                     if (Math.max(Math.abs(dx), Math.abs(dz)) == radius && (player.isInWater() || Math.abs(surface - player.getBlockY()) < 6)
-                            && air.landable(column, row) && openSky(player, column, surface, row)) {
+                            && air.landable(column, row) && openSky(player, column, surface, row)
+                            && !unreachable.contains(new Cell(column, surface, row))) {
                         return new Cell(column, surface, row);
                     }
                 }
@@ -185,11 +234,12 @@ public class FlyTask implements Task {
         return null;
     }
 
-    private static boolean openSky(AiPlayer player, int column, int from, int row) {
+    private boolean openSky(AiPlayer player, int column, int from, int row) {
         LevelAirspace air = air(player);
         int sky = air.roofed() ? ROOFED_SKY : SKY;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
+        int width = narrow ? 0 : 1;
+        for (int dx = -width; dx <= width; dx++) {
+            for (int dz = -width; dz <= width; dz++) {
                 for (int up = 2; up < sky; up++) {
                     if (air.solid(column + dx, from + up, row + dz)) {
                         return false;

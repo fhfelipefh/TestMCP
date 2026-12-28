@@ -124,7 +124,9 @@ Flies and rides to a destination on its own, avoiding obstacles.
 
 Horses and camels swim across water when needed.
 
-Works in the Nether and End: striders cross lava and flights turn back from the void. Nether elytra flight is still unreliable.
+Works in the Nether and End: striders cross lava and flights turn back from the void. Nether elytra flight follows a route through the caverns, with some risk left.
+
+Nether flight now plans a 3D route through the caverns.
 
 ## Security and privacy
 

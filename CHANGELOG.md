@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.39.0] - 2026-12-28
+
+### Changed
+- In the Nether, elytra flight plans a 3D route through the caverns, keeps clear of lava when landing and takes off again after coming down short.
+
+### Fixed
+- Take off under a low ceiling; try other launch spots when one cannot be reached.
+
 ## [0.38.0] - 2026-12-28
 
 ### Added

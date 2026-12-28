@@ -97,7 +97,8 @@ The tools for perception, chat, screens and scenarios that do not start with `ai
 
 - End: walking off is refused by the horse, the happy ghast crosses the void, a flight over the island landed 3 to 6 blocks from the target, and a flight towards empty void turned back and landed at full health. Before 0.38.0 that last case killed the companion.
 - Nether arenas: strider over lava, happy ghast and horse arrived at full health.
-- Nether elytra, 14 attempts after the fixes: 4 landed within 55 blocks, 6 refused to take off, 4 could not get there. No deaths. Before 0.38.0 it refused to take off, and the first fix flew into walls and died.
+- Nether elytra (0.39.0), `dimensions.py netherfly`, 16 flights: 11 landed within 56 blocks, 2 came down far short, 2 found no way to take off, 1 ran out of rockets. No deaths. A round of 14 just before had one hard landing (health 7). In 0.38.0 only 4 of 14 got close.
+- Offline, the pilot over captured Nether terrain (180 trips): arrivals went from 103 to 131 and deaths from 13 to 4. Lava and walls can still kill.
 - Interrupting a flight with `ai_stop` lands the companion.
 - Happy ghast in the normal world: 8 of 8 arrived after adding a way out from under tree canopies; it had failed 2 of 5 traced trips before. One earlier batch with the fix had 2 of 8 that did not arrive; the cause was not logged, probably the script not managing to mount.
 - A boat trip in the normal world stopped 14 blocks short of its target.

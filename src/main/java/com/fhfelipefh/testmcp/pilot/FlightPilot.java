@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.pilot;
 
+import java.util.List;
+
 public final class FlightPilot {
 
     private static final double[] YAWS = {0, 12, -12, 25, -25, 40, -40, 60, -60, 85, -85, 115, -115, 150, -150, 180};
@@ -12,6 +14,9 @@ public final class FlightPilot {
     private static final int SPOT_RADIUS = 56;
     private static final int SURROUNDINGS = 9;
     private static final double BLIND_CLIMB = 10;
+    private static final int REROUTE = 60;
+    private static final double LEAD = 14;
+    private static final double SLOW = 0.45;
 
     private double targetX;
     private double targetZ;
@@ -28,6 +33,8 @@ public final class FlightPilot {
     private double refugeX = Double.NaN;
     private double refugeZ;
     private boolean diverted;
+    private List<SkyRoute.Point> route = List.of();
+    private int sinceRoute = REROUTE;
 
     public FlightPilot(double targetX, double targetZ, double minimumAltitude, double margin) {
         this.targetX = targetX;
@@ -79,7 +86,10 @@ public final class FlightPilot {
         if (!landing && distance < LANDING_RANGE) {
             chooseSpot(flight, air);
         }
-        return landing ? land(flight, air) : cruise(flight, air);
+        if (landing) {
+            return land(flight, air);
+        }
+        return air.roofed() ? thread(flight, air, targetX, targetZ) : cruise(flight, air);
     }
 
     private Heading cruise(Flight flight, Airspace air) {
@@ -91,10 +101,72 @@ public final class FlightPilot {
         return boosted(flight, heading, low || heading.pitch() < -20 || flight.speed() < 0.6);
     }
 
+    private static boolean overLava(Flight flight, Airspace air) {
+        for (int ahead = 0; ahead <= 8; ahead += 4) {
+            int x = floor(flight.x() + flight.vx() * ahead);
+            int z = floor(flight.z() + flight.vz() * ahead);
+            if (!air.landable(x, z) && flight.y() + flight.vy() * ahead - air.surface(x, z) < 5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Heading thread(Flight flight, Airspace air, double goalX, double goalZ) {
+        if (++sinceRoute >= REROUTE || route.isEmpty()) {
+            sinceRoute = 0;
+            route = SkyRoute.plan(air, new SkyRoute.Point(floor(flight.x()), floor(flight.y()), floor(flight.z())),
+                    goalX, goalZ);
+        }
+        if (route.isEmpty()) {
+            return cruise(flight, air);
+        }
+        SkyRoute.Point next = waypoint(flight, air);
+        double x = next.x() + 0.5;
+        double z = next.z() + 0.5;
+        double rise = next.y() + 0.5 - flight.y();
+        double pitch = Math.clamp(-Math.toDegrees(Math.atan2(rise, Math.hypot(x - flight.x(), z - flight.z()))) - 4,
+                -45, 30);
+        Heading heading = avoid(flight, air, bearing(flight, x, z), pitch);
+        boolean climbing = rise > 3 && flight.speed() < 0.8;
+        return boosted(flight, heading, flight.speed() < SLOW || climbing);
+    }
+
+    private SkyRoute.Point waypoint(Flight flight, Airspace air) {
+        int nearest = 0;
+        for (int index = 1; index < route.size(); index++) {
+            if (distance(flight, route.get(index)) < distance(flight, route.get(nearest))) {
+                nearest = index;
+            }
+        }
+        SkyRoute.Point chosen = route.get(Math.min(nearest + 1, route.size() - 1));
+        for (int index = nearest + 1; index < route.size(); index++) {
+            SkyRoute.Point point = route.get(index);
+            double away = distance(flight, point);
+            if (away > LEAD * 1.5 || clearance(air, flight, point.x() + 0.5 - flight.x(),
+                    point.y() + 0.5 - flight.y(), point.z() + 0.5 - flight.z(), away) < away) {
+                break;
+            }
+            chosen = point;
+        }
+        return chosen;
+    }
+
+    private static double distance(Flight flight, SkyRoute.Point point) {
+        double dx = point.x() + 0.5 - flight.x();
+        double dy = point.y() + 0.5 - flight.y();
+        double dz = point.z() + 0.5 - flight.z();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
     private Heading land(Flight flight, Airspace air) {
         double away = Math.hypot(spotX - flight.x(), spotZ - flight.z());
         double height = flight.y() - spotY;
         double bearing = bearing(flight, spotX, spotZ);
+        if (air.roofed() && away > 2 && overLava(flight, air)) {
+            Heading up = avoid(flight, air, bearing, -30);
+            return boosted(flight, up, flight.speed() < 0.35);
+        }
         double pitch;
         boolean climb = false;
         if (away > 14) {
@@ -240,7 +312,7 @@ public final class FlightPilot {
                 if (air.surface(x + dx, z + dz) > height + 2) {
                     hazards += 2;
                 } else if (!air.landable(x + dx, z + dz)) {
-                    hazards += 0.5;
+                    hazards += air.roofed() ? 2.5 : 0.5;
                 }
             }
         }

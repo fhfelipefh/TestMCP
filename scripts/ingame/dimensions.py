@@ -153,3 +153,12 @@ if section('end'):
     mount(END, 'happy_ghast', '{equipment:{body:{id:"minecraft:white_harness"}}}', (1052, 1000), lift=1)
     arena(END, 70, 'air')
     mount(END, 'horse', '{Tame:1b,%s}' % SADDLE, (1052, 1000))
+
+if sys.argv[1:] == ['netherfly']:
+    for offset in ((200, 200), (-220, 60), (60, -240), (250, 0), (-100, 200), (90, 90), (-180, -180), (0, -130),
+                   (120, 40), (-90, -90), (0, 150), (-150, 0), (130, -130), (-60, 180), (220, -100), (-120, -200)):
+        wild(NETHER, 100)
+        report('nether flight', offset)
+        elytra(*offset)
+        wait(240)
+        report(' final', status().get('lastResult'))

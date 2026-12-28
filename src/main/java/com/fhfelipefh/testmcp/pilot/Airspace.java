@@ -12,6 +12,10 @@ public interface Airspace {
         return Integer.MIN_VALUE;
     }
 
+    default boolean roofed() {
+        return false;
+    }
+
     default int clearance() {
         return 14;
     }
