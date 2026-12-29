@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.40.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.40.0/testmcp-0.40.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.41.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.41.0/testmcp-0.41.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -258,6 +258,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Voo no Nether bem mais confiável: rota 3D pelas cavernas. / Much more reliable Nether flight with a 3D route through the caverns.
 
 - Abre espaço para decolar quebrando só blocos naturais. / Breaks only natural blocks to make room to take off.
+
+- Voo no Nether com menos mortes (4 em 80 rotas de teste; antes 5 em 40): guarda foguetes, sai da lava e pousa antes de a elytra quebrar. / Fewer Nether flight deaths (4 in 80 test routes, down from 5 in 40): keeps spare rockets, climbs out of lava and lands before the elytra breaks.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

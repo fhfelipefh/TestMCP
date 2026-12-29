@@ -130,6 +130,8 @@ Nether flight now plans a 3D route through the caverns.
 
 With no room to take off it breaks natural blocks overhead, never built ones.
 
+Nether flight is safer: it keeps 12 spare rockets (carry more than 12 to take off under a roof), climbs out of lava and lands before the elytra breaks. It can still die: 4 in 80 test routes, all collisions.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

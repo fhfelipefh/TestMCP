@@ -9,6 +9,7 @@ public final class FlightPilot {
     private static final double LOOK_AHEAD_GROUND = 72;
     private static final double STEP = 0.75;
     private static final int LANDING_PATIENCE = 300;
+    private static final int HOVER_LIMIT = 600;
     private static final double APPROACH_SPEED = 0.7;
     private static final int BOOST_INTERVAL = 24;
     private static final int SPOT_RADIUS = 56;
@@ -17,6 +18,12 @@ public final class FlightPilot {
     private static final int REROUTE = 60;
     private static final double LEAD = 14;
     private static final double SLOW = 0.45;
+    private static final double BOOST_RUN = 12;
+    private static final double[] LAUNCH_YAWS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
+    private static final float STRAIGHT_UP = -88;
+    private static final double FALLING = -0.6;
+    private static final float STALL_PITCH = -58;
+    private static final float GLIDE_PITCH = -5;
 
     private double targetX;
     private double targetZ;
@@ -26,6 +33,7 @@ public final class FlightPilot {
     private int sinceBoost = BOOST_INTERVAL;
     private boolean landing;
     private int landingTicks;
+    private int hovered;
     private double spotX;
     private double spotZ;
     private int spotY;
@@ -76,6 +84,24 @@ public final class FlightPilot {
         targetZ = flight.z();
     }
 
+    public void comeDown(Flight flight, Airspace air) {
+        hovered = 0;
+        for (int radius = 0; radius <= SPOT_RADIUS; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    int x = floor(flight.x()) + dx;
+                    int z = floor(flight.z()) + dz;
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == radius && flat(air, x, z)) {
+                        targetX = x + 0.5;
+                        targetZ = z + 0.5;
+                        settle(air, x, z);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     public Heading steer(Flight flight, Airspace air) {
         sinceBoost++;
         if (Double.isNaN(refugeX) || !diverted && flat(air, floor(flight.x()), floor(flight.z()))) {
@@ -86,10 +112,30 @@ public final class FlightPilot {
         if (!landing && distance < LANDING_RANGE) {
             chooseSpot(flight, air);
         }
-        if (landing) {
-            return land(flight, air);
+        if (landing && ++hovered > HOVER_LIMIT) {
+            comeDown(flight, air);
         }
-        return air.roofed() ? thread(flight, air, targetX, targetZ) : cruise(flight, air);
+        Heading heading;
+        if (landing) {
+            heading = land(flight, air);
+        } else {
+            heading = air.roofed() ? thread(flight, air, targetX, targetZ) : cruise(flight, air);
+        }
+        return recover(flight, room(flight, air, heading));
+    }
+
+    private Heading room(Flight flight, Airspace air, Heading heading) {
+        if (heading.boost() && runway(air, flight, heading) < 3) {
+            return new Heading(heading.yaw(), heading.pitch(), false);
+        }
+        return heading;
+    }
+
+    private static Heading recover(Flight flight, Heading heading) {
+        if (flight.vy() > FALLING || heading.pitch() > STALL_PITCH || heading.boost()) {
+            return heading;
+        }
+        return new Heading(heading.yaw(), GLIDE_PITCH, false);
     }
 
     private Heading cruise(Flight flight, Airspace air) {
@@ -190,6 +236,33 @@ public final class FlightPilot {
                 : avoid(flight, air, bearing, pitch);
         boolean powered = climb && away > 14 && landingTicks++ < LANDING_PATIENCE;
         return boosted(flight, heading, powered && flight.speed() < 0.9);
+    }
+
+    public Heading launch(Flight flight, Airspace air, float pitch) {
+        double wanted = bearing(flight, targetX, targetZ);
+        for (double turn : LAUNCH_YAWS) {
+            Heading heading = new Heading((float) (wanted + turn), pitch, true);
+            if (runway(air, flight, heading) >= BOOST_RUN) {
+                return heading;
+            }
+        }
+        return new Heading((float) wanted, STRAIGHT_UP, column(air, flight) >= BOOST_RUN);
+    }
+
+    private double runway(Airspace air, Flight flight, Heading heading) {
+        double yaw = Math.toRadians(heading.yaw());
+        double pitch = Math.toRadians(heading.pitch());
+        double flat = Math.cos(pitch);
+        return clearance(air, flight, -Math.sin(yaw) * flat, -Math.sin(pitch), Math.cos(yaw) * flat, BOOST_RUN);
+    }
+
+    private static double column(Airspace air, Flight flight) {
+        for (int up = 2; up <= BOOST_RUN; up++) {
+            if (solid(air, flight.x(), flight.y() + up, flight.z())) {
+                return up - 2;
+            }
+        }
+        return BOOST_RUN;
     }
 
     private Heading boosted(Flight flight, Heading heading, boolean wanted) {

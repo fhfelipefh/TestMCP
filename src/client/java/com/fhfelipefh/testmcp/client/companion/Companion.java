@@ -49,6 +49,7 @@ public class Companion {
     private String lastResult = "";
     private boolean pauseOnLostFocus;
     private boolean interrupted;
+    private final LavaEscape lava = new LavaEscape();
     private final TriggerEngine triggers;
 
     public Companion(ControlState control, TriggerEngine triggers) {
@@ -215,10 +216,14 @@ public class Companion {
             reviveIn = REVIVE_TICKS;
             return;
         }
-        if (control.paused() || control.readOnly() || !control.granted(Consent.COMPANION)) {
+        boolean permitted = !control.paused() && !control.readOnly() && control.granted(Consent.COMPANION);
+        boolean escaping = permitted && !player.isPassenger() && lava.active(player);
+        if (!permitted) {
             if (task != null || !triggers.active().isEmpty()) {
                 cancel("Stopped by the player");
             }
+        } else if (escaping) {
+            interrupted = true;
         } else if (triggers.tick(player)) {
             interrupted = true;
         } else if (task != null) {
@@ -243,6 +248,9 @@ public class Companion {
         }
         if (player.isChangingDimension()) {
             player.hasChangedDimension();
+        }
+        if (escaping) {
+            lava.apply(player);
         }
         player.connection.resetPosition();
         player.doTick();

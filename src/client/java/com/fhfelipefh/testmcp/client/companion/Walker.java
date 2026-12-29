@@ -114,5 +114,6 @@ public class Walker {
         player.xxa = 0.0F;
         player.setJumping(false);
         player.setSprinting(false);
+        player.setShiftKeyDown(false);
     }
 }

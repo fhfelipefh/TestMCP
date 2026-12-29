@@ -17,6 +17,7 @@ import java.util.Set;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,11 +38,17 @@ public class FlyTask implements Task {
     private static final int DIG_REACH = 5;
     private static final int WIDE_BUDGET = 12;
     private static final int DIGS = 3;
+    private static final int LAUNCH_TRIES = 24;
+    private static final int SETTLE = 10;
+    private static final double AT_REST = 0.1;
+    private static final int BOUNCE = 5;
     private static final double HOP_GAIN = 16;
     private static final int ROCKET_REACH = 40;
     private static final int ROCKET_RESERVE = 3;
     private static final int SWIM_SEARCH = 64;
     private static final int PATIENCE = 1200;
+    private static final int WEAR_RESERVE = 45;
+    private static final int ROOFED_ROCKETS = 12;
 
     private final double x;
     private final double z;
@@ -54,6 +61,7 @@ public class FlyTask implements Task {
     private int ticks;
     private int stalled;
     private boolean airborne;
+    private String ending;
     private final Set<Cell> unreachable = new HashSet<>();
     private Cell goingTo;
     private double launched;
@@ -63,6 +71,8 @@ public class FlyTask implements Task {
     private BreakTask breaking;
     private int digs;
     private int broken;
+    private int settled;
+    private int aloft;
     private int hops;
 
     public FlyTask(double x, double z, int altitude) {
@@ -77,6 +87,8 @@ public class FlyTask implements Task {
         walker = null;
         unreachable.clear();
         airborne = false;
+        ending = null;
+        settled = 0;
         ticks = 0;
         stalled = 0;
         best = Double.MAX_VALUE;
@@ -103,6 +115,8 @@ public class FlyTask implements Task {
         ticks = 0;
         stalled = 0;
         airborne = false;
+        ending = null;
+        settled = 0;
         unreachable.clear();
         launched = Double.MAX_VALUE;
         hops = 0;
@@ -119,8 +133,20 @@ public class FlyTask implements Task {
         left = Math.hypot(x - player.getX(), z - player.getZ());
         airborne = airborne || player.isFallFlying();
         height = player.getBlockY();
+        if (player.isInLava()) {
+            settled = 0;
+            return null;
+        }
         if (airborne && (player.onGround() || player.isInWater())) {
+            aloft = 0;
             player.stopFallFlying();
+            if (!player.isInWater()) {
+                player.setShiftKeyDown(true);
+                if (settled++ < SETTLE || player.getDeltaMovement().horizontalDistance() > AT_REST) {
+                    return null;
+                }
+                player.setShiftKeyDown(false);
+            }
             String where = player.blockPosition().toShortString() + ", health " + (int) player.getHealth()
                     + (player.isInWater() ? ", in water" : "");
             if (pilot.diverted()) {
@@ -134,11 +160,17 @@ public class FlyTask implements Task {
             String dug = broken == 0 ? "" : ", broke " + broken + " blocks to take off";
             return left < LANDED
                     ? ToolResult.ok("Landed " + (int) left + " blocks from the target, at " + where + dug)
-                    : ToolResult.fail("Came down " + (int) left + " blocks short, at " + where);
+                    : ToolResult.fail("Came down " + (int) left + " blocks short, at " + where
+                    + (ending == null ? "" : ", " + ending));
         }
         if (!airborne) {
             return takeOff(player);
         }
+        if (settled > 0 && aloft++ < BOUNCE) {
+            return null;
+        }
+        settled = 0;
+        player.setShiftKeyDown(false);
         if (!player.isFallFlying()) {
             if (player.getDeltaMovement().y < 0) {
                 player.tryToStartFallFlying();
@@ -160,6 +192,10 @@ public class FlyTask implements Task {
                 && rockets(player) < pilot.refugeDistance(flight) / ROCKET_REACH + ROCKET_RESERVE) {
             pilot.divert();
         }
+        if (ending == null && (wear(player) <= WEAR_RESERVE || lowOnRockets(player, air))) {
+            ending = wear(player) <= WEAR_RESERVE ? "the elytra is about to break" : "keeping the last rockets";
+            pilot.comeDown(flight, air);
+        }
         apply(player, pilot.steer(flight, air));
         return null;
     }
@@ -169,8 +205,16 @@ public class FlyTask implements Task {
             return excavate(player);
         }
         if (walker != null || player.isInWater()
-                || player.onGround() && !openSky(player, player.getBlockX(), player.getBlockY(), player.getBlockZ())) {
+                || player.onGround() && (unreachable.contains(Walker.cell(player))
+                || !openSky(player, player.getBlockX(), player.getBlockY(), player.getBlockZ()))) {
             return walkOut(player);
+        }
+        if (wear(player) <= WEAR_RESERVE) {
+            return ToolResult.fail("Your elytra is about to break, " + (int) left + " blocks short");
+        }
+        if (lowOnRockets(player, air(player))) {
+            return ToolResult.fail("Only " + rockets(player) + " rockets left, carry more than " + ROOFED_ROCKETS
+                    + " to fly under a roof, " + (int) left + " blocks short");
         }
         if (Hands.hold(player, Items.FIREWORK_ROCKET) != null) {
             return ToolResult.fail(hops == 0 ? "You need firework rockets"
@@ -180,12 +224,22 @@ public class FlyTask implements Task {
             return ToolResult.fail("Could not take off");
         }
         launched = left;
-        player.setXRot(air(player).roofed() ? ROOFED_PITCH : OPEN_PITCH);
+        Flight flight = new Flight(player.getX(), player.getY(), player.getZ(), 0, 0, 0);
+        Heading aim = pilot.launch(flight, air(player), air(player).roofed() ? ROOFED_PITCH : OPEN_PITCH);
+        if (player.onGround() && !aim.boost()) {
+            unreachable.add(Walker.cell(player));
+            return unreachable.size() < LAUNCH_TRIES ? null : squeeze(player, "No clear way to take off from here");
+        }
+        player.setYRot(aim.yaw());
+        player.setYHeadRot(aim.yaw());
+        player.setXRot(aim.pitch());
         player.setJumping(player.onGround());
         if (!player.onGround() && player.getDeltaMovement().y < 0 && player.tryToStartFallFlying()) {
             player.setJumping(false);
             airborne = true;
-            rocket(player);
+            if (aim.boost()) {
+                rocket(player);
+            }
         }
         return null;
     }
@@ -216,6 +270,15 @@ public class FlyTask implements Task {
 
     private static LevelAirspace air(AiPlayer player) {
         return new LevelAirspace(player.level(), player.getBlockY());
+    }
+
+    private static int wear(AiPlayer player) {
+        ItemStack elytra = player.getItemBySlot(EquipmentSlot.CHEST);
+        return elytra.isDamageableItem() ? elytra.getMaxDamage() - elytra.getDamageValue() : Integer.MAX_VALUE;
+    }
+
+    private static boolean lowOnRockets(AiPlayer player, LevelAirspace air) {
+        return air.roofed() && !player.gameMode.isCreative() && rockets(player) <= ROOFED_ROCKETS;
     }
 
     private static int rockets(AiPlayer player) {

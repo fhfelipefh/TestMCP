@@ -1,3 +1,5 @@
+import math
+import random
 import re
 import sys
 import time
@@ -154,11 +156,21 @@ if section('end'):
     arena(END, 70, 'air')
     mount(END, 'horse', '{Tame:1b,%s}' % SADDLE, (1052, 1000))
 
-if sys.argv[1:] == ['netherfly']:
-    for offset in ((200, 200), (-220, 60), (60, -240), (250, 0), (-100, 200), (90, 90), (-180, -180), (0, -130),
-                   (120, 40), (-90, -90), (0, 150), (-150, 0), (130, -130), (-60, 180), (220, -100), (-120, -200)):
+def routes(count, seed):
+    pick = random.Random(seed)
+    for _ in range(count):
+        angle = pick.uniform(0, 2 * math.pi)
+        radius = pick.uniform(100, 280)
+        yield int(radius * math.cos(angle)), int(radius * math.sin(angle))
+
+
+if sys.argv[1:2] == ['netherfly']:
+    count = int(sys.argv[2]) if len(sys.argv) > 2 else 40
+    for index, offset in enumerate(routes(count, int(sys.argv[3]) if len(sys.argv) > 3 else 1)):
         wild(NETHER, 100)
-        report('nether flight', offset)
+        cmd('say ROUTE %d' % index)
+        report('nether flight %d' % index, offset)
         elytra(*offset)
         wait(240)
+        time.sleep(3)
         report(' final', status().get('lastResult'))

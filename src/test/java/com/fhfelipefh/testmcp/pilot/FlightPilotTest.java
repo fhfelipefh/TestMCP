@@ -93,6 +93,22 @@ class FlightPilotTest {
         assertTrue(pilot.diverted());
     }
 
+    @Test
+    void comesDownNearbyWhenItCannotKeepFlying() {
+        Airspace air = air((x, z) -> 0);
+        FlightPilot pilot = new FlightPilot(2000, 0, 0, 1.2);
+        pilot.comeDown(new Flight(0.5, 30, 0.5, 0.4, 0, 0), air);
+        assertTrue(pilot.landing());
+    }
+
+    @Test
+    void levelsOutInsteadOfFallingWithTheNoseUp() {
+        Airspace shaft = air((x, z) -> x == 0 && z == 0 ? 0 : 200);
+        FlightPilot pilot = new FlightPilot(100, 0, 0, 1.2);
+        Heading heading = pilot.steer(new Flight(0.5, 30, 0.5, 0, -1, 0), shaft);
+        assertTrue(heading.pitch() > -58, "still nose up while falling: " + heading.pitch());
+    }
+
     private static Airspace islands(IntPredicate ground) {
         return new Airspace() {
             @Override

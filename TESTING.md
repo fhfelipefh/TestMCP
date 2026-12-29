@@ -23,6 +23,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `travel.py` | Normal world: long elytra flights, landing by the sea, horse, camel, pig, happy ghast and boat |
 | `course.py` | Flat obstacle course with walls, a lake and lava for horse, camel, pig and happy ghast |
 | `launch.py` | Sealed room: take off by breaking the roof, and refusing lava or built blocks |
+| `lava.py` | Lava lake: getting out with a rocket boost, or by walking to a near shore |
 | `dimensions.py` | Nether and End: walking, elytra, strider, happy ghast and horse, including the void |
 | `tools.py` | Follow, collect, build, give, container, attack, fell, mine, break, bucket, farm, breed, fish, craft, make, store, guard, portal, triggers, memory, blueprints and houses |
 | `interactions.py` | Mounts, elytra, book, beacon, anvil, enchanting, brewing, loom, smithing, shield, trident, crossbow, spyglass, brush, vines, scaffolding, command block |

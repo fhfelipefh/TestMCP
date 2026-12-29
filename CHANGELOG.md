@@ -1,5 +1,19 @@
 # Changelog - TestMCP
 
+## [0.41.0] - 2026-12-29
+
+### Changed
+- Under a roof (the Nether) the companion keeps its last 12 rockets: it lands early instead of running dry over lava, and does not take off with 12 or fewer.
+- It also lands when the elytra is about to break.
+
+### Fixed
+- Climbs out of lava with its elytra and rockets when it has them.
+- Levels out instead of falling with the nose up, and picks another spot after hovering too long while landing.
+
+### Known issues
+- Nether flight can still kill: 4 deaths in 80 test routes (0.40.0: 5 in 40), all collisions in tight caverns.
+- Without rockets, lava more than a few blocks from shore is still deadly.
+
 ## [0.40.0] - 2026-12-28
 
 ### Added
