@@ -125,7 +125,7 @@ public final class FlightPilot {
     }
 
     private Heading room(Flight flight, Airspace air, Heading heading) {
-        if (heading.boost() && runway(air, flight, heading) < 3) {
+        if (heading.boost() && runway(air, flight, heading) < BOOST_RUN) {
             return new Heading(heading.yaw(), heading.pitch(), false);
         }
         return heading;

@@ -166,7 +166,10 @@ def routes(count, seed):
 
 if sys.argv[1:2] == ['netherfly']:
     count = int(sys.argv[2]) if len(sys.argv) > 2 else 40
+    only = [int(n) for n in sys.argv[4].split(',')] if len(sys.argv) > 4 else range(count)
     for index, offset in enumerate(routes(count, int(sys.argv[3]) if len(sys.argv) > 3 else 1)):
+        if index not in only:
+            continue
         wild(NETHER, 100)
         cmd('say ROUTE %d' % index)
         report('nether flight %d' % index, offset)

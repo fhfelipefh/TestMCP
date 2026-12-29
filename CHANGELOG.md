@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.42.0] - 2026-12-29
+
+### Changed
+- Under way, a rocket is only fired with 12 clear blocks ahead instead of 3, to avoid hitting walls in tight caverns.
+
+### Known issues
+- Nether flight can still kill: 3 deaths in 80 test routes (0.41.0: 4 in 80, too small a difference to be conclusive): 2 collisions and 1 in lava after running out of rockets.
+- The 12 rocket reserve does not stop rockets being used up while circling to land.
+
 ## [0.41.0] - 2026-12-29
 
 ### Changed

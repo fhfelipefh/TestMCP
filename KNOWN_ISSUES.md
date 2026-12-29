@@ -44,7 +44,8 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Carrinho de mina segue os trilhos e não desvia.
 - [ ] Barco e happy ghast são movidos pelo companheiro a velocidade fixa.
 - [ ] Lhama não pode ser guiada (regra do jogo).
-- [ ] **Voo no Nether ainda pode matar o companheiro**: 4 mortes em 80 rotas de teste (5%), todas por colisão em cavernas apertadas. Não use com itens que não pode perder.
+- [ ] **Voo no Nether ainda pode matar o companheiro**: 3 mortes em 80 rotas de teste (antes 4 em 80, diferença pequena demais para concluir): 2 por colisão e 1 na lava sem foguetes. Não use com itens que não pode perder.
+- [ ] Ao rodar em círculos para pousar, o companheiro ainda gasta a reserva de foguetes e pode ficar sem nenhum sobre a lava.
 - [ ] Na lava sem foguetes, o companheiro morre se a margem estiver a mais de poucos blocos.
 - [ ] Sob teto, o voo não decola com 12 foguetes ou menos (reserva para pousar e sair da lava).
 - [ ] Cavalo na arena do End do `dimensions.py` responde "No way found"; causa não investigada.
