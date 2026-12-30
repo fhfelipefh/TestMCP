@@ -102,7 +102,7 @@ Check a building against its blueprint and export areas as `.litematic`: `ai_blu
 
 Build from a picture through your AI agent: `get_reference_image`, `ai_blueprint_save`. The result is the agent's estimate. Files in the Litematica `schematics` folder are read too.
 
-Banner from a drawing or a picture: `ai_banner_design` searches the banner patterns and colours for the closest result, previews it, and saves it to be built. Banners only allow the game patterns (6 layers in survival), so pictures are approximations.
+Banner from a drawing or a picture: `ai_banner_design` matches the shapes in a picture against the banner patterns without spending AI tokens (best with flags, logos and flat drawings), previews it, and saves it to be built. Banners only allow the game patterns (6 layers in survival), so pictures are approximations.
 
 Copy your house: `ai_blueprint_capture` reads the building next to you with every orientation, then it can be rebuilt at any coordinates.
 
@@ -145,6 +145,8 @@ Since 0.45.0 one empty bucket is enough to copy water inside blocks (the compani
 Since 0.46.0 `ai_banner_design` turns a request, drawing or picture into the closest banner and the companion builds it.
 
 Since 0.46.1 the agent looks at the picture and picks the banner patterns itself.
+
+Since 0.47.0 pictures are converted by shape matching, without spending AI tokens.
 
 ## Security and privacy
 

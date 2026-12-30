@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import java.awt.image.BufferedImage;
 import java.util.List;
 import com.google.gson.JsonElement;
 import com.fhfelipefh.testmcp.client.companion.BannerStudio;
@@ -116,9 +117,9 @@ public final class BlueprintTools {
                     }
                 });
         Tools.inWorld(runtime, "ai_banner_design", "Design a banner as close as Minecraft allows to a picture "
-                + "or to your own drawing, and save it as blueprint banner_<name>. If you can see the picture "
-                + "(get_reference_image), prefer base and patterns: redraw it for a tall 1:2 banner, check the "
-                + "preview and adjust, since automatic matching of real pictures is weak. Give image, a file from "
+                + "or to your own drawing, and save it as blueprint banner_<name>. A picture is matched by the shapes of its "
+                + "colour areas, without you having to look at it: use base and patterns only if the preview is "
+                + "clearly off. Give image, a file from "
                 + "get_reference_image, or palette and rows, or, when you already know the patterns, base and "
                 + "patterns, a list such as white skull applied in order (names: stripe_top, stripe_bottom, "
                 + "stripe_left, stripe_right, stripe_center, stripe_middle, cross, straight_cross, circle, rhombus, "
@@ -146,12 +147,13 @@ public final class BlueprintTools {
                             runtime.construction().save(runtime.blueprints(), file, composed.schematic());
                             return ToolResult.image(file + ".litematic: " + composed.report(), composed.preview());
                         }
-                        int[] target = arguments.has("image")
-                                ? BannerArt.picture(images.image(Tools.text(arguments, "image")))
+                        Optional<BufferedImage> picture = arguments.has("image")
+                                ? Optional.of(images.image(Tools.text(arguments, "image"))) : Optional.empty();
+                        int[] target = picture.isPresent() ? BannerArt.picture(picture.get())
                                 : BannerArt.drawing(arguments.getAsJsonObject("palette"),
                                         arguments.getAsJsonArray("rows"), BannerStudio.colors());
                         BannerStudio.Result result = BannerStudio.design(runtime.companion().player(),
-                                runtime.chestMemory(), target, Tools.integer(arguments, "layers", 6),
+                                runtime.chestMemory(), target, picture, Tools.integer(arguments, "layers", 6),
                                 Tools.flag(arguments, "only_owned"));
                         runtime.construction().save(runtime.blueprints(), file, result.schematic());
                         return ToolResult.image(file + ".litematic: " + result.report(), result.preview());

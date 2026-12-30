@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.46.1%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.46.1/testmcp-0.46.1.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.47.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.47.0/testmcp-0.47.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -208,7 +208,7 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Construção a partir de foto: coloque a imagem em `config/testmcp/references` e diga `/ia construa a imagem casa.png`, ou anexe a foto no chat do agente. A I.A. desenha o projeto (`get_reference_image`, `ai_blueprint_save`) e constrói. É uma estimativa: a foto não mostra fundos nem interior.
 - Build from a picture: put it in `config/testmcp/references` or attach it in your agent's chat.
-- Estandarte a partir de desenho ou foto: peça `um estandarte preto com uma caveira branca` ou coloque a imagem em `config/testmcp/references`. A I.A. usa `ai_banner_design`, mostra a prévia e constrói. O estandarte só aceita os padrões do jogo (6 camadas na sobrevivência), então fotos saem aproximadas.
+- Estandarte a partir de desenho ou foto: peça `um estandarte preto com uma caveira branca` ou coloque a imagem em `config/testmcp/references`. A I.A. usa `ai_banner_design`, mostra a prévia e constrói. O estandarte só aceita os padrões do jogo (6 camadas na sobrevivência), então fotos saem aproximadas. Fotos são convertidas sem gastar tokens: a imagem é dividida em áreas de cor e o formato de cada área é comparado com os padrões. Funciona melhor com logotipos, bandeiras e desenhos de poucas cores.
 - Banner from a drawing or picture (`ai_banner_design`): the agent previews the closest banner Minecraft allows, then builds it.
 - Os arquivos da pasta `schematics` do Litematica também são lidos. / Files in the Litematica `schematics` folder are read too.
 
@@ -274,6 +274,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Na 0.46.0 a I.A. cria estandartes a partir de um pedido, desenho ou foto (`ai_banner_design`) e o companheiro monta. / In 0.46.0 the agent designs banners from a request, drawing or picture and the companion builds them.
 
 - Desde a 0.46.1 a I.A. olha a foto e escolhe os padrões do estandarte. / Since 0.46.1 the agent looks at the picture and picks the banner patterns.
+
+- Na 0.47.0 fotos viram estandarte só com matemática, comparando o formato de cada área de cor com os padrões. / In 0.47.0 pictures become banners with maths alone, by matching the shape of each colour area.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

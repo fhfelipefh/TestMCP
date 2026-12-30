@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.blueprint.BannerShapes;
 import com.fhfelipefh.testmcp.blueprint.BannerArt;
 import com.fhfelipefh.testmcp.blueprint.Decoration;
 import com.fhfelipefh.testmcp.blueprint.Schematic;
@@ -45,8 +46,8 @@ public final class BannerStudio {
         return colors;
     }
 
-    public static Result design(AiPlayer player, ChestMemory memory, int[] target, int layers, boolean onlyOwned)
-            throws IOException {
+    public static Result design(AiPlayer player, ChestMemory memory, int[] target, Optional<BufferedImage> picture,
+                                int layers, boolean onlyOwned) throws IOException {
         boolean creative = player.gameMode.isCreative();
         Map<String, Integer> stock = new LinkedHashMap<>(Items.contents(player));
         Chests.known(player, memory).values().forEach(chest ->
@@ -74,11 +75,15 @@ public final class BannerStudio {
             masks.add(new BannerArt.Mask(id.toString(), alpha(pattern.value().assetId())));
         }
         int most = creative ? MAX_LAYERS : LOOM_LAYERS;
-        BannerArt.Design design = BannerArt.solve(target, colors, bases, dyes, masks,
-                Math.clamp(layers, 0, most));
-        return result(design, BannerArt.preview(target, design.pixels()),
-                ". Average colour difference from the drawing: " + Math.round(design.difference()) + "%"
-                        + (without.isEmpty() ? "" : ". Left out, the pattern item is not owned: " + without));
+        int allowed = Math.clamp(layers, 0, most);
+        Set<String> cloths = bases;
+        BannerArt.Design design = picture
+                .map(image -> BannerShapes.solve(image, colors, cloths, dyes, masks, allowed))
+                .orElseGet(() -> BannerArt.solve(target, colors, cloths, dyes, masks, allowed));
+        return result(design, BannerArt.preview(target, design.pixels()), (picture.isPresent()
+                ? ". Matched by the shapes in the picture, compare both sides of the preview"
+                : ". Average colour difference from the drawing: " + Math.round(design.difference()) + "%")
+                + (without.isEmpty() ? "" : ". Left out, the pattern item is not owned: " + without));
     }
 
     public static Result compose(AiPlayer player, String base, List<String> patterns) throws IOException {

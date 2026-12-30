@@ -20,6 +20,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Padrões de estandarte precisam de um tear, mas são aplicados no estandarte já colocado, sem abrir o menu do tear; no máximo 6 camadas.
 
 - [ ] Estandartes por desenho ou foto são aproximações: só existem os padrões do jogo, com 6 camadas na sobrevivência. Desenhos com detalhe fino podem sair bem diferentes; quando se sabe o padrão (caveira, por exemplo), pedir os padrões direto dá resultado melhor.
+- [ ] A conversão de fotos compara formas de áreas de cor: serve para bandeiras, logotipos e desenhos chapados. Fotografias com muitos tons não foram testadas. Nos testes, cruz fora do centro (Suécia), folha (Canadá), faixas repetidas (Grécia) e diagonais sobrepostas (Reino Unido) saíram incompletas.
 - [ ] Na sobrevivência, padrões como caveira e creeper exigem o item do padrão no inventário ou num baú conhecido.
 
 ## Sobrevivência

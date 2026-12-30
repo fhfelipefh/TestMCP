@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.47.0] - 2026-12-30
+
+### Changed
+- Pictures given to `ai_banner_design` are now converted by shape matching, with no AI tokens: the picture is split into colour areas and each area is compared with the shape of every banner pattern, pair of patterns and trimmed pattern. Well under two seconds per picture.
+
 ## [0.46.1] - 2026-12-30
 
 ### Changed
