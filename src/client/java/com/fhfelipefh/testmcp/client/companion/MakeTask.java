@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.craft.CraftPlanner;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -26,13 +27,18 @@ public class MakeTask implements Task {
 
     private static final int MAX_STEPS = 64;
     private static final int SCAN = 24;
+    private static final int SEARCH_RADIUS = 256;
     private static final int STATION = 4;
     private static final int SMELT_TICKS = 220;
-    private static final double REACH = 4.5;
+    private static final double REACH = 5.0;
 
     private final String item;
     private final int count;
     private final ChestMemory memory;
+    private final PlaceStore places;
+    private final Set<String> searched = new HashSet<>();
+    private Task search;
+    private String sought;
     private CraftPlanner planner;
     private CraftPlanner.Step step;
     private Task errand;
@@ -43,6 +49,11 @@ public class MakeTask implements Task {
     private final StringBuilder notes = new StringBuilder();
 
     public MakeTask(String item, int count, ChestMemory memory) {
+        this(item, count, memory, null);
+    }
+
+    public MakeTask(String item, int count, ChestMemory memory, PlaceStore places) {
+        this.places = places;
         this.item = item;
         this.count = count;
         this.memory = memory;
@@ -50,7 +61,7 @@ public class MakeTask implements Task {
 
     @Override
     public String describe() {
-        return "making " + count + " " + item + (step == null ? ""
+        return "making " + count + " " + item + (search != null ? ", " + search.describe() : step == null ? ""
                 : ", " + step.kind() + " " + step.count() + " " + step.item());
     }
 
@@ -60,10 +71,26 @@ public class MakeTask implements Task {
         if (errand != null) {
             errand.resume();
         }
+        if (search != null) {
+            search.resume();
+        }
     }
 
     @Override
     public ToolResult tick(AiPlayer player) {
+        if (search != null) {
+            ToolResult result = search.tick(player);
+            if (result == null) {
+                return null;
+            }
+            if (result.error()) {
+                return ToolResult.fail("Looked for " + sought + " to make " + item + ". " + result.text());
+            }
+            notes.append(result.text()).append("; ");
+            search = null;
+            planner = null;
+            Walker.halt(player);
+        }
         if (step == null) {
             if (Items.count(player, Items.item(item)) >= count) {
                 return ToolResult.ok("Have " + count + " " + item + ". " + notes);
@@ -73,6 +100,9 @@ public class MakeTask implements Task {
             }
             Optional<List<CraftPlanner.Step>> plan = plan(player);
             if (plan.isEmpty() || plan.get().isEmpty()) {
+                if (lookFurther(player)) {
+                    return null;
+                }
                 return ToolResult.fail("No way to get " + item + " from chests, nearby blocks or recipes. "
                         + Interactions.recipesOf(player, Items.item(item)) + " " + notes);
             }
@@ -102,7 +132,44 @@ public class MakeTask implements Task {
         return null;
     }
 
+    private boolean lookFurther(AiPlayer player) {
+        Set<String> everywhere = new HashSet<>(CraftPlanner.gatherable());
+        Map<String, List<CraftPlanner.Recipe>> recipes = recipes(player);
+        Set<String> near = nearbyBlocks(player);
+        everywhere.addAll(near);
+        Optional<CraftPlanner.Step> missing = new CraftPlanner(wanted -> recipes.getOrDefault(wanted, List.of()),
+                everywhere).plan(item, count, world(player)).flatMap(steps -> steps.stream()
+                .filter(planned -> planned.kind() == CraftPlanner.Kind.FELL && !near.contains(planned.item())
+                        || planned.kind() == CraftPlanner.Kind.MINE && !near.contains(planned.detail()))
+                .findFirst());
+        if (places == null || missing.isEmpty()) {
+            return false;
+        }
+        boolean tree = missing.get().kind() == CraftPlanner.Kind.FELL;
+        sought = tree ? "log" : missing.get().detail();
+        if (!searched.add(sought)) {
+            return false;
+        }
+        search = SearchTask.any(sought, tree ? CraftPlanner.logs() : Set.of(sought), SEARCH_RADIUS, places);
+        return true;
+    }
+
     private Optional<List<CraftPlanner.Step>> plan(AiPlayer player) {
+        if (planner == null) {
+            Map<String, List<CraftPlanner.Recipe>> recipes = recipes(player);
+            planner = new CraftPlanner(wanted -> recipes.getOrDefault(wanted, List.of()), nearbyBlocks(player));
+        }
+        return planner.plan(item, count, world(player));
+    }
+
+    private CraftPlanner.World world(AiPlayer player) {
+        List<CraftPlanner.Chest> known = Chests.known(player, memory).entrySet().stream()
+                .map(entry -> new CraftPlanner.Chest(entry.getKey(), entry.getValue())).toList();
+        return new CraftPlanner.World(Items.contents(player), known,
+                near(player, Blocks.CRAFTING_TABLE).isPresent(), near(player, Blocks.FURNACE).isPresent());
+    }
+
+    private static Set<String> nearbyBlocks(AiPlayer player) {
         BlockPos origin = player.blockPosition();
         Set<String> blocks = new HashSet<>();
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -SCAN, -SCAN),
@@ -112,14 +179,7 @@ public class MakeTask implements Task {
                         .replace("minecraft:deepslate_", "minecraft:"));
             }
         }
-        List<CraftPlanner.Chest> known = Chests.known(player, memory).entrySet().stream()
-                .map(entry -> new CraftPlanner.Chest(entry.getKey(), entry.getValue())).toList();
-        if (planner == null) {
-            Map<String, List<CraftPlanner.Recipe>> recipes = recipes(player);
-            planner = new CraftPlanner(wanted -> recipes.getOrDefault(wanted, List.of()), blocks);
-        }
-        return planner.plan(item, count, new CraftPlanner.World(Items.contents(player), known,
-                near(player, Blocks.CRAFTING_TABLE).isPresent(), near(player, Blocks.FURNACE).isPresent()));
+        return blocks;
     }
 
     private static Map<String, List<CraftPlanner.Recipe>> recipes(AiPlayer player) {

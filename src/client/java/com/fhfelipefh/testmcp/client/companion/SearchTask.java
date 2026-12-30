@@ -1,5 +1,12 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.stream.Collectors;
+import java.util.Collection;
+import java.util.ArrayList;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.component.DataComponents;
+import com.fhfelipefh.testmcp.trigger.Phrases;
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.path.Spiral;
@@ -23,7 +30,10 @@ public class SearchTask implements Task {
     private static final int STEP = 80;
     private static final int CHUNKS = 4;
     private static final int LOOK = 40;
-    private static final int LEG_TICKS = 900;
+    private static final int FLIGHT_STEP = 128;
+    private static final int LEG_TICKS = 400;
+    private static final int TICKS_PER_BLOCK = 8;
+    private static final int ROCKETS = 16;
     private static final int LOST_LEGS = 8;
     private static final double CLOSE = 3.0;
     private static final double NEARBY = 8.0;
@@ -32,17 +42,33 @@ public class SearchTask implements Task {
     private final Set<Block> blocks = new HashSet<>();
     private final EntityType<?> creature;
     private final int radius;
+    private final PlaceStore places;
 
     private List<Cell> waypoints;
     private Cell start;
     private Walker walker;
+    private Task travel;
+    private boolean flying;
     private BlockPos found;
     private int leg;
     private int ticks;
     private int legTicks;
     private int lost;
 
-    public SearchTask(String target, int radius) {
+    private SearchTask(String name, int radius, PlaceStore places, Set<Block> blocks) {
+        this.name = name;
+        this.radius = radius;
+        this.places = places;
+        this.blocks.addAll(blocks);
+        this.creature = null;
+    }
+
+    public static SearchTask any(String label, Collection<String> ids, int radius, PlaceStore places) {
+        return new SearchTask(label, radius, places, ids.stream().map(Items::block).collect(Collectors.toSet()));
+    }
+
+    public SearchTask(String target, int radius, PlaceStore places) {
+        this.places = places;
         Identifier id = Identifier.parse(target);
         this.name = id.toString();
         this.radius = radius;
@@ -63,6 +89,7 @@ public class SearchTask implements Task {
     @Override
     public void resume() {
         walker = null;
+        travel = null;
     }
 
     @Override
@@ -75,19 +102,39 @@ public class SearchTask implements Task {
     @Override
     public ToolResult tick(AiPlayer player) {
         if (waypoints == null) {
-            start = Walker.cell(player);
-            waypoints = Spiral.waypoints(start, STEP, radius);
+            plan(player);
         }
         if (found == null) {
             if (ticks % LOOK == 0) {
                 found = look(player).orElse(null);
                 if (found != null) {
                     walker = null;
+                    travel = player.isFallFlying() ? FlyTask.touchDown(player) : null;
                 }
             }
             ticks++;
         }
         return found == null ? wander(player) : approach(player);
+    }
+
+    private void plan(AiPlayer player) {
+        start = Walker.cell(player);
+        flying = !player.isPassenger() && player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)
+                && Items.count(player, Items.item("firework_rocket")) >= ROCKETS;
+        waypoints = new ArrayList<>(Spiral.waypoints(start, flying ? FLIGHT_STEP : STEP, radius));
+        PlaceStore.Place seen = places.forWorld(world(player)).get(memory(player));
+        if (seen != null) {
+            waypoints.addFirst(new Cell(seen.x(), seen.y(), seen.z()));
+        }
+    }
+
+    private static String world(AiPlayer player) {
+        return player.level().getServer().getWorldData().getLevelName();
+    }
+
+    private String memory(AiPlayer player) {
+        return Phrases.normalize("seen " + name.substring(name.indexOf(':') + 1) + " "
+                + player.level().dimension().identifier().getPath());
     }
 
     private ToolResult wander(AiPlayer player) {
@@ -96,26 +143,58 @@ public class SearchTask implements Task {
                     + (lost >= LOST_LEGS ? ", and there is no way further" : ""));
         }
         Cell next = waypoints.get(leg);
-        if (walker == null) {
-            walker = new Walker(cell -> Math.hypot(cell.x() - next.x(), cell.z() - next.z()) <= NEARBY,
-                    new Cell(next.x(), Walker.cell(player).y(), next.z()));
-        }
-        Walker.State state = walker.tick(player);
-        if (state != Walker.State.MOVING || ++legTicks >= LEG_TICKS) {
-            lost = state == Walker.State.ARRIVED ? 0 : lost + 1;
+        if (legTicks == 0) {
             walker = null;
+            travel = null;
+        }
+        Boolean arrived = move(player, next);
+        legTicks++;
+        long limit = LEG_TICKS + (long) TICKS_PER_BLOCK * Math.round(Math.hypot(next.x() - player.getX(),
+                next.z() - player.getZ()));
+        if (arrived != null || legTicks >= Math.max(limit, LEG_TICKS * 2)) {
+            lost = Boolean.TRUE.equals(arrived) ? 0 : lost + 1;
             leg++;
             legTicks = 0;
         }
         return null;
     }
 
+    private Boolean move(AiPlayer player, Cell next) {
+        if (player.isPassenger() || flying) {
+            if (travel == null) {
+                travel = player.isPassenger() ? new DriveTask(next.x() + 0.5, next.z() + 0.5)
+                        : new FlyTask(next.x() + 0.5, next.z() + 0.5, player.level().getMinY());
+            }
+            ToolResult result = travel.tick(player);
+            return result == null ? null : !result.error();
+        }
+        if (walker == null) {
+            walker = new Walker(cell -> Math.hypot(cell.x() - next.x(), cell.z() - next.z()) <= NEARBY,
+                    new Cell(next.x(), Walker.cell(player).y(), next.z()));
+        }
+        Walker.State state = walker.tick(player);
+        return state == Walker.State.MOVING ? null : state == Walker.State.ARRIVED;
+    }
+
     private ToolResult approach(AiPlayer player) {
+        if (travel != null && travel.tick(player) == null) {
+            return null;
+        }
+        travel = null;
         String where = "Found " + name + " at " + found.toShortString() + ", "
                 + Math.round(Math.hypot(found.getX() - start.x(), found.getZ() - start.z())) + " blocks from " + start;
+        Cell aim = new Cell(found.getX(), found.getY(), found.getZ());
         if (walker == null) {
-            walker = new Walker(cell -> cell.distance(new Cell(found.getX(), found.getY(), found.getZ())) <= CLOSE,
-                    new Cell(found.getX(), found.getY(), found.getZ()));
+            places.put(world(player), memory(player),
+                    new PlaceStore.Place(found.getX(), found.getY(), found.getZ()));
+            if (player.isPassenger()) {
+                travel = new DriveTask(found.getX() + 0.5, found.getZ() + 0.5);
+            }
+            walker = new Walker(cell -> cell.distance(aim) <= CLOSE, aim);
+            return null;
+        }
+        if (player.isPassenger()) {
+            return ToolResult.ok(where);
         }
         return switch (walker.tick(player)) {
             case MOVING -> null;

@@ -34,6 +34,7 @@ public class ReflexTask implements Task {
     private static final double NEAR_OWNER = 3.0;
     private static final double DROP_RADIUS = 8.0;
     private static final int STEP_TIMEOUT = 600;
+    private static final int SEARCH_RADIUS = 256;
     private static final int ERRAND_TIMEOUT = 12000;
     private static final int DEFAULT_COUNT = 1;
     private static final int MAX_REPEATS = 64;
@@ -103,7 +104,7 @@ public class ReflexTask implements Task {
             }
         }
         Trigger.Step step = current;
-        if (ticks++ > (errand == null ? STEP_TIMEOUT : ERRAND_TIMEOUT) && !step.action().equals("guard")) {
+        if (ticks++ > (errand == null ? STEP_TIMEOUT : ERRAND_TIMEOUT) && !step.action().equals("guard") && !step.action().equals("sleep")) {
             return ToolResult.fail(step.action() + " took too long");
         }
         ToolResult result = run(player, step);
@@ -172,7 +173,7 @@ public class ReflexTask implements Task {
             case "goto" -> walk(player, new Cell(step.x(), step.y(), step.z()), 1.5);
             case "deposit" -> deposit(player, step);
             case "take" -> withdraw(player, step);
-            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow", "store", "guard" -> errand(player, step);
+            case "fell", "mine", "collect", "portal", "fill_bucket", "farm", "breed", "fish", "break", "make", "build", "hunt", "follow", "store", "guard", "search", "sleep", "light" -> errand(player, step);
             case "use" -> click(player, step);
             case "craft" -> Interactions.craft(player, Items.item(step.item()), count(step));
             default -> say(player, step);
@@ -197,7 +198,10 @@ public class ReflexTask implements Task {
                 case "break" -> new BreakTask(new BlockPos(step.x(), step.y(), step.z()));
                 case "breed" -> new BreedTask(step.item(), count(step));
                 case "fish" -> new FishTask(count(step));
-                case "make" -> new MakeTask(step.item(), Math.min(count(step), 256), memory);
+                case "make" -> new MakeTask(step.item(), Math.min(count(step), 256), memory, places);
+                case "search" -> new SearchTask(step.item(), SEARCH_RADIUS, places);
+                case "sleep" -> new SleepTask();
+                case "light" -> new LightTask(Math.clamp(count(step), 4, 48), memory, places);
                 case "build" -> build(player, step);
                 case "hunt" -> new HuntTask(step.item(), Math.min(count(step), 64));
                 case "follow" -> new TimedTask(new FollowTask(() -> owner(player)), Math.min(count(step), 590));
@@ -341,7 +345,7 @@ public class ReflexTask implements Task {
 
     private ToolResult click(AiPlayer player, Trigger.Step step) {
         BlockPos pos = new BlockPos(step.x(), step.y(), step.z());
-        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > 4.5) {
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > 5.0) {
             if (walker == null) {
                 walker = BreakTask.reaching(pos);
             }
@@ -355,7 +359,7 @@ public class ReflexTask implements Task {
         if (Items.count(player, Items.item(step.item())) == 0) {
             return ToolResult.ok("no " + step.item() + " to store");
         }
-        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > 4.5) {
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > 5.0) {
             if (walker == null) {
                 walker = BreakTask.reaching(chest);
             }
@@ -366,7 +370,7 @@ public class ReflexTask implements Task {
 
     private ToolResult withdraw(AiPlayer player, Trigger.Step step) {
         BlockPos chest = new BlockPos(step.x(), step.y(), step.z());
-        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > 4.5) {
+        if (player.getEyePosition().distanceTo(Vec3.atCenterOf(chest)) > 5.0) {
             if (walker == null) {
                 walker = BreakTask.reaching(chest);
             }

@@ -1,0 +1,100 @@
+import time
+from client import cmd, setup, status, tool
+
+DONE = 'idle'
+
+
+def run(label, name, limit=300, **arguments):
+    started = time.time()
+    said = tool(name, **arguments)
+    time.sleep(2)
+    while status()['task'] != DONE and time.time() - started < limit:
+        time.sleep(3)
+    now = status()
+    print('%s: %.0fs | %s | %s' % (label, time.time() - started, said[:200], (now['lastResult'] if now['task'] == DONE else now['task'])[:300]), flush=True)
+
+
+def at(x, z):
+    cmd('tp IA_TestMCP %d -60 %d' % (x, z))
+    cmd('clear IA_TestMCP')
+    time.sleep(3)
+
+
+setup()
+cmd('gamemode survival IA_TestMCP')
+cmd('gamemode spectator @s')
+cmd('time set noon')
+cmd('gamerule spawn_mobs false')
+cmd('kill @e[type=!player]')
+
+cmd('tp @s 1000 -40 1000')
+cmd('forceload add 1090 990 1110 1010')
+cmd('place feature minecraft:oak 1100 -60 1000')
+cmd('forceload remove all')
+at(1000, 1000)
+run('make sticks far from trees', 'ai_make', item='stick', count=4)
+print(cmd('data get entity IA_TestMCP Inventory')[:300])
+
+at(1300, 1300)
+cmd('tp @s 1300 -40 1300')
+run('first search', 'ai_search', target='sheep', radius=96)
+cmd('summon minecraft:pig 1420 -60 1300 {NoAI:1b}')
+cmd('forceload add 1410 1290 1430 1310')
+cmd('summon minecraft:pig 1420 -60 1300 {NoAI:1b}')
+cmd('forceload remove all')
+at(1300, 1300)
+run('search pig', 'ai_search', target='pig', radius=240)
+at(1300, 1300)
+run('search pig again from memory', 'ai_search', target='pig', radius=240)
+print(tool('ai_place_list'))
+
+at(1600, 1600)
+cmd('tp @s 1600 -40 1600')
+cmd('give IA_TestMCP saddle')
+cmd('summon minecraft:horse 1602 -60 1600 {Tame:1b,equipment:{saddle:{id:"minecraft:saddle"}}}')
+cmd('forceload add 1710 1590 1730 1610')
+cmd('setblock 1720 -60 1600 minecraft:gold_block')
+cmd('forceload remove all')
+time.sleep(1)
+print(cmd('ride IA_TestMCP mount @e[type=horse,limit=1,sort=nearest,x=1602,y=-60,z=1600]'))
+run('search gold on horseback', 'ai_search', target='gold_block', radius=240)
+cmd('ride IA_TestMCP dismount')
+
+at(1900, 1900)
+cmd('tp @s 1900 -40 1900')
+cmd('time set midnight')
+cmd('give IA_TestMCP red_bed')
+run('sleep with own bed', 'ai_sleep', 120)
+print(status().get('inventory'))
+cmd('time set midnight')
+cmd('gamemode survival @s')
+cmd('tp @s 1905 -60 1905')
+cmd('clear IA_TestMCP')
+run('sleep with no bed', 'ai_sleep', 60)
+cmd('gamemode spectator @s')
+at(1900, 1940)
+cmd('tp @s 1900 -40 1940')
+cmd('time set midnight')
+cmd('setblock 1914 -60 1940 minecraft:blue_bed[facing=east,part=foot]')
+cmd('setblock 1915 -60 1940 minecraft:blue_bed[facing=east,part=head]')
+run('sleep in a distant bed', 'ai_sleep', 120)
+
+at(2200, 2200)
+cmd('tp @s 2200 -40 2200')
+cmd('give IA_TestMCP torch 32')
+run('light at night', 'ai_light', radius=16)
+print(cmd('execute positioned 2200 -60 2200 run fill 2184 -60 2184 2216 -60 2216 minecraft:air replace minecraft:torch'))
+cmd('clear IA_TestMCP')
+cmd('give IA_TestMCP coal 8')
+cmd('give IA_TestMCP oak_log 8')
+run('light making torches', 'ai_light', radius=8)
+
+at(2600, 2600)
+cmd('tp @s 2600 -40 2600')
+cmd('item replace entity IA_TestMCP armor.chest with minecraft:elytra')
+cmd('give IA_TestMCP firework_rocket 64')
+cmd('forceload add 2990 2590 3010 2610')
+cmd('setblock 3000 -60 2600 minecraft:emerald_block')
+cmd('forceload remove all')
+run('search while flying', 'ai_search', 420, target='emerald_block', radius=600)
+print(status()['health'])

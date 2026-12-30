@@ -1,5 +1,16 @@
 # Changelog - TestMCP
 
+## [0.49.0] - 2026-12-30
+
+### Added
+- `ai_sleep`: sleep in a nearby bed or the one carried, and take it back.
+- `ai_light`: place torches until no spot around is dark, making them when needed.
+- Trigger actions `search`, `sleep` and `light`.
+
+### Changed
+- `ai_make` goes looking for wood or ore when there is none nearby.
+- `ai_search` rides the current mount or flies with elytra, and remembers where it found things.
+
 ## [0.48.0] - 2026-12-30
 
 ### Added

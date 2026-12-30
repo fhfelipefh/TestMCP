@@ -86,6 +86,16 @@ public final class CraftPlanner {
         this.reachableBlocks = reachableBlocks;
     }
 
+    public static Set<String> gatherable() {
+        Set<String> blocks = new HashSet<>(LOGS);
+        MINED.values().forEach(source -> blocks.add(source.block()));
+        return blocks;
+    }
+
+    public static Set<String> logs() {
+        return LOGS;
+    }
+
     public Optional<List<Step>> plan(String item, int count, World world) {
         State state = new State();
         state.inventory.putAll(world.inventory());

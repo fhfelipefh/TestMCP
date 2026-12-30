@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.LightTask;
+import com.fhfelipefh.testmcp.client.companion.SleepTask;
 import com.fhfelipefh.testmcp.client.companion.SearchTask;
 import com.fhfelipefh.testmcp.client.companion.Writing;
 import com.fhfelipefh.testmcp.client.companion.FlyTask;
@@ -116,11 +118,21 @@ public final class CompanionTools {
                 ToolSpec.schema("blocks:array", "fills:array", "replace:boolean"),
                 arguments -> new BuildTask(Blueprint.placements(arguments), Tools.flag(arguments, "replace")));
         task(runtime, "ai_search", "Walk out in a growing spiral until a block or creature such as iron_ore, "
-                + "sheep or water is seen, then go to it. No tokens are spent while it searches. radius is up to "
+                + "sheep or water is seen, then go to it. No tokens are spent while it searches. It rides the mount you are on or flies "
+                + "with elytra and 16 rockets, and remembers where it found things. radius is up to "
                 + "1024 blocks, 256 by default",
                 ToolSpec.schema("target!:string", "radius:integer"),
                 arguments -> new SearchTask(Tools.text(arguments, "target"),
-                        Math.clamp(Tools.integer(arguments, "radius", 256), 80, 1024)));
+                        Math.clamp(Tools.integer(arguments, "radius", 256), 80, 1024),
+                        runtime.companion().triggers().places()));
+        task(runtime, "ai_sleep", "Sleep through the night in a bed nearby, or put down the bed you carry and take "
+                + "it back in the morning. The night only passes if the owner sleeps too",
+                ToolSpec.schema(), arguments -> new SleepTask());
+        task(runtime, "ai_light", "Place torches until no spot within radius of you is dark enough to spawn monsters "
+                + "from block light, making torches when they run out. radius is 16 by default, 48 at most",
+                ToolSpec.schema("radius:integer"),
+                arguments -> new LightTask(Math.clamp(Tools.integer(arguments, "radius", 16), 4, 48),
+                        runtime.chestMemory(), runtime.companion().triggers().places()));
         task(runtime, "ai_fell", "Cut down whole natural trees, leaving no floating logs, until count logs are "
                 + "gathered. deliver true brings them to the owner",
                 ToolSpec.schema("count!:integer", "deliver:boolean"),

@@ -19,12 +19,12 @@ public final class TriggerParser {
     public static final Set<String> ACTIONS = Set.of("equip", "attack", "collect_drops", "give_owner", "eat",
             "flee", "goto_owner", "goto", "deposit", "say", "heal_owner", "fell", "mine", "collect", "craft", "portal", "fill_bucket", "take", "farm", "breed", "fish",
             "break", "use", "make",
-            "build", "hunt", "follow", "store", "guard");
+            "build", "hunt", "follow", "store", "guard", "search", "sleep", "light");
 
     private static final Set<String> VALUED = Set.of("health_below", "food_below", "item_below",
             "owner_health_below", Schedule.AT_TIME, Schedule.EVERY);
     private static final Set<String> NEEDS_ITEM = Set.of("equip", "give_owner", "deposit", "mine", "collect",
-            "craft", "fill_bucket", "take", "breed", "make", "hunt");
+            "craft", "fill_bucket", "take", "breed", "make", "hunt", "search");
     private static final Set<String> NEEDS_POSITION = Set.of("goto", "deposit", "take", "break", "use");
     private static final Pattern NAME = Pattern.compile("[a-z0-9_-]{1,32}");
     private static final int MAX_STEPS = 20;

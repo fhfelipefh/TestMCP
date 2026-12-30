@@ -23,7 +23,11 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] A conversão de fotos compara formas de áreas de cor: serve para bandeiras, logotipos e desenhos chapados. Fotografias com muitos tons não foram testadas. Nos testes, cruz fora do centro (Suécia), folha (Canadá), faixas repetidas (Grécia) e diagonais sobrepostas (Reino Unido) saíram incompletas.
 - [ ] Na sobrevivência, padrões como caveira e creeper exigem o item do padrão no inventário ou num baú conhecido.
 
-- [ ] `ai_search` enxerga blocos dentro de um raio de 4 chunks mesmo enterrados, anda a pé (não usa elytra nem montaria) e não minera até o que está soterrado.
+- [ ] `ai_search` enxerga blocos dentro de um raio de 4 chunks mesmo enterrados e não minera até o que está soterrado.
+- [ ] A busca voando decola e pousa a cada trecho: no teste, achar um bloco a 400 blocos gastou 54 foguetes e 241 de durabilidade da elytra.
+- [ ] `ai_sleep`: a noite só passa se o dono também dormir; monstros por perto impedem. Não testado com o dono acordado.
+- [ ] `ai_light` só considera a luz de blocos e uma faixa de 6 blocos acima e abaixo; testado em terreno plano.
+- [ ] O `ai_make` procura longe só madeira e minérios, um tipo de cada vez; construções (`ai_blueprint_build`) não saem procurando material.
 
 ## Sobrevivência
 
