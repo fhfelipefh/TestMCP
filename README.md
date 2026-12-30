@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.45.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.45.0/testmcp-0.45.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.46.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.46.0/testmcp-0.46.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -208,6 +208,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 
 - Construção a partir de foto: coloque a imagem em `config/testmcp/references` e diga `/ia construa a imagem casa.png`, ou anexe a foto no chat do agente. A I.A. desenha o projeto (`get_reference_image`, `ai_blueprint_save`) e constrói. É uma estimativa: a foto não mostra fundos nem interior.
 - Build from a picture: put it in `config/testmcp/references` or attach it in your agent's chat.
+- Estandarte a partir de desenho ou foto: peça `um estandarte preto com uma caveira branca` ou coloque a imagem em `config/testmcp/references`. A I.A. usa `ai_banner_design`, mostra a prévia e constrói. O estandarte só aceita os padrões do jogo (6 camadas na sobrevivência), então fotos saem aproximadas.
+- Banner from a drawing or picture (`ai_banner_design`): the agent previews the closest banner Minecraft allows, then builds it.
 - Os arquivos da pasta `schematics` do Litematica também são lidos. / Files in the Litematica `schematics` folder are read too.
 
 - Copiar uma construção: fique ao lado da sua casa e diga `/ia gere um schematic da minha casa e reconstrua igual nas coordenadas 100,-60,200`. As coordenadas são o centro da camada mais baixa. Blocos de terreno (terra, pedra, areia) e árvores não são copiados.
@@ -268,6 +270,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - A cópia de construções mantém texto de placas, padrões de estandarte e água dentro de blocos; na sobrevivência gasta corantes, tinta, favo e um balde de água por bloco. / Copies keep sign text, banner patterns and waterlogged blocks; survival spends dyes, glow ink, honeycomb and one water bucket per block.
 
 - Na 0.45.0 um balde vazio basta para a água (ele reabastece em água próxima), os estandartes exigem um tear e obras pausadas também são decoradas. / In 0.45.0 one empty bucket is enough, banners need a loom and paused buildings are decorated too.
+
+- Na 0.46.0 a I.A. cria estandartes a partir de um pedido, desenho ou foto (`ai_banner_design`) e o companheiro monta. / In 0.46.0 the agent designs banners from a request, drawing or picture and the companion builds them.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

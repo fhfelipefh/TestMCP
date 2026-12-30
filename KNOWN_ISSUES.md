@@ -19,6 +19,9 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] De placas só é copiado o texto puro: formatação dentro da linha e ações de clique ficam de fora.
 - [ ] Padrões de estandarte precisam de um tear, mas são aplicados no estandarte já colocado, sem abrir o menu do tear; no máximo 6 camadas.
 
+- [ ] Estandartes por desenho ou foto são aproximações: só existem os padrões do jogo, com 6 camadas na sobrevivência. Desenhos com detalhe fino podem sair bem diferentes; quando se sabe o padrão (caveira, por exemplo), pedir os padrões direto dá resultado melhor.
+- [ ] Na sobrevivência, padrões como caveira e creeper exigem o item do padrão no inventário ou num baú conhecido.
+
 ## Sobrevivência
 
 - [x] Porta de pistão pequena (alavanca, pó, repetidor, dois pistões aderentes) copiada e funcionando, em criativo e sobrevivência.

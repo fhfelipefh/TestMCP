@@ -26,7 +26,7 @@ public record ReferenceImages(Path folder) {
         }
     }
 
-    public String png(String name) throws IOException {
+    public BufferedImage image(String name) throws IOException {
         if (!names().contains(name)) {
             throw new IOException("No image " + name + " in " + folder);
         }
@@ -38,6 +38,11 @@ public record ReferenceImages(Path folder) {
         if (image == null) {
             throw new IOException("Not a readable image");
         }
+        return image;
+    }
+
+    public String png(String name) throws IOException {
+        BufferedImage image = image(name);
         double scale = Math.min(1.0, (double) MAX_SIDE / Math.max(image.getWidth(), image.getHeight()));
         BufferedImage resized = new BufferedImage(Math.max(1, (int) (image.getWidth() * scale)),
                 Math.max(1, (int) (image.getHeight() * scale)), BufferedImage.TYPE_INT_RGB);

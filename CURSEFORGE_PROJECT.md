@@ -102,6 +102,8 @@ Check a building against its blueprint and export areas as `.litematic`: `ai_blu
 
 Build from a picture through your AI agent: `get_reference_image`, `ai_blueprint_save`. The result is the agent's estimate. Files in the Litematica `schematics` folder are read too.
 
+Banner from a drawing or a picture: `ai_banner_design` searches the banner patterns and colours for the closest result, previews it, and saves it to be built. Banners only allow the game patterns (6 layers in survival), so pictures are approximations.
+
 Copy your house: `ai_blueprint_capture` reads the building next to you with every orientation, then it can be rebuilt at any coordinates.
 
 Named houses: `ai_blueprint_capture` saves them, `ai_house_list` lists them, and each can be rebuilt anywhere.
@@ -139,6 +141,8 @@ Since 0.43.0 a Nether flight that stops closing in on its target gives up after 
 Since 0.44.0 copied buildings keep sign text, banner patterns and waterlogged blocks. In survival the companion spends the dyes, glow ink, honeycomb and water buckets needed. Only plain sign text is read, never click commands.
 
 Since 0.45.0 one empty bucket is enough to copy water inside blocks (the companion refills it from nearby water) and banner patterns need a loom.
+
+Since 0.46.0 `ai_banner_design` turns a request, drawing or picture into the closest banner and the companion builds it.
 
 ## Security and privacy
 

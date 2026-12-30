@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.46.0] - 2026-12-30
+
+### Added
+- `ai_banner_design`: turns a picture, a drawing or a list of patterns into the closest banner the game allows, shows a preview and saves it as a blueprint the companion builds. In survival it can be limited to the dyes at hand.
+
 ## [0.45.0] - 2026-12-30
 
 ### Changed

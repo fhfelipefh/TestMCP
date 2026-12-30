@@ -230,7 +230,7 @@ final class Decorating {
                 .get(Identifier.parse(layer.pattern())).map(holder -> holder);
     }
 
-    private static Optional<Item> patternItem(Holder<BannerPattern> pattern) {
+    static Optional<Item> patternItem(Holder<BannerPattern> pattern) {
         if (pattern.is(BannerPatternTags.NO_ITEM_REQUIRED)) {
             return Optional.empty();
         }

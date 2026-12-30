@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import java.util.List;
+import com.google.gson.JsonElement;
+import com.fhfelipefh.testmcp.client.companion.BannerStudio;
+import com.fhfelipefh.testmcp.blueprint.BannerArt;
 import com.fhfelipefh.testmcp.client.companion.Construction;
 import com.fhfelipefh.testmcp.blueprint.ReferenceImages;
 import com.fhfelipefh.testmcp.blueprint.LayeredBlueprint;
@@ -111,6 +115,48 @@ public final class BlueprintTools {
                         return Tools.fail(exception.getMessage());
                     }
                 });
+        Tools.inWorld(runtime, "ai_banner_design", "Design a banner as close as Minecraft allows to a picture "
+                + "or to your own drawing, and save it as blueprint banner_<name>. Give image, a file from "
+                + "get_reference_image, or palette and rows, or, when you already know the patterns, base and "
+                + "patterns, a list such as white skull applied in order (names: stripe_top, stripe_bottom, "
+                + "stripe_left, stripe_right, stripe_center, stripe_middle, cross, straight_cross, circle, rhombus, "
+                + "border, curly_border, bricks, gradient, gradient_up, half_horizontal, half_vertical, "
+                + "diagonal_left, diagonal_right, triangle_top, triangle_bottom, skull, creeper, flower, globe, "
+                + "piglin, flow, guster, mojang). palette maps one character to a dye colour such as "
+                + "black, rows go top to bottom, 20 wide and 40 tall is the banner size. layers limits the patterns "
+                + "(6 in survival, 16 in creative). only_owned uses just the dyes in the inventory and known chests. "
+                + "The answer shows the drawing on the left and the result on the right: check it, tell the owner "
+                + "how close it is, then call ai_blueprint_build with the returned file",
+                ToolSpec.schema("name!:string", "image:string", "palette:object", "rows:array", "base:string", "patterns:array", "layers:integer",
+                        "only_owned:boolean"), true, Consent.COMPANION,
+                (minecraft, arguments) -> CompanionTools.onServer(minecraft, server -> {
+                    if (runtime.companion().player() == null) {
+                        return ToolResult.fail("Call ai_spawn first");
+                    }
+                    String file = BannerStudio.PREFIX + Tools.text(arguments, "name");
+                    ReferenceImages images = new ReferenceImages(runtime.configDirectory().resolve("references"));
+                    try {
+                        if (arguments.has("patterns") || arguments.has("base")) {
+                            List<String> patterns = arguments.has("patterns") ? arguments.getAsJsonArray("patterns")
+                                    .asList().stream().map(JsonElement::getAsString).toList() : List.of();
+                            BannerStudio.Result composed = BannerStudio.compose(runtime.companion().player(),
+                                    Tools.text(arguments, "base"), patterns);
+                            runtime.construction().save(runtime.blueprints(), file, composed.schematic());
+                            return ToolResult.image(file + ".litematic: " + composed.report(), composed.preview());
+                        }
+                        int[] target = arguments.has("image")
+                                ? BannerArt.picture(images.image(Tools.text(arguments, "image")))
+                                : BannerArt.drawing(arguments.getAsJsonObject("palette"),
+                                        arguments.getAsJsonArray("rows"), BannerStudio.colors());
+                        BannerStudio.Result result = BannerStudio.design(runtime.companion().player(),
+                                runtime.chestMemory(), target, Tools.integer(arguments, "layers", 6),
+                                Tools.flag(arguments, "only_owned"));
+                        runtime.construction().save(runtime.blueprints(), file, result.schematic());
+                        return ToolResult.image(file + ".litematic: " + result.report(), result.preview());
+                    } catch (IOException exception) {
+                        return ToolResult.fail(exception.getMessage());
+                    }
+                }));
         Tools.inWorld(runtime, "ai_blueprint_save", "Create a blueprint, for example from a picture. palette maps "
                 + "one character to a block state such as oak_stairs[facing=north]. layers go from the ground up, "
                 + "each a list of rows from north to south, each row a string from west to east; . is air. The front "
