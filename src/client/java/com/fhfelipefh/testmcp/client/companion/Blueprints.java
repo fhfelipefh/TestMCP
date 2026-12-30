@@ -110,7 +110,11 @@ public record Blueprints(Path folder, Path schematics) {
     public static Map<String, Integer> materials(Schematic schematic) {
         Map<String, Integer> materials = new TreeMap<>();
         for (Schematic.Voxel voxel : schematic.voxels()) {
+            voxel.decoration().materials().forEach((item, count) -> materials.merge(item, count, Integer::sum));
             state(voxel.state()).ifPresent(state -> {
+                if (Decorating.soaked(state)) {
+                    materials.merge("minecraft:water_bucket", 1, Integer::sum);
+                }
                 if (cost(state) > 0) {
                     items(state).forEach(item -> materials.merge(
                             Items.id(item), cost(state), Integer::sum));

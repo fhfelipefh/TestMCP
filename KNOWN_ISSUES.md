@@ -13,9 +13,13 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Portão fechado, trilho e botão no teto.
 - [ ] A matriz não foi repetida em sobrevivência.
 - [ ] Circuitos ligados durante a obra: pistões e outros podem se mexer antes do fim; nenhuma porta de pistão ou computador real foi testado.
-- [ ] Água dentro de bloco (waterlogged) não é reproduzida.
+- [ ] Água dentro de bloco gasta um balde cheio por bloco na sobrevivência; o companheiro não reabastece o balde, e cópias com muitos blocos molhados ficam incompletas.
 - [ ] Trepadeiras, líquen brilhante e sculk em várias faces não são reproduzidos.
-- [ ] Texto de placas, padrões de estandarte e configuração de blocos de comando não são copiados.
+- [ ] Configuração de blocos de comando não é copiada.
+- [ ] De placas só é copiado o texto puro: formatação dentro da linha e ações de clique ficam de fora.
+- [ ] Na sobrevivência os padrões de estandarte são aplicados sem usar tear (os corantes são gastos), com no máximo 6 camadas.
+- [ ] Placas, estandartes e água só são aplicados quando a obra termina; uma obra pausada fica sem eles até `/ia continue`.
+- [ ] Se precisar refazer um bloco na sobrevivência antes de recolher o item, a obra pausa; `/ia continue` retoma.
 
 ## Sobrevivência
 

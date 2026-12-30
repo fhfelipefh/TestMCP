@@ -10,7 +10,19 @@ public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Vox
 
     public static final int MAX_VOLUME = 2_000_000;
 
-    public record Voxel(int x, int y, int z, String state) {
+    public record Voxel(int x, int y, int z, String state, Decoration decoration) {
+
+        public Voxel(int x, int y, int z, String state) {
+            this(x, y, z, state, Decoration.NONE);
+        }
+
+        public Voxel at(int newX, int newY, int newZ) {
+            return new Voxel(newX, newY, newZ, state, decoration);
+        }
+
+        public Voxel with(Decoration newDecoration) {
+            return new Voxel(x, y, z, state, newDecoration);
+        }
     }
 
     public Schematic {
@@ -40,7 +52,7 @@ public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Vox
         for (int quarter = 0; quarter < Math.floorMod(quarters, 4); quarter++) {
             Schematic from = turned;
             turned = new Schematic(author, from.sizeZ, sizeY, from.sizeX, from.voxels.stream()
-                    .map(voxel -> new Voxel(from.sizeZ - 1 - voxel.z(), voxel.y(), voxel.x(), voxel.state()))
+                    .map(voxel -> voxel.at(from.sizeZ - 1 - voxel.z(), voxel.y(), voxel.x()))
                     .toList());
         }
         return turned;

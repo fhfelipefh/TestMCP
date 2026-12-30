@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.44.0] - 2026-12-30
+
+### Added
+- Copying a building now keeps sign text (both sides, color, glow, wax), banner patterns and water inside blocks. In survival the companion spends dyes, glow ink, honeycomb and one water bucket per block; text is free. Missing items are listed when the building finishes.
+- Only the plain text of a sign is read: click commands in downloaded files are dropped.
+
+### Fixed
+- Hanging signs under a ceiling were not placed, or came out turned.
+
 ## [0.43.0] - 2026-12-30
 
 ### Changed

@@ -1,0 +1,232 @@
+package com.fhfelipefh.testmcp.client.companion;
+
+import com.fhfelipefh.testmcp.blueprint.Decoration;
+import com.fhfelipefh.testmcp.blueprint.Schematic;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BannerPatternTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+
+final class Decorating {
+
+    private static final int LOOM_LAYERS = 6;
+
+    private record Detail(BlockPos pos, BlockState wanted, Decoration decoration) {
+    }
+
+    private Decorating() {
+    }
+
+    static Decoration read(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
+            return new Decoration(side(sign.getText(SignTextSlot.FRONT)), side(sign.getText(SignTextSlot.BACK)),
+                    sign.isWaxed(), List.of());
+        }
+        if (level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
+            List<Decoration.Layer> layers = banner.getPatterns().layers().stream()
+                    .flatMap(layer -> layer.pattern().unwrapKey().stream()
+                            .map(key -> new Decoration.Layer(key.identifier().toString(), layer.color().getName())))
+                    .toList();
+            return new Decoration(Decoration.Side.BLANK, Decoration.Side.BLANK, false, layers);
+        }
+        return Decoration.NONE;
+    }
+
+    private static Decoration.Side side(SignText text) {
+        return new Decoration.Side(text.getMessages(false).stream().map(Component::getString).toList(),
+                text.getColor().getName(), text.hasGlowingText());
+    }
+
+    static boolean soaked(BlockState state) {
+        return state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && state.getValue(BlockStateProperties.WATERLOGGED);
+    }
+
+    static boolean dry(ServerLevel level, BlockPos pos, BlockState wanted) {
+        return soaked(wanted) && !soaked(level.getBlockState(pos));
+    }
+
+    static boolean plain(ServerLevel level, BlockPos pos, Decoration wanted) {
+        return !wanted.equals(Decoration.NONE) && !read(level, pos).equals(wanted);
+    }
+
+    private static List<Detail> pending(ServerLevel level, Site site) {
+        List<Detail> details = new ArrayList<>();
+        for (Schematic.Voxel voxel : site.schematic().voxels()) {
+            Optional<BlockState> state = Blueprints.state(voxel.state()).map(site::turned);
+            BlockPos pos = site.position(voxel);
+            if (state.isPresent() && level.getBlockState(pos).is(state.get().getBlock())
+                    && (plain(level, pos, voxel.decoration()) || dry(level, pos, state.get()))) {
+                details.add(new Detail(pos, state.get(), voxel.decoration()));
+            }
+        }
+        return details;
+    }
+
+    static Map<Item, Integer> needs(AiPlayer player, Site site) {
+        Map<Item, Integer> needs = new LinkedHashMap<>();
+        for (Detail detail : pending(player.level(), site)) {
+            if (plain(player.level(), detail.pos(), detail.decoration())) {
+                detail.decoration().materials().forEach((id, count) ->
+                        needs.merge(Items.item(id), count, Integer::sum));
+                detail.decoration().layers().forEach(layer -> pattern(player.level(), layer)
+                        .flatMap(Decorating::patternItem).ifPresent(item -> needs.put(item, 1)));
+            }
+            if (dry(player.level(), detail.pos(), detail.wanted())) {
+                needs.merge(Items.item("water_bucket"), 1, Integer::sum);
+            }
+        }
+        return needs;
+    }
+
+    static Set<String> apply(AiPlayer player, Site site) {
+        Set<String> skipped = new TreeSet<>();
+        ServerLevel level = player.level();
+        for (Detail detail : pending(level, site)) {
+            if (level.getBlockEntity(detail.pos()) instanceof SignBlockEntity sign) {
+                write(player, sign, detail.decoration(), skipped);
+            }
+            if (level.getBlockEntity(detail.pos()) instanceof BannerBlockEntity banner
+                    && !detail.decoration().layers().isEmpty()) {
+                weave(player, banner, detail.decoration().layers(), skipped);
+            }
+            if (dry(level, detail.pos(), detail.wanted())) {
+                pour(player, detail.pos(), skipped);
+            }
+        }
+        return skipped;
+    }
+
+    private static void write(AiPlayer player, SignBlockEntity sign, Decoration wanted, Set<String> skipped) {
+        for (SignTextSlot slot : SignTextSlot.values()) {
+            Decoration.Side side = slot == SignTextSlot.FRONT ? wanted.front() : wanted.back();
+            if (side.equals(side(sign.getText(slot)))) {
+                continue;
+            }
+            List<Component> lines = side.lines().stream().<Component>map(Component::literal).toList();
+            DyeColor color = side.written() && !side.color().equals(Decoration.PLAIN_COLOR)
+                    && spend(player, Decoration.dye(side.color()), skipped)
+                    ? DyeColor.byName(side.color(), DyeColor.BLACK) : DyeColor.BLACK;
+            boolean glowing = side.written() && side.glowing()
+                    && spend(player, "minecraft:glow_ink_sac", skipped);
+            sign.setText(new SignText(lines, lines, color, glowing), slot);
+        }
+        if (wanted.waxed() && !sign.isWaxed() && spend(player, "minecraft:honeycomb", skipped)) {
+            sign.setWaxed(true);
+        }
+    }
+
+    private static void weave(AiPlayer player, BannerBlockEntity banner, List<Decoration.Layer> wanted,
+                              Set<String> skipped) {
+        boolean creative = player.gameMode.isCreative();
+        List<BannerPatternLayers.Layer> layers = new ArrayList<>();
+        Map<Item, Integer> dyes = new LinkedHashMap<>();
+        for (Decoration.Layer layer : wanted) {
+            Optional<Holder<BannerPattern>> pattern = pattern(player.level(), layer);
+            if (pattern.isEmpty()) {
+                skipped.add(layer.pattern());
+                return;
+            }
+            Optional<Item> template = patternItem(pattern.get());
+            if (!creative && template.isPresent() && Items.count(player, template.get()) == 0) {
+                skipped.add(Items.id(template.get()));
+                return;
+            }
+            dyes.merge(Items.item(Decoration.dye(layer.color())), 1, Integer::sum);
+            layers.add(new BannerPatternLayers.Layer(pattern.get(), DyeColor.byName(layer.color(), DyeColor.WHITE)));
+        }
+        if (!creative) {
+            if (layers.size() > LOOM_LAYERS) {
+                skipped.add("banner patterns over " + LOOM_LAYERS + " layers");
+                return;
+            }
+            List<String> short_ = dyes.entrySet().stream()
+                    .filter(entry -> Items.count(player, entry.getKey()) < entry.getValue())
+                    .map(entry -> Items.id(entry.getKey())).toList();
+            if (!short_.isEmpty()) {
+                skipped.addAll(short_);
+                return;
+            }
+            dyes.forEach((dye, count) -> {
+                for (int used = 0; used < count; used++) {
+                    spend(player, Items.id(dye), skipped);
+                }
+            });
+        }
+        ItemStack design = banner.getItem();
+        design.set(DataComponents.BANNER_PATTERNS, new BannerPatternLayers(layers));
+        banner.applyComponentsFromItemStack(design);
+        banner.setChanged();
+        player.level().sendBlockUpdated(banner.getBlockPos(), banner.getBlockState(), banner.getBlockState(), 3);
+    }
+
+    private static void pour(AiPlayer player, BlockPos pos, Set<String> skipped) {
+        Item water = Items.item("water_bucket");
+        boolean creative = player.gameMode.isCreative();
+        if (!creative && !Items.hold(player, stack -> stack.is(holder -> holder.value() == water))) {
+            skipped.add(Items.id(water));
+            return;
+        }
+        ((BucketItem) water).emptyContents(player, player.level(), pos, null);
+        if (!soaked(player.level().getBlockState(pos))) {
+            skipped.add("water at " + pos.toShortString());
+        } else if (!creative) {
+            player.setItemInHand(InteractionHand.MAIN_HAND,
+                    BucketItem.getEmptySuccessItem(player.getMainHandItem(), player));
+        }
+    }
+
+    private static boolean spend(AiPlayer player, String id, Set<String> skipped) {
+        if (player.gameMode.isCreative()) {
+            return true;
+        }
+        Item item = Items.item(id);
+        if (!Items.hold(player, stack -> stack.is(holder -> holder.value() == item))) {
+            skipped.add(id);
+            return false;
+        }
+        player.getMainHandItem().shrink(1);
+        return true;
+    }
+
+    private static Optional<Holder<BannerPattern>> pattern(ServerLevel level, Decoration.Layer layer) {
+        return level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)
+                .get(Identifier.parse(layer.pattern())).map(holder -> holder);
+    }
+
+    private static Optional<Item> patternItem(Holder<BannerPattern> pattern) {
+        if (pattern.is(BannerPatternTags.NO_ITEM_REQUIRED)) {
+            return Optional.empty();
+        }
+        return BuiltInRegistries.ITEM.stream().filter(item -> {
+            var provided = item.components().get(DataComponents.PROVIDES_BANNER_PATTERNS);
+            return provided != null && provided.contains(pattern);
+        }).findFirst();
+    }
+}

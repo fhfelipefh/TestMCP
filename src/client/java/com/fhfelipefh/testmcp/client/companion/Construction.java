@@ -155,6 +155,9 @@ public class Construction {
             BlockPos pos = new BlockPos(x, y, z);
             return level.hasChunkAt(pos) ? BlockStateParser.serialize(level.getBlockState(pos)) : "minecraft:air";
         }, here.getX(), here.getY(), here.getZ());
+        List<Schematic.Voxel> decorated = voxels.stream()
+                .map(voxel -> voxel.with(Decorating.read(level, new BlockPos(voxel.x(), voxel.y(), voxel.z()))))
+                .toList();
         try {
             List<String> files = blueprints.names();
             String name = Houses.file(said, files);
@@ -163,7 +166,7 @@ public class Construction {
                 throw new IllegalArgumentException(
                         Component.translatable("testmcp.house.exists", label).getString());
             }
-            Schematic schematic = SchematicFiles.normalized(owner.getName().getString(), voxels);
+            Schematic schematic = SchematicFiles.normalized(owner.getName().getString(), decorated);
             save(blueprints, name, schematic);
             return new Captured(name + ".litematic", Component.translatable("testmcp.house.saved", label,
                     schematic.size(), schematic.voxels().size()));

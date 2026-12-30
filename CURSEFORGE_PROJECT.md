@@ -136,6 +136,8 @@ Since 0.42.0 a rocket only fires with 12 clear blocks ahead. Nether flight can s
 
 Since 0.43.0 a Nether flight that stops closing in on its target gives up after 40 seconds. In 80 test routes: 62 landed, 13 turned back, no deaths. It can still die.
 
+Since 0.44.0 copied buildings keep sign text, banner patterns and waterlogged blocks. In survival the companion spends the dyes, glow ink, honeycomb and water buckets needed. Only plain sign text is read, never click commands.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

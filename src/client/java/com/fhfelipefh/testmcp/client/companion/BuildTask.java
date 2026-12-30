@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.WallBlock;
@@ -353,6 +354,9 @@ public class BuildTask implements Task {
     }
 
     private static Direction[] allowed(Placement next) {
+        if (next.block() instanceof CeilingHangingSignBlock) {
+            return new Direction[]{Direction.UP};
+        }
         return next.block().asItem() instanceof StandingAndWallBlockItem item && item.getBlock() == next.block()
                 && !(next.block() instanceof LanternBlock) ? new Direction[]{Direction.DOWN} : SUPPORTS;
     }
@@ -438,7 +442,7 @@ public class BuildTask implements Task {
                 hit = aim.hit();
             }
             if (allowed(next).length == 1) {
-                Placing.face(player, player.getYRot(), 90);
+                Placing.face(player, player.getYRot(), allowed(next)[0] == Direction.UP ? -90 : 90);
             }
             ToolResult result = use(player, next, hit);
             if (result != null || queue.isEmpty() || queue.getFirst() != next) {
@@ -465,8 +469,13 @@ public class BuildTask implements Task {
         return false;
     }
 
+    private static boolean crouching(Placement next) {
+        return !(next.block() instanceof CeilingHangingSignBlock) || next.state() != null
+                && next.state().getValue(BlockStateProperties.ATTACHED);
+    }
+
     private ToolResult use(AiPlayer player, Placement next, BlockHitResult hit) {
-        player.setShiftKeyDown(true);
+        player.setShiftKeyDown(crouching(next));
         player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         player.setShiftKeyDown(false);
         BlockState result = player.level().getBlockState(next.pos());

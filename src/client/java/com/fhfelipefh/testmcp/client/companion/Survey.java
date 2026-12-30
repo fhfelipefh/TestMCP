@@ -49,8 +49,20 @@ public final class Survey {
                 wrong.add(describe(placement.pos(), found));
             }
         }
+        List<String> details = new ArrayList<>();
         for (Schematic.Voxel voxel : schematic.voxels()) {
             expected[index(schematic, voxel.x(), voxel.y(), voxel.z())] = true;
+            BlockPos pos = site.position(voxel);
+            Blueprints.state(voxel.state()).map(site::turned)
+                    .filter(state -> level.getBlockState(pos).is(state.getBlock()))
+                    .ifPresent(state -> {
+                        if (Decorating.plain(level, pos, voxel.decoration())) {
+                            details.add("text or pattern at " + pos.toShortString());
+                        }
+                        if (Decorating.dry(level, pos, state)) {
+                            details.add("no water at " + pos.toShortString());
+                        }
+                    });
         }
         for (int x = 0; x < schematic.sizeX(); x++) {
             for (int y = 0; y < schematic.sizeY(); y++) {
@@ -64,7 +76,7 @@ public final class Survey {
         }
         return site.name() + " at " + site.corner().toShortString() + ": " + right + " of " + total + " right"
                 + summary("missing", missing) + summary("wrong", wrong) + summary("extra", extra)
-                + summary("turned", turned);
+                + summary("turned", turned) + summary("details", details);
     }
 
     static int right(ServerLevel level, Site site) {
@@ -106,7 +118,7 @@ public final class Survey {
                     throw new IOException("More than " + Schematic.MAX_BLOCKS + " blocks");
                 }
                 voxels.add(new Schematic.Voxel(pos.getX(), pos.getY(), pos.getZ(),
-                        BlockStateParser.serialize(state)));
+                        BlockStateParser.serialize(state), Decorating.read(level, pos)));
             }
         }
         Schematic schematic = SchematicFiles.normalized(author, voxels);

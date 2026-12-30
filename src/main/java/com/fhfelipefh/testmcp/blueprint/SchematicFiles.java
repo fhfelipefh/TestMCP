@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.blueprint;
 
+import java.util.HashMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -101,12 +102,20 @@ public final class SchematicFiles {
             List<?> palette = list(region.get("BlockStatePalette"));
             long[] data = (long[]) region.get("BlockStates");
             int bits = bits(palette.size());
+            Map<List<Integer>, Object> entities = new HashMap<>();
+            if (region.get("TileEntities") != null) {
+                for (Object entry : list(region.get("TileEntities"))) {
+                    Map<String, Object> entity = map(entry);
+                    entities.put(List.of(number(entity.get("x")), number(entity.get("y")), number(entity.get("z"))),
+                            entity);
+                }
+            }
             for (int y = 0; y < length[1]; y++) {
                 for (int z = 0; z < length[2]; z++) {
                     for (int x = 0; x < length[0]; x++) {
                         long index = ((long) y * length[2] + z) * length[0] + x;
                         String state = state(palette.get(packed(data, bits, index)));
-                        add(voxels, low[0] + x, low[1] + y, low[2] + z, state);
+                        add(voxels, low[0] + x, low[1] + y, low[2] + z, state, entities.get(List.of(x, y, z)));
                     }
                 }
             }
@@ -127,6 +136,17 @@ public final class SchematicFiles {
         byte[] data = (byte[]) (blocks.containsKey("Data") ? blocks.get("Data") : blocks.get("BlockData"));
         List<Schematic.Voxel> voxels = new ArrayList<>();
         int cursor = 0;
+        Map<List<Integer>, Object> entities = new HashMap<>();
+        Object listed = blocks.containsKey("BlockEntities") ? blocks.get("BlockEntities")
+                : blocks.get("TileEntities");
+        if (listed != null) {
+            for (Object entry : list(listed)) {
+                Map<String, Object> entity = map(entry);
+                int[] position = (int[]) entity.get("Pos");
+                entities.put(List.of(position[0], position[1], position[2]),
+                        entity.containsKey("Data") ? entity.get("Data") : entity);
+            }
+        }
         for (int index = 0; index < width * height * length; index++) {
             int value = 0;
             int shift = 0;
@@ -136,7 +156,10 @@ public final class SchematicFiles {
                 value |= (next & 0x7f) << shift;
                 shift += 7;
             } while ((next & 0x80) != 0 && shift < 35);
-            add(voxels, index % width, index / (width * length), index / width % length, palette.get(value));
+            int x = index % width;
+            int y = index / (width * length);
+            int z = index / width % length;
+            add(voxels, x, y, z, palette.get(value), entities.get(List.of(x, y, z)));
         }
         Object author = schematic.get("Metadata") == null ? null : map(schematic.get("Metadata")).get("Author");
         return normalized(author == null ? "" : author.toString(), voxels);
@@ -150,12 +173,13 @@ public final class SchematicFiles {
             Map<String, Object> block = map(value);
             List<?> position = list(block.get("pos"));
             add(voxels, number(position.get(0)), number(position.get(1)), number(position.get(2)),
-                    state(palette.get(number(block.get("state")))));
+                    state(palette.get(number(block.get("state")))), block.get("nbt"));
         }
         return normalized(root.get("author") == null ? "" : root.get("author").toString(), voxels);
     }
 
-    private static void add(List<Schematic.Voxel> voxels, int x, int y, int z, String state) throws IOException {
+    private static void add(List<Schematic.Voxel> voxels, int x, int y, int z, String state, Object entity)
+            throws IOException {
         if (state == null) {
             throw new IOException("Damaged palette");
         }
@@ -163,7 +187,7 @@ public final class SchematicFiles {
             if (voxels.size() >= Schematic.MAX_BLOCKS) {
                 throw new IOException("More than " + Schematic.MAX_BLOCKS + " blocks");
             }
-            voxels.add(new Schematic.Voxel(x, y, z, state));
+            voxels.add(new Schematic.Voxel(x, y, z, state, Decoration.read(state, entity)));
         }
     }
 
@@ -180,8 +204,9 @@ public final class SchematicFiles {
                 high[axis] = Math.max(high[axis], point[axis]);
             }
         }
-        List<Schematic.Voxel> moved = voxels.stream().map(voxel -> new Schematic.Voxel(voxel.x() - low[0],
-                voxel.y() - low[1], voxel.z() - low[2], voxel.state())).toList();
+        List<Schematic.Voxel> moved = voxels.stream()
+                .map(voxel -> voxel.at(voxel.x() - low[0], voxel.y() - low[1], voxel.z() - low[2]))
+                .toList();
         return new Schematic(author, high[0] - low[0] + 1, high[1] - low[1] + 1, high[2] - low[2] + 1, moved);
     }
 
@@ -209,7 +234,11 @@ public final class SchematicFiles {
         region.put("Size", vector(schematic.sizeX(), schematic.sizeY(), schematic.sizeZ()));
         region.put("BlockStatePalette", indices.keySet().stream().map(SchematicFiles::entry).toList());
         region.put("BlockStates", data);
-        for (String empty : List.of("Entities", "TileEntities", "PendingBlockTicks", "PendingFluidTicks")) {
+        region.put("TileEntities", schematic.voxels().stream()
+                .filter(voxel -> !voxel.decoration().equals(Decoration.NONE))
+                .map(voxel -> voxel.decoration().write(voxel.state(), voxel.x(), voxel.y(), voxel.z()))
+                .toList());
+        for (String empty : List.of("Entities", "PendingBlockTicks", "PendingFluidTicks")) {
             region.put(empty, List.of());
         }
         Map<String, Object> metadata = new LinkedHashMap<>();

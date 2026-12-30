@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.Set;
+import java.util.HashSet;
 import net.minecraft.world.phys.Vec3;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import net.minecraft.world.entity.monster.Enemy;
@@ -36,6 +38,8 @@ public class BlueprintTask implements Task {
     private final Runnable finished;
     private final List<BuildTask.Placement> placements;
     private final TreeSet<String> missing = new TreeSet<>();
+    private final TreeSet<String> skipped = new TreeSet<>();
+    private final Set<Item> tried = new HashSet<>();
     private List<BuildTask.Placement> batch;
     private final List<Map.Entry<Item, Integer>> shopping = new ArrayList<>();
     private Task errand;
@@ -174,6 +178,16 @@ public class BlueprintTask implements Task {
                 return null;
             }
             settle(player);
+            if (!player.gameMode.isCreative()) {
+                for (Map.Entry<Item, Integer> wanted : Decorating.needs(player, site).entrySet()) {
+                    if (Items.count(player, wanted.getKey()) < wanted.getValue() && tried.add(wanted.getKey())) {
+                        fetching = wanted.getKey();
+                        errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory);
+                        return null;
+                    }
+                }
+            }
+            skipped.addAll(Decorating.apply(player, site));
             Optional<BlockPos> table = player.stations.stream()
                     .filter(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE)).findFirst();
             if (table.isPresent()) {
@@ -184,7 +198,8 @@ public class BlueprintTask implements Task {
                 return null;
             }
             finished.run();
-            return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks");
+            return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks"
+                    + (skipped.isEmpty() ? "" : ". Not copied, missing or impossible: " + skipped));
         }
         boolean creative = player.gameMode.isCreative();
         Map<Item, Integer> needs = new LinkedHashMap<>();
