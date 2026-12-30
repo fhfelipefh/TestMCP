@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.46.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.46.0/testmcp-0.46.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.46.1%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.46.1/testmcp-0.46.1.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -272,6 +272,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Na 0.45.0 um balde vazio basta para a água (ele reabastece em água próxima), os estandartes exigem um tear e obras pausadas também são decoradas. / In 0.45.0 one empty bucket is enough, banners need a loom and paused buildings are decorated too.
 
 - Na 0.46.0 a I.A. cria estandartes a partir de um pedido, desenho ou foto (`ai_banner_design`) e o companheiro monta. / In 0.46.0 the agent designs banners from a request, drawing or picture and the companion builds them.
+
+- Desde a 0.46.1 a I.A. olha a foto e escolhe os padrões do estandarte. / Since 0.46.1 the agent looks at the picture and picks the banner patterns.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

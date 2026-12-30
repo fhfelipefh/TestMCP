@@ -144,6 +144,8 @@ Since 0.45.0 one empty bucket is enough to copy water inside blocks (the compani
 
 Since 0.46.0 `ai_banner_design` turns a request, drawing or picture into the closest banner and the companion builds it.
 
+Since 0.46.1 the agent looks at the picture and picks the banner patterns itself.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

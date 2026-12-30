@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.46.1] - 2026-12-30
+
+### Changed
+- `ai_banner_design` now tells the agent to pick the patterns itself when it can see the picture, which gives far better banners than automatic matching.
+
 ## [0.46.0] - 2026-12-30
 
 ### Added

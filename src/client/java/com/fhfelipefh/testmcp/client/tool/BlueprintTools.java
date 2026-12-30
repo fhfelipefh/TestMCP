@@ -116,7 +116,9 @@ public final class BlueprintTools {
                     }
                 });
         Tools.inWorld(runtime, "ai_banner_design", "Design a banner as close as Minecraft allows to a picture "
-                + "or to your own drawing, and save it as blueprint banner_<name>. Give image, a file from "
+                + "or to your own drawing, and save it as blueprint banner_<name>. If you can see the picture "
+                + "(get_reference_image), prefer base and patterns: redraw it for a tall 1:2 banner, check the "
+                + "preview and adjust, since automatic matching of real pictures is weak. Give image, a file from "
                 + "get_reference_image, or palette and rows, or, when you already know the patterns, base and "
                 + "patterns, a list such as white skull applied in order (names: stripe_top, stripe_bottom, "
                 + "stripe_left, stripe_right, stripe_center, stripe_middle, cross, straight_cross, circle, rhombus, "
