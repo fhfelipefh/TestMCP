@@ -46,7 +46,7 @@ public class FlyTask implements Task {
     private static final int ROCKET_REACH = 40;
     private static final int ROCKET_RESERVE = 3;
     private static final int SWIM_SEARCH = 64;
-    private static final int PATIENCE = 1200;
+    private static final int PATIENCE = 800;
     private static final int WEAR_RESERVE = 45;
     private static final int ROOFED_ROCKETS = 12;
 

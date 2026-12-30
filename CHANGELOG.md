@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.43.0] - 2026-12-30
+
+### Changed
+- A Nether flight that stops getting closer to its target now gives up after 40 seconds instead of 60, saving rockets.
+
+### Test results
+- 80 test routes: 62 landed, 13 turned back, no deaths, 620 rockets in total (0.42.0: 56 landed, 3 deaths, 971 rockets). 80 routes are too few to prove that deaths are gone.
+
 ## [0.42.0] - 2026-12-29
 
 ### Changed
