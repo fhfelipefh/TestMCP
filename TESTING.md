@@ -18,6 +18,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 |---|---|
 | `decorations.py` | Copies signs, banners and waterlogged blocks in creative and survival and compares the block data |
 | `banners.py` | Designs banners from drawings and a picture and builds them, in creative and survival |
+| `search.py` | Finds a distant block and a distant sheep by walking a spiral |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
 | `piston.py` | Copies a small piston door and operates the lever on each copy |
 | `circuit.py` | Copies a 31x7 redstone circuit and compares all block states on and off, in creative and survival |
@@ -37,6 +38,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | Tool | Coverage | How |
 |---|---|---|
 | `ai_spawn` | Game | every script |
+| `ai_search` | Game | `search.py`, a distant block and a distant sheep |
 | `ai_banner_design` | Game | `banners.py`, four drawings, a picture and a survival build |
 | `ai_despawn` | Game | table and roof builds |
 | `ai_status` | Game | every script |

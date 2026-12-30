@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.SearchTask;
 import com.fhfelipefh.testmcp.client.companion.Writing;
 import com.fhfelipefh.testmcp.client.companion.FlyTask;
 import com.fhfelipefh.testmcp.client.companion.DriveTask;
@@ -114,6 +115,12 @@ public final class CompanionTools {
                 + "true. Survival uses inventory items",
                 ToolSpec.schema("blocks:array", "fills:array", "replace:boolean"),
                 arguments -> new BuildTask(Blueprint.placements(arguments), Tools.flag(arguments, "replace")));
+        task(runtime, "ai_search", "Walk out in a growing spiral until a block or creature such as iron_ore, "
+                + "sheep or water is seen, then go to it. No tokens are spent while it searches. radius is up to "
+                + "1024 blocks, 256 by default",
+                ToolSpec.schema("target!:string", "radius:integer"),
+                arguments -> new SearchTask(Tools.text(arguments, "target"),
+                        Math.clamp(Tools.integer(arguments, "radius", 256), 80, 1024)));
         task(runtime, "ai_fell", "Cut down whole natural trees, leaving no floating logs, until count logs are "
                 + "gathered. deliver true brings them to the owner",
                 ToolSpec.schema("count!:integer", "deliver:boolean"),

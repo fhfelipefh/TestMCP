@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.48.0] - 2026-12-30
+
+### Added
+- `ai_search`: the companion walks out in a growing spiral until it sees a block or creature, then goes to it, without spending AI tokens.
+
 ## [0.47.0] - 2026-12-30
 
 ### Changed

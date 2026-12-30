@@ -23,6 +23,8 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] A conversão de fotos compara formas de áreas de cor: serve para bandeiras, logotipos e desenhos chapados. Fotografias com muitos tons não foram testadas. Nos testes, cruz fora do centro (Suécia), folha (Canadá), faixas repetidas (Grécia) e diagonais sobrepostas (Reino Unido) saíram incompletas.
 - [ ] Na sobrevivência, padrões como caveira e creeper exigem o item do padrão no inventário ou num baú conhecido.
 
+- [ ] `ai_search` enxerga blocos dentro de um raio de 4 chunks mesmo enterrados, anda a pé (não usa elytra nem montaria) e não minera até o que está soterrado.
+
 ## Sobrevivência
 
 - [x] Porta de pistão pequena (alavanca, pó, repetidor, dois pistões aderentes) copiada e funcionando, em criativo e sobrevivência.
