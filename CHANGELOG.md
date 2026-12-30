@@ -1,5 +1,15 @@
 # Changelog - TestMCP
 
+## [0.45.0] - 2026-12-30
+
+### Changed
+- In survival one empty bucket is now enough to copy water inside blocks: the companion refills it from nearby water, starting in the middle of it.
+- Banner patterns now need a loom. The companion uses one nearby, or places its own and picks it up afterwards.
+- A paused building also gets its sign text, banner patterns and water on what was already built.
+
+### Fixed
+- When a block had to be redone in survival, the companion now picks up the item first instead of pausing for lack of it.
+
 ## [0.44.0] - 2026-12-30
 
 ### Added

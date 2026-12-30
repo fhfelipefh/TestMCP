@@ -68,6 +68,7 @@ public class BuildTask implements Task {
     private final Set<Placement> redone = new HashSet<>();
     private Placement redoing;
     private BreakTask removing;
+    private Pickup collecting;
     private int placedThisPass;
     private int pause;
     private Walker walker;
@@ -113,6 +114,12 @@ public class BuildTask implements Task {
     public ToolResult tick(AiPlayer player) {
         if (pause > 0) {
             pause--;
+            return null;
+        }
+        if (collecting != null) {
+            if (collecting.tick(player)) {
+                collecting = null;
+            }
             return null;
         }
         if (removing != null) {
@@ -283,7 +290,11 @@ public class BuildTask implements Task {
         if (result == null) {
             return null;
         }
+        BlockPos broken = removing.target();
         removing = null;
+        if (!result.error() && !player.gameMode.isCreative()) {
+            collecting = new Pickup(Vec3.atCenterOf(broken), 4);
+        }
         if (redoing != null && !result.error()) {
             misaligned.remove(redoing);
             placed--;

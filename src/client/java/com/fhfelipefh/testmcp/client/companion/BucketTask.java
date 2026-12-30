@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.Direction;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import java.util.HashSet;
@@ -18,11 +20,17 @@ public class BucketTask implements Task {
     private static final double SURFACE = 0.8;
 
     private final String fluid;
+    private final boolean endless;
     private final Set<BlockPos> rejected = new HashSet<>();
     private BlockPos source;
     private Walker walker;
 
     public BucketTask(String fluid) {
+        this(fluid, false);
+    }
+
+    BucketTask(String fluid, boolean endless) {
+        this.endless = endless;
         if (!fluid.equals("lava") && !fluid.equals("water")) {
             throw new IllegalArgumentException("fluid must be lava or water");
         }
@@ -47,7 +55,7 @@ public class BucketTask implements Task {
             return ToolResult.fail("No empty bucket. Craft one with 3 iron ingots or ask the owner");
         }
         if (source == null) {
-            source = nearest(player);
+            source = nearest(player, fluid, endless, rejected);
             walker = null;
             if (source == null) {
                 return ToolResult.fail("No reachable " + fluid + " source in loaded chunks within " + RADIUS);
@@ -80,19 +88,35 @@ public class BucketTask implements Task {
         return null;
     }
 
-    private BlockPos nearest(AiPlayer player) {
+    static boolean reservoir(AiPlayer player) {
+        return nearest(player, "water", true, Set.of()) != null;
+    }
+
+    private static long surrounding(AiPlayer player, BlockPos pos) {
+        return Direction.Plane.HORIZONTAL.stream()
+                .filter(side -> player.level().getFluidState(pos.relative(side)).isSource()).count();
+    }
+
+    private static BlockPos nearest(AiPlayer player, String fluid, boolean endless, Set<BlockPos> rejected) {
         BlockPos origin = player.blockPosition();
         BlockPos found = null;
         double best = Double.MAX_VALUE;
+        long deepest = 0;
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-RADIUS, -HEIGHT, -RADIUS),
                 origin.offset(RADIUS, HEIGHT, RADIUS))) {
             double distance = pos.distSqr(origin);
-            if (distance >= best || !player.level().hasChunkAt(pos) || rejected.contains(pos)) {
+            if (!endless && distance >= best || !player.level().hasChunkAt(pos) || rejected.contains(pos)) {
                 continue;
             }
             FluidState state = player.level().getFluidState(pos);
             if (state.isSource() && Items.item(fluid + "_bucket") == state.getType().getBucket()
                     && player.level().getBlockState(pos.above()).isAir()) {
+                long around = endless ? surrounding(player, pos) : 0;
+                if (endless && (!player.level().getBlockState(pos).is(Blocks.WATER) || around < 2
+                        || around < deepest || around == deepest && distance >= best)) {
+                    continue;
+                }
+                deepest = around;
                 best = distance;
                 found = pos.immutable();
             }

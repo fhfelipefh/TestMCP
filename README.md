@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.44.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.44.0/testmcp-0.44.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.45.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.45.0/testmcp-0.45.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -266,6 +266,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - Na 0.43.0 o voo no Nether que não se aproxima do destino desiste em 40 s e gasta menos foguetes. / In 0.43.0 a Nether flight that stops closing in gives up after 40 s and uses fewer rockets.
 
 - A cópia de construções mantém texto de placas, padrões de estandarte e água dentro de blocos; na sobrevivência gasta corantes, tinta, favo e um balde de água por bloco. / Copies keep sign text, banner patterns and waterlogged blocks; survival spends dyes, glow ink, honeycomb and one water bucket per block.
+
+- Na 0.45.0 um balde vazio basta para a água (ele reabastece em água próxima), os estandartes exigem um tear e obras pausadas também são decoradas. / In 0.45.0 one empty bucket is enough, banners need a loom and paused buildings are decorated too.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

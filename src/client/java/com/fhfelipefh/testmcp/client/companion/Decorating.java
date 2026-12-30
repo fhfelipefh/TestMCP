@@ -31,13 +31,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
 
 final class Decorating {
 
     private static final int LOOM_LAYERS = 6;
 
-    private record Detail(BlockPos pos, BlockState wanted, Decoration decoration) {
+    record Detail(BlockPos pos, BlockState wanted, Decoration decoration) {
     }
 
     private Decorating() {
@@ -76,7 +75,7 @@ final class Decorating {
         return !wanted.equals(Decoration.NONE) && !read(level, pos).equals(wanted);
     }
 
-    private static List<Detail> pending(ServerLevel level, Site site) {
+    static List<Detail> pending(ServerLevel level, Site site) {
         List<Detail> details = new ArrayList<>();
         for (Schematic.Voxel voxel : site.schematic().voxels()) {
             Optional<BlockState> state = Blueprints.state(voxel.state()).map(site::turned);
@@ -89,6 +88,16 @@ final class Decorating {
         return details;
     }
 
+    static List<Detail> banners(ServerLevel level, Site site) {
+        return pending(level, site).stream().filter(detail -> !detail.decoration().layers().isEmpty()
+                && plain(level, detail.pos(), detail.decoration())).toList();
+    }
+
+    static List<BlockPos> soaking(ServerLevel level, Site site) {
+        return pending(level, site).stream().filter(detail -> dry(level, detail.pos(), detail.wanted()))
+                .map(Detail::pos).toList();
+    }
+
     static Map<Item, Integer> needs(AiPlayer player, Site site) {
         Map<Item, Integer> needs = new LinkedHashMap<>();
         for (Detail detail : pending(player.level(), site)) {
@@ -98,29 +107,30 @@ final class Decorating {
                 detail.decoration().layers().forEach(layer -> pattern(player.level(), layer)
                         .flatMap(Decorating::patternItem).ifPresent(item -> needs.put(item, 1)));
             }
-            if (dry(player.level(), detail.pos(), detail.wanted())) {
-                needs.merge(Items.item("water_bucket"), 1, Integer::sum);
-            }
+        }
+        int water = soaking(player.level(), site).size();
+        if (water > 0 && !BucketTask.reservoir(player)) {
+            needs.put(Items.item("water_bucket"), water);
+        } else if (water > 0 && Items.count(player, Items.item("water_bucket")) == 0) {
+            needs.put(Items.item("bucket"), 1);
         }
         return needs;
     }
 
-    static Set<String> apply(AiPlayer player, Site site) {
-        Set<String> skipped = new TreeSet<>();
-        ServerLevel level = player.level();
-        for (Detail detail : pending(level, site)) {
-            if (level.getBlockEntity(detail.pos()) instanceof SignBlockEntity sign) {
+    static void signs(AiPlayer player, Site site, Set<String> skipped) {
+        for (Detail detail : pending(player.level(), site)) {
+            if (player.level().getBlockEntity(detail.pos()) instanceof SignBlockEntity sign) {
                 write(player, sign, detail.decoration(), skipped);
             }
-            if (level.getBlockEntity(detail.pos()) instanceof BannerBlockEntity banner
-                    && !detail.decoration().layers().isEmpty()) {
+        }
+    }
+
+    static void weave(AiPlayer player, Site site, Set<String> skipped) {
+        for (Detail detail : banners(player.level(), site)) {
+            if (player.level().getBlockEntity(detail.pos()) instanceof BannerBlockEntity banner) {
                 weave(player, banner, detail.decoration().layers(), skipped);
             }
-            if (dry(level, detail.pos(), detail.wanted())) {
-                pour(player, detail.pos(), skipped);
-            }
         }
-        return skipped;
     }
 
     private static void write(AiPlayer player, SignBlockEntity sign, Decoration wanted, Set<String> skipped) {
@@ -186,7 +196,7 @@ final class Decorating {
         player.level().sendBlockUpdated(banner.getBlockPos(), banner.getBlockState(), banner.getBlockState(), 3);
     }
 
-    private static void pour(AiPlayer player, BlockPos pos, Set<String> skipped) {
+    static void pour(AiPlayer player, BlockPos pos, Set<String> skipped) {
         Item water = Items.item("water_bucket");
         boolean creative = player.gameMode.isCreative();
         if (!creative && !Items.hold(player, stack -> stack.is(holder -> holder.value() == water))) {

@@ -13,13 +13,11 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Portão fechado, trilho e botão no teto.
 - [ ] A matriz não foi repetida em sobrevivência.
 - [ ] Circuitos ligados durante a obra: pistões e outros podem se mexer antes do fim; nenhuma porta de pistão ou computador real foi testado.
-- [ ] Água dentro de bloco gasta um balde cheio por bloco na sobrevivência; o companheiro não reabastece o balde, e cópias com muitos blocos molhados ficam incompletas.
+- [ ] Para a água dentro de bloco o companheiro reabastece o balde em água próxima (até 32 blocos) com pelo menos 2 fontes vizinhas, a partir do miolo. Se essa água não se renovar, ficam buracos nela: no mundo de teste ela não se renovou.
 - [ ] Trepadeiras, líquen brilhante e sculk em várias faces não são reproduzidos.
 - [ ] Configuração de blocos de comando não é copiada.
 - [ ] De placas só é copiado o texto puro: formatação dentro da linha e ações de clique ficam de fora.
-- [ ] Na sobrevivência os padrões de estandarte são aplicados sem usar tear (os corantes são gastos), com no máximo 6 camadas.
-- [ ] Placas, estandartes e água só são aplicados quando a obra termina; uma obra pausada fica sem eles até `/ia continue`.
-- [ ] Se precisar refazer um bloco na sobrevivência antes de recolher o item, a obra pausa; `/ia continue` retoma.
+- [ ] Padrões de estandarte precisam de um tear, mas são aplicados no estandarte já colocado, sem abrir o menu do tear; no máximo 6 camadas.
 
 ## Sobrevivência
 

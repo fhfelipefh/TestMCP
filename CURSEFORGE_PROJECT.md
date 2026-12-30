@@ -138,6 +138,8 @@ Since 0.43.0 a Nether flight that stops closing in on its target gives up after 
 
 Since 0.44.0 copied buildings keep sign text, banner patterns and waterlogged blocks. In survival the companion spends the dyes, glow ink, honeycomb and water buckets needed. Only plain sign text is read, never click commands.
 
+Since 0.45.0 one empty bucket is enough to copy water inside blocks (the companion refills it from nearby water) and banner patterns need a loom.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

@@ -1,7 +1,5 @@
 package com.fhfelipefh.testmcp.client.companion;
 
-import java.util.Set;
-import java.util.HashSet;
 import net.minecraft.world.phys.Vec3;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import net.minecraft.world.entity.monster.Enemy;
@@ -38,8 +36,8 @@ public class BlueprintTask implements Task {
     private final Runnable finished;
     private final List<BuildTask.Placement> placements;
     private final TreeSet<String> missing = new TreeSet<>();
-    private final TreeSet<String> skipped = new TreeSet<>();
-    private final Set<Item> tried = new HashSet<>();
+    private DecorateTask decorator;
+    private boolean decorated;
     private List<BuildTask.Placement> batch;
     private final List<Map.Entry<Item, Integer>> shopping = new ArrayList<>();
     private Task errand;
@@ -74,6 +72,9 @@ public class BlueprintTask implements Task {
     public void resume() {
         if (errand != null) {
             errand.resume();
+        }
+        if (decorator != null) {
+            decorator.resume();
         }
         if (building != null) {
             building.resume();
@@ -131,6 +132,10 @@ public class BlueprintTask implements Task {
             }
             return null;
         }
+        if (decorator != null && !decorated) {
+            decorated = decorator.tick(player) != null;
+            return null;
+        }
         if (batch == null) {
             return plan(player);
         }
@@ -161,6 +166,11 @@ public class BlueprintTask implements Task {
         reported = percent;
     }
 
+    private String uncopied() {
+        return decorator == null || decorator.skipped().isEmpty() ? ""
+                : ". Not copied, missing or impossible: " + decorator.skipped();
+    }
+
     private void settle(AiPlayer player) {
         placements.stream().filter(placement -> placement.state() != null)
                 .forEach(placement -> Placing.adjust(player, placement.pos(), placement.state()));
@@ -178,16 +188,10 @@ public class BlueprintTask implements Task {
                 return null;
             }
             settle(player);
-            if (!player.gameMode.isCreative()) {
-                for (Map.Entry<Item, Integer> wanted : Decorating.needs(player, site).entrySet()) {
-                    if (Items.count(player, wanted.getKey()) < wanted.getValue() && tried.add(wanted.getKey())) {
-                        fetching = wanted.getKey();
-                        errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory);
-                        return null;
-                    }
-                }
+            if (decorator == null) {
+                decorator = new DecorateTask(site, memory);
+                return null;
             }
-            skipped.addAll(Decorating.apply(player, site));
             Optional<BlockPos> table = player.stations.stream()
                     .filter(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE)).findFirst();
             if (table.isPresent()) {
@@ -199,7 +203,7 @@ public class BlueprintTask implements Task {
             }
             finished.run();
             return ToolResult.ok(site.name() + " finished, " + placements.size() + " blocks"
-                    + (skipped.isEmpty() ? "" : ". Not copied, missing or impossible: " + skipped));
+                    + uncopied());
         }
         boolean creative = player.gameMode.isCreative();
         Map<Item, Integer> needs = new LinkedHashMap<>();
@@ -230,8 +234,12 @@ public class BlueprintTask implements Task {
         }
         if (next.isEmpty() || left.size() == stalled) {
             settle(player);
+            if (decorator == null) {
+                decorator = new DecorateTask(site, memory);
+                return null;
+            }
             return ToolResult.fail(site.name() + " paused, " + left.size() + " of " + placements.size()
-                    + " blocks left" + (missing.isEmpty() ? "" : ", missing " + missing) + ". " + lastBuild
+                    + " blocks left" + (missing.isEmpty() ? "" : ", missing " + missing) + uncopied() + ". " + lastBuild
                     + ". Say /ia continue after fixing it");
         }
         stalled = building == null && !lastBuild.isEmpty() ? left.size() : -1;
