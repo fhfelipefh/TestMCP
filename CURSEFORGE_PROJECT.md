@@ -184,6 +184,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.63.0**: `ai_gear` makes and equips weapons and armor, and the companion blocks with a shield.
 
+**0.64.0**: o companheiro luta com arco. / Fights with a bow.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

@@ -164,7 +164,7 @@ public final class CompanionTools {
                 + "or else casts it by pouring water on lava with two buckets; flint and steel is made if missing",
                 ToolSpec.schema(), arguments -> new PortalBuildTask(runtime.chestMemory(),
                         runtime.companion().triggers().places()));
-        task(runtime, "ai_gear", "Equip yourself: sword, pickaxe, shield and armor of tier (diamond, iron, "
+        task(runtime, "ai_gear", "Equip yourself: sword, pickaxe, shield, bow, arrows and armor of tier (diamond, iron, "
                 + "stone, wooden; default iron), or the next lower one that can be made or taken from chests",
                 ToolSpec.schema("tier:string"), arguments -> new GearTask(arguments.has("tier") ? Tools.text(arguments, "tier") : "iron",
                         runtime.chestMemory(), runtime.companion().triggers().places()));

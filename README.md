@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.63.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.63.0/testmcp-0.63.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.64.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.64.0/testmcp-0.64.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -314,6 +314,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.62.0**: caça blaze, enderman e creeper, peneira pederneira e faz o portal com água e lava. / Hunts for brewing and End materials; casts portals.
 
 **0.63.0**: `ai_gear` monta espada, picareta, escudo e armadura; luta com escudo. / Gears up and fights with a shield.
+
+**0.64.0**: o companheiro luta com arco. / Fights with a bow.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

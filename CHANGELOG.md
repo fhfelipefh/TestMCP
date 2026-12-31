@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.64.0] - 2026-12-31
+
+### Added
+- The companion shoots with a bow when it carries arrows, and `ai_gear` includes bow and arrows. Creepers did no damage in 2 of 2 bow fights; against 4 blazes it still ends badly hurt.
+
 ## [0.63.0] - 2026-12-31
 
 ### Added

@@ -9,10 +9,11 @@ import java.util.List;
 
 public class GearTask implements Task {
 
+    private static final int ARROWS = 16;
     private static final List<String> TOOLS = List.of("netherite", "diamond", "iron", "stone", "wooden");
     private static final List<String> ARMOR = List.of("netherite", "diamond", "iron", "leather");
     private static final List<String> PIECES = List.of("sword", "pickaxe", "shield", "chestplate", "leggings",
-            "helmet", "boots");
+            "helmet", "boots", "bow", "arrow");
 
     private final String tier;
     private final ChestMemory memory;
@@ -63,8 +64,8 @@ public class GearTask implements Task {
                     + (missed.isEmpty() ? "" : ". Could not get " + String.join(", ", missed)));
         }
         String name = PIECES.get(piece);
-        if (name.equals("shield")) {
-            return shield(player);
+        if (name.equals("shield") || name.equals("bow") || name.equals("arrow")) {
+            return single(player, name);
         }
         List<String> tiers = name.equals("sword") || name.equals("pickaxe") ? TOOLS : ARMOR;
         if (rank < 0) {
@@ -83,15 +84,17 @@ public class GearTask implements Task {
         return null;
     }
 
-    private ToolResult shield(AiPlayer player) {
-        if (Items.count(player, Items.item("shield")) > 0) {
-            return next(ready, "minecraft:shield");
+    private ToolResult single(AiPlayer player, String name) {
+        int wanted = name.equals("arrow") ? ARROWS : 1;
+        int owned = Items.count(player, Items.item(name));
+        if (owned >= wanted || rank > 0 && owned > 0) {
+            return next(ready, name);
         }
         if (rank > 0) {
-            return next(missed, "shield");
+            return next(missed, name);
         }
         rank = 0;
-        errand = new MakeTask("minecraft:shield", 1, memory, places).stayingNear();
+        errand = new MakeTask("minecraft:" + name, wanted, memory, places).stayingNear();
         return null;
     }
 

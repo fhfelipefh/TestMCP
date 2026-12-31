@@ -104,8 +104,16 @@ public class HuntTask implements Task {
                         : ToolResult.fail("No " + type + " nearby");
             }
         }
-        if (target instanceof Creeper creeper) {
+        if (target instanceof Creeper) {
             player.huntingCreeper = player.tickCount;
+        }
+        if (Archery.shoot(player, target)) {
+            Walker.halt(player);
+            walker = null;
+            return null;
+        }
+        player.zza = 0.0F;
+        if (target instanceof Creeper creeper) {
             if (player.distanceTo(target) < SAFE
                     && (creeper.getSwelling(1.0F) > FUSE || player.getAttackStrengthScale(0.5F) < 1.0F)) {
                 Walker.halt(player);
@@ -114,7 +122,6 @@ public class HuntTask implements Task {
                 player.zza = -1.0F;
                 return null;
             }
-            player.zza = 0.0F;
         }
         boolean shooter = target instanceof Blaze || target instanceof AbstractSkeleton;
         if (player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
