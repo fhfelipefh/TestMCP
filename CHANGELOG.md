@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.67.0] - 2026-12-31
+
+### Added
+- `ai_sell` sells to nearby villagers and `ai_buy` buys from them with emeralds.
+
 ## [0.66.0] - 2026-12-31
 
 ### Added

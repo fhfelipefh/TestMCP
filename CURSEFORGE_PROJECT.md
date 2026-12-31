@@ -31,7 +31,7 @@ The mod has no built-in AI: you connect the agent you choose (for example Claude
 
 **Memory and help:** `remember`, `recall`, `forget` (need consent), `show_message` (needs consent). Notes stay on your computer and are marked in the world with particles.
 
-**AI companion (needs consent):** the AI joins a single player world, or a LAN world you host, as a second player named `IA_TestMCP`, with its own body and inventory: `ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell` (whole trees), `ai_mine` (ores), `ai_portal` (nether portal), `ai_portal_build` (builds and lights one), `ai_gear` (arms and armors itself), `ai_shelter` (a hut for the night), `ai_enchant`, `ai_repair`, `ai_fill_bucket` (lava or water), `wait_for_request`, `reply_request`. In survival it only uses what it carries; in creative its blocks are replenished. It takes no fall damage, does not use furnaces by itself and does not work on third-party servers.
+**AI companion (needs consent):** the AI joins a single player world, or a LAN world you host, as a second player named `IA_TestMCP`, with its own body and inventory: `ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell` (whole trees), `ai_mine` (ores), `ai_portal` (nether portal), `ai_portal_build` (builds and lights one), `ai_gear` (arms and armors itself), `ai_shelter` (a hut for the night), `ai_enchant`, `ai_repair`, `ai_sell`, `ai_buy` (villager trade), `ai_fill_bucket` (lava or water), `wait_for_request`, `reply_request`. In survival it only uses what it carries; in creative its blocks are replenished. It takes no fall damage, does not use furnaces by itself and does not work on third-party servers.
 
 **Triggers (same consent):** instead of reacting through the model every time, the AI defines a reflex once and the mod runs it by itself, for example "when a zombie is in sight, fight it with the iron sword, pick up the rotten flesh and bring it to me": `ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`, `ai_trigger_run`. A routine can also be bound to a phrase (`/ia bring me {n} logs`), so the game runs it with no model call at all; a lighter tool list is served at `/mcp/companion`, and `/testmcp tokens` shows the estimated usage. Triggers are plain data from a fixed list of conditions and actions, never code. They pause the current task and resume it, stop with F8, never target players, and you can list or delete them with `/testmcp triggers` and `/testmcp untrigger <name>`.
 
@@ -189,6 +189,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 **0.65.0**: novo ai_shelter para passar a noite. / A shelter for the night.
 
 **0.66.0**: novos ai_enchant e ai_repair. / Enchant and repair.
+
+**0.67.0**: novos ai_sell e ai_buy com aldeões. / Villager trading.
 
 ## Security and privacy
 
