@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.69.0] - 2026-12-31
+
+### Added
+- `ai_end` follows eyes of ender to the stronghold, fills the portal frames and jumps into the End.
+
 ## [0.68.0] - 2026-12-31
 
 ### Added

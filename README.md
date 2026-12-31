@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.68.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.68.0/testmcp-0.68.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.69.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.69.0/testmcp-0.69.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -79,7 +79,7 @@ As notas ficam em `testmcp/notes.json`, persistem entre sessões e aparecem no m
 
 ### Jogador próprio da IA / AI companion (consentimento COMPANION)
 A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
-`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_portal_build`, `ai_gear`, `ai_shelter`, `ai_enchant`, `ai_repair`, `ai_sell`, `ai_buy`, `ai_fortress`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
+`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_portal_build`, `ai_gear`, `ai_shelter`, `ai_enchant`, `ai_repair`, `ai_sell`, `ai_buy`, `ai_fortress`, `ai_end`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
 
 Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
 
@@ -324,6 +324,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.67.0**: novos ai_sell e ai_buy com aldeões. / Villager trading.
 
 **0.68.0**: novo ai_fortress. / Finds a nether fortress.
+
+**0.69.0**: novo ai_end para chegar ao End. / Goes to the End.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

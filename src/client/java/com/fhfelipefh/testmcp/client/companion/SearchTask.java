@@ -239,6 +239,10 @@ public class SearchTask implements Task {
                 .min(Comparator.comparingDouble(player::distanceToSqr)).map(Entity::blockPosition);
     }
 
+    Optional<BlockPos> seen(AiPlayer player) {
+        return block(player);
+    }
+
     private Optional<BlockPos> block(AiPlayer player) {
         BlockPos origin = player.blockPosition();
         BlockPos best = null;
