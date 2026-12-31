@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -191,6 +192,9 @@ public class MakeTask implements Task {
                         .replace("minecraft:deepslate_", "minecraft:"));
             }
         }
+        player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HarvestTask.RANGE),
+                        entity -> HarvestTask.fair(entity) && CraftPlanner.prey().contains(Items.id(entity)))
+                .forEach(entity -> blocks.add(Items.id(entity)));
         return blocks;
     }
 
@@ -255,6 +259,7 @@ public class MakeTask implements Task {
         return switch (step.kind()) {
             case TAKE -> take(player);
             case FELL, MINE -> gather(player);
+            case HUNT -> hunt(player);
             case SMELT -> smelt(player);
             case CRAFT -> craft(player);
         };
@@ -278,6 +283,14 @@ public class MakeTask implements Task {
         if (errand == null) {
             errand = step.kind() == CraftPlanner.Kind.FELL ? new FellTask(step.count(), false)
                     : new MineTask(Items.block(step.detail()), step.count());
+        }
+        return errand.tick(player);
+    }
+
+    private ToolResult hunt(AiPlayer player) {
+        if (errand == null) {
+            errand = new HarvestTask(step.detail(), step.item(), Items.count(player, Items.item(step.item()))
+                    + step.count());
         }
         return errand.tick(player);
     }

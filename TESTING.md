@@ -24,6 +24,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `stations.py` | Stonecutter, smithing table and brewing, including a splash potion |
 | `routines.py` | The search, light and sleep trigger actions, one of them fired by nightfall |
 | `safety.py` | Self defence, creeper, a bed in the Nether and lava with a fire resistance potion |
+| `harvest.py` | Hunting sheep for wool and making a bed from it |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |

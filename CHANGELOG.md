@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.56.0] - 2026-12-31
+
+### Added
+- `ai_make` and blueprints hunt nearby animals and monsters for leather, wool, feathers, meat, string and bones, sparing babies, named ones and the last two of each animal.
+- Flowers, mushrooms, cactus and pumpkins are gathered as materials.
+
+### Fixed
+- Fire resistance is only drunk before take-off, so it cannot interrupt the steering in flight.
+
 ## [0.55.0] - 2026-12-31
 
 ### Added

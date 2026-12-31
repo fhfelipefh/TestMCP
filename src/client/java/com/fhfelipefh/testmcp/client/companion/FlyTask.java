@@ -211,7 +211,7 @@ public class FlyTask implements Task {
     }
 
     private ToolResult takeOff(AiPlayer player) {
-        if (player.level().dimension() == Level.NETHER && FireWard.drinking(player)) {
+        if (!player.isFallFlying() && player.level().dimension() == Level.NETHER && FireWard.drinking(player)) {
             return null;
         }
         if (digSpot != null) {

@@ -13,7 +13,7 @@ import java.util.function.Function;
 public final class CraftPlanner {
 
     public enum Kind {
-        TAKE, FELL, MINE, SMELT, CRAFT
+        TAKE, FELL, MINE, HUNT, SMELT, CRAFT
     }
 
     public record Step(Kind kind, String item, int count, String detail) {
@@ -68,9 +68,31 @@ public final class CraftPlanner {
             Map.entry("minecraft:obsidian", new Source("minecraft:obsidian", 3)),
             Map.entry("minecraft:soul_sand", new Source("minecraft:soul_sand", -1)),
             Map.entry("minecraft:clay_ball", new Source("minecraft:clay", -1)),
+            Map.entry("minecraft:dandelion", new Source("minecraft:dandelion", -1)),
+            Map.entry("minecraft:poppy", new Source("minecraft:poppy", -1)),
+            Map.entry("minecraft:brown_mushroom", new Source("minecraft:brown_mushroom", -1)),
+            Map.entry("minecraft:red_mushroom", new Source("minecraft:red_mushroom", -1)),
+            Map.entry("minecraft:cactus", new Source("minecraft:cactus", -1)),
+            Map.entry("minecraft:pumpkin", new Source("minecraft:pumpkin", -1)),
             Map.entry("minecraft:sand", new Source("minecraft:sand", -1)),
             Map.entry("minecraft:gravel", new Source("minecraft:gravel", -1)),
             Map.entry("minecraft:dirt", new Source("minecraft:dirt", -1)));
+
+    private static final Map<String, String> DROPPED = Map.ofEntries(
+            Map.entry("minecraft:leather", "minecraft:cow"),
+            Map.entry("minecraft:beef", "minecraft:cow"),
+            Map.entry("minecraft:porkchop", "minecraft:pig"),
+            Map.entry("minecraft:chicken", "minecraft:chicken"),
+            Map.entry("minecraft:feather", "minecraft:chicken"),
+            Map.entry("minecraft:mutton", "minecraft:sheep"),
+            Map.entry("minecraft:white_wool", "minecraft:sheep"),
+            Map.entry("minecraft:string", "minecraft:spider"),
+            Map.entry("minecraft:bone", "minecraft:skeleton"),
+            Map.entry("minecraft:rotten_flesh", "minecraft:zombie"));
+
+    public static Set<String> prey() {
+        return Set.copyOf(DROPPED.values());
+    }
 
     private static final class State {
         private final Map<String, Integer> inventory = new LinkedHashMap<>();
@@ -160,6 +182,12 @@ public final class CraftPlanner {
         if (LOGS.contains(item) && reachableBlocks.contains(item)) {
             State next = state.copy();
             next.steps.add(new Step(Kind.FELL, item, count, ""));
+            return next;
+        }
+        String mob = DROPPED.get(item);
+        if (mob != null && reachableBlocks.contains(mob)) {
+            State next = state.copy();
+            next.steps.add(new Step(Kind.HUNT, item, count, mob));
             return next;
         }
         Source source = MINED.get(item);

@@ -27,7 +27,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] A busca voando passa pelos pontos sem pousar: 400 blocos gastaram 24 foguetes e 132 de durabilidade (antes 54 e 241).
 - [ ] `ai_sleep`: a noite só passa se o dono também dormir; monstros por perto impedem. Não testado com o dono acordado.
 - [ ] `ai_light` só considera a luz de blocos e uma faixa de 6 blocos acima e abaixo; testado em terreno plano.
-- [ ] A busca de material (`ai_make` e obras) cobre madeira e blocos mineráveis, um tipo de cada vez, até 256 blocos. Itens de mobs, plantas e flores não são procurados. Na obra, testado só com uma peça de 8 blocos.
+- [ ] A busca de material (`ai_make` e obras) anda até 256 blocos só atrás de madeira e blocos. Animais e monstros são caçados apenas num raio de 32; trigo, cana e frutas não são colhidos. Caça testada só com ovelhas.
 
 ## Sobrevivência
 
