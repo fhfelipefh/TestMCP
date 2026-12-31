@@ -162,6 +162,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.54.0**: `ai_brew` brews potions, and `ai_make` now uses the stonecutter and the smithing table.
 
+**0.55.0**: the companion fights back, runs from creepers, refuses beds that would explode and drinks fire resistance in lava.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

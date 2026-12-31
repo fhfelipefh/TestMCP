@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.54.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.54.0/testmcp-0.54.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.55.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.55.0/testmcp-0.55.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -292,6 +292,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.54.0**: `ai_brew` prepara poções; `ai_make` usa cortador de pedra e mesa de ferraria. / Potion brewing, stonecutter and smithing table.
 
 `ai_brew`
+
+**0.55.0**: o bot se defende, foge de creeper, recusa cama que explode e usa poção de resistência ao fogo. / Self defence, creeper escape, no exploding beds, fire resistance potions.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

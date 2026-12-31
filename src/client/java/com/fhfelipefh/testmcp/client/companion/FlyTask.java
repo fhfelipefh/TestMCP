@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.Level;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.path.PathFinder;
@@ -210,6 +211,9 @@ public class FlyTask implements Task {
     }
 
     private ToolResult takeOff(AiPlayer player) {
+        if (player.level().dimension() == Level.NETHER && FireWard.drinking(player)) {
+            return null;
+        }
         if (digSpot != null) {
             return excavate(player);
         }

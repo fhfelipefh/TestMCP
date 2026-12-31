@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 import java.util.function.BiConsumer;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -94,12 +97,24 @@ public final class Interactions {
         return given > 0 ? ToolResult.ok("Tossed " + given) : ToolResult.fail("You do not have that item");
     }
 
+    static boolean explodes(AiPlayer player, BlockPos pos) {
+        BlockState state = player.level().getBlockState(pos);
+        if (state.is(BlockTags.BEDS)) {
+            return player.level().dimension() != Level.OVERWORLD;
+        }
+        return state.is(Blocks.RESPAWN_ANCHOR) && player.level().dimension() != Level.NETHER
+                && state.getValue(RespawnAnchorBlock.CHARGE) > 0;
+    }
+
     public static ToolResult use(AiPlayer player, BlockPos pos, Item item) {
         if (item != null && !Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == item)) {
             if (!player.gameMode.isCreative()) {
                 return ToolResult.fail("You do not have that item");
             }
             player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(item, 64));
+        }
+        if (pos != null && explodes(player, pos)) {
+            return ToolResult.fail("That explodes in this dimension, I will not use it");
         }
         InteractionResult result;
         if (pos == null) {

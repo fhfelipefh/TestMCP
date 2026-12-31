@@ -41,7 +41,7 @@ public class HoldTask implements Task {
             return InteractionResult.PASS;
         }
         BlockPos pos = BlockPos.containing(aim);
-        if (player.level().getBlockState(pos).isAir()) {
+        if (player.level().getBlockState(pos).isAir() || Interactions.explodes(player, pos)) {
             return InteractionResult.PASS;
         }
         Direction face = Direction.getApproximateNearest(player.getEyePosition().subtract(aim));

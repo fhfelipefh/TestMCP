@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.LivingEntity;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonObject;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -31,6 +32,8 @@ import java.util.List;
 public class ReflexTask implements Task {
 
     private static final double MELEE = 3.0;
+    private static final int FLEE_MARGIN = 5;
+    private static final int FLEE_REPATH = 10;
     private static final double NEAR_OWNER = 3.0;
     private static final double DROP_RADIUS = 8.0;
     private static final int STEP_TIMEOUT = 600;
@@ -53,6 +56,7 @@ public class ReflexTask implements Task {
     private Task errand;
     private BlockPos scene;
     private Walker walker;
+    private HuntTask defence;
     private int index;
     private int ticks;
     private final StringBuilder notes = new StringBuilder();
@@ -164,6 +168,7 @@ public class ReflexTask implements Task {
         return switch (step.action()) {
             case "equip" -> equip(player, step);
             case "attack" -> attack(player);
+            case "defend" -> defend(player);
             case "collect_drops" -> collect(player, step);
             case "give_owner" -> give(player, step);
             case "eat" -> eat(player, step);
@@ -326,13 +331,24 @@ public class ReflexTask implements Task {
         return false;
     }
 
+    private ToolResult defend(AiPlayer player) {
+        if (defence == null) {
+            LivingEntity attacker = Instincts.attacker(player);
+            if (attacker == null) {
+                return ToolResult.ok("nobody attacking");
+            }
+            defence = new HuntTask(attacker);
+        }
+        return defence.tick(player);
+    }
+
     private ToolResult flee(AiPlayer player) {
         Vec3 threat = target != null && target.isAlive() ? target.position() : Vec3.atCenterOf(scene);
-        double wanted = trigger.when().radius();
+        double wanted = trigger.when().radius() + FLEE_MARGIN;
         if (player.position().distanceTo(threat) >= wanted) {
             return ToolResult.ok("away");
         }
-        if (walker == null) {
+        if (walker == null || ticks % FLEE_REPATH == 0) {
             Vec3 away = player.position().subtract(threat).multiply(1, 0, 1);
             Vec3 heading = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
             Vec3 goal = threat.add(heading.scale(wanted + 2));
@@ -340,7 +356,9 @@ public class ReflexTask implements Task {
             walker = new Walker(cell -> Math.hypot(cell.x() + 0.5 - threat.x, cell.z() + 0.5 - threat.z) >= wanted,
                     aim);
         }
-        return walker.tick(player) == Walker.State.FAILED ? ToolResult.fail("no way out") : null;
+        Walker.State state = walker.tick(player);
+        player.setSprinting(true);
+        return state == Walker.State.FAILED ? ToolResult.fail("no way out") : null;
     }
 
     private ToolResult click(AiPlayer player, Trigger.Step step) {

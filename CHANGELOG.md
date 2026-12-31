@@ -1,5 +1,16 @@
 # Changelog - TestMCP
 
+## [0.55.0] - 2026-12-31
+
+### Added
+- Instincts: fight back against whatever hits the companion, and run from a creeper nearby.
+- Drinks a fire resistance potion in lava, and while flying in the Nether.
+
+### Fixed
+- Beds and charged respawn anchors that would explode are refused.
+- Fleeing now keeps running while the monster follows, instead of stopping at the first spot.
+- The companion no longer keeps walking after getting out of lava.
+
 ## [0.54.0] - 2026-12-31
 
 ### Added

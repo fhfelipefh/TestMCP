@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
 import com.fhfelipefh.testmcp.trigger.Trigger;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import net.minecraft.core.component.DataComponents;
@@ -20,6 +22,9 @@ public class Instincts {
     private static final int HUNGRY = 15;
     private static final int HURT = 10;
     private static final int DANGER = 6;
+    private static final int CREEPER = 9;
+    private static final int NEAR = 8;
+    private static final int RECENT = 100;
     private static final int MAIN = 36;
     private static final String GOLDEN_APPLE = "minecraft:golden_apple";
 
@@ -51,6 +56,11 @@ public class Instincts {
             reflexes.add(reflex("instinct_flee", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
                     TriggerParser.HOSTILE, 10, 0, "self"), "flee", "", 70));
         }
+        reflexes.add(urgent("instinct_creeper", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
+                "minecraft:creeper", CREEPER, 0, "self")));
+        if (attacker(player) != null) {
+            reflexes.add(reflex("instinct_defend", always(), "defend", "", 65));
+        }
         if (player.getHealth() < HURT && Items.count(player, Items.item(GOLDEN_APPLE)) > 0) {
             reflexes.add(reflex("instinct_heal", always(), "eat", GOLDEN_APPLE, 60));
         }
@@ -58,6 +68,13 @@ public class Instincts {
             reflexes.add(reflex("instinct_eat", always(), "eat", "", 40));
         }
         return reflexes;
+    }
+
+    static LivingEntity attacker(AiPlayer player) {
+        LivingEntity attacker = player.getLastHurtByMob();
+        return attacker != null && attacker.isAlive() && !(attacker instanceof Player)
+                && attacker.level() == player.level() && player.distanceTo(attacker) <= NEAR
+                && player.tickCount - player.getLastHurtByMobTimestamp() < RECENT ? attacker : null;
     }
 
     void dress(AiPlayer player) {
@@ -101,6 +118,10 @@ public class Instincts {
 
     private static Trigger.Condition always() {
         return new Trigger.Condition("instinct", "", 16, 0, "self");
+    }
+
+    private static Trigger urgent(String name, Trigger.Condition condition) {
+        return new Trigger(name, condition, List.of(new Trigger.Step("flee", "", 1, 0, 0, 0, "", false)), 72, 0);
     }
 
     private static Trigger reflex(String name, Trigger.Condition condition, String action, String item, int priority) {

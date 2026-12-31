@@ -40,7 +40,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Defende-se de monstros próximos enquanto constrói (testado com um zumbi; creeper não testado; ignora mobs neutros).
 - [x] Recolhe a bancada que usou.
 - [x] Não fica mais presa tentando consertar uma porta que só precisava de um clique.
-- [ ] Fora de uma obra ela só se defende se houver gatilho para isso.
+- [x] Instinto: revida quem a ataca a até 8 blocos (nunca jogadores) e foge de creeper a até 9 (testado com zumbi e creeper). Sem arma, o revide é com a mão.
 - [x] Sobe e desce escadas de mão.
 
 ## Interações
@@ -61,7 +61,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Na lava sem foguetes, o companheiro morre se a margem estiver a mais de poucos blocos.
 - [ ] Sob teto, o voo não decola com 12 foguetes ou menos (reserva para pousar e sair da lava).
 - [ ] Cavalo na arena do End do `dimensions.py` responde "No way found"; causa não investigada.
-- [ ] Usar cama no Nether ou no End explode, como no jogo; o companheiro não impede.
+- [x] Cama e âncora de renascimento que explodiriam são recusadas. Poção de resistência ao fogo é bebida na lava e voando no Nether, mas ela precisa ter a poção; o voo no Nether não foi testado.
 - [ ] Porco pode andar alguns blocos depois de chegar.
 
 ## Não testado no jogo

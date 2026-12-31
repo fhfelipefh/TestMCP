@@ -43,6 +43,9 @@ public final class Hands {
         if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > REACH) {
             return ToolResult.fail("Out of reach, use ai_goto first");
         }
+        if (Interactions.explodes(player, pos)) {
+            return ToolResult.fail("That explodes in this dimension, I will not use it");
+        }
         double out = player.level().getBlockState(pos).getCollisionShape(player.level(), pos).isEmpty() ? 0 : 0.5;
         Vec3 point = Vec3.atCenterOf(pos).add(face.getStepX() * out, face.getStepY() * out, face.getStepZ() * out);
         Actions.face(player, point);

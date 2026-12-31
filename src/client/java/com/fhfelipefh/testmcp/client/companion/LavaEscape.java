@@ -31,6 +31,10 @@ public final class LavaEscape {
             left = player.isFallFlying() ? Math.min(left, CLEAR) - 1 : left - 1;
         }
         if (left == 0) {
+            if (refuge != null) {
+                player.zza = 0.0F;
+                player.setJumping(false);
+            }
             refuge = null;
             thrust = 0;
         }
@@ -48,7 +52,9 @@ public final class LavaEscape {
             face(player, Vec3.atBottomCenterOf(refuge));
             player.zza = 1.0F;
         }
-        fly(player);
+        if (!FireWard.drinking(player)) {
+            fly(player);
+        }
     }
 
     private void fly(AiPlayer player) {

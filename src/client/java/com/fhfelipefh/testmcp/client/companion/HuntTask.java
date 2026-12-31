@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.monster.Enemy;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -28,6 +29,11 @@ public class HuntTask implements Task {
     public HuntTask(String type, int wanted) {
         this.type = type;
         this.wanted = wanted;
+    }
+
+    HuntTask(LivingEntity attacker) {
+        this(Items.id(attacker), 1);
+        target = attacker;
     }
 
     @Override
@@ -73,6 +79,9 @@ public class HuntTask implements Task {
         }
         Walker.halt(player);
         walker = null;
+        if (!Items.hold(player, stack -> stack.typeHolder().is(ItemTags.SWORDS))) {
+            Items.hold(player, stack -> stack.typeHolder().is(ItemTags.AXES));
+        }
         Actions.face(player, target.getEyePosition());
         if (player.getAttackStrengthScale(0.5F) >= 1.0F) {
             player.attack(target);
