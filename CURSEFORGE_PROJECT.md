@@ -154,6 +154,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.50.0**: buildings fetch missing materials on their own, searches can dig to buried blocks, and flying searches use fewer than half the rockets.
 
+**0.51.0**: copies now carry multi-face plants, water and lava sources, and command block text.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

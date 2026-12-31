@@ -112,6 +112,7 @@ public record Blueprints(Path folder, Path schematics) {
         for (Schematic.Voxel voxel : schematic.voxels()) {
             voxel.decoration().materials().forEach((item, count) -> materials.merge(item, count, Integer::sum));
             state(voxel.state()).ifPresent(state -> {
+                Decorating.bucket(state).ifPresent(item -> materials.merge(Items.id(item), 1, Integer::sum));
                 if (Decorating.soaked(state)) {
                     materials.merge("minecraft:water_bucket", 1, Integer::sum);
                 }

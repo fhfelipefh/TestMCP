@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.LinkedHashMap;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import java.util.Comparator;
@@ -101,6 +102,7 @@ public class DecorateTask implements Task {
             case SHOP -> shop(player);
             case SIGNS -> {
                 Decorating.signs(player, site, skipped);
+                Decorating.program(player, site, skipped);
                 stage = Stage.BANNERS;
                 yield null;
             }
@@ -167,23 +169,28 @@ public class DecorateTask implements Task {
     }
 
     private ToolResult water(AiPlayer player) {
-        List<BlockPos> left = Decorating.soaking(player.level(), site).stream()
-                .filter(pos -> !poured.contains(pos)).toList();
-        if (left.isEmpty() || dried) {
+        Map<BlockPos, Item> wanted = new LinkedHashMap<>();
+        Decorating.soaking(player.level(), site).forEach(pos -> wanted.put(pos, Items.item("water_bucket")));
+        Decorating.fluids(player.level(), site).forEach(detail -> wanted.put(detail.pos(),
+                Decorating.bucket(detail.wanted()).orElseThrow()));
+        List<BlockPos> left = wanted.keySet().stream().filter(pos -> !poured.contains(pos))
+                .filter(pos -> !dried || wanted.get(pos) != Items.item("water_bucket")).toList();
+        if (left.isEmpty()) {
             stage = Stage.CLEANUP;
             return null;
         }
-        if (!player.gameMode.isCreative() && Items.count(player, Items.item("water_bucket")) == 0) {
+        Item bucket = wanted.get(left.getFirst());
+        if (!player.gameMode.isCreative() && bucket == Items.item("water_bucket") && Items.count(player, bucket) == 0) {
             if (Items.count(player, Items.item("bucket")) == 0 || !BucketTask.reservoir(player)) {
                 skipped.add("minecraft:water_bucket");
-                stage = Stage.CLEANUP;
+                dried = true;
                 return null;
             }
             fetching = Items.item("water_bucket");
             errand = new BucketTask("water", true);
             return null;
         }
-        Decorating.pour(player, left.getFirst(), skipped);
+        Decorating.pour(player, left.getFirst(), bucket, skipped);
         poured.add(left.getFirst());
         return null;
     }

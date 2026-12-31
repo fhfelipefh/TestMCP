@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.LiquidBlock;
 import com.fhfelipefh.testmcp.blueprint.Anchor;
 import com.fhfelipefh.testmcp.blueprint.Schematic;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
@@ -131,7 +132,8 @@ public record Site(String name, Schematic schematic, BlockPos corner, int quarte
     public List<BuildTask.Placement> placements() {
         List<BuildTask.Placement> placements = new ArrayList<>();
         for (Schematic.Voxel voxel : schematic.voxels()) {
-            Blueprints.state(voxel.state()).filter(state -> !Blueprints.secondHalf(state)).ifPresent(original -> {
+            Blueprints.state(voxel.state()).filter(state -> !Blueprints.secondHalf(state)
+                    && !(state.getBlock() instanceof LiquidBlock)).ifPresent(original -> {
                 BlockState state = turned(original);
                 Direction facing = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                         ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;

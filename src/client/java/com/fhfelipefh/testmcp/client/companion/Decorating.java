@@ -1,5 +1,10 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.Comparator;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.CommandBlockEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import com.fhfelipefh.testmcp.blueprint.Decoration;
 import com.fhfelipefh.testmcp.blueprint.Schematic;
 import net.minecraft.core.BlockPos;
@@ -54,12 +59,40 @@ final class Decorating {
                     .toList();
             return new Decoration(Decoration.Side.BLANK, Decoration.Side.BLANK, false, layers);
         }
+        if (level.getBlockEntity(pos) instanceof CommandBlockEntity entity) {
+            String command = entity.getCommandBlock().getCommand();
+            return command.isEmpty() && !entity.isAutomatic() ? Decoration.NONE
+                    : new Decoration(command, entity.isAutomatic());
+        }
         return Decoration.NONE;
     }
 
     private static Decoration.Side side(SignText text) {
         return new Decoration.Side(text.getMessages(false).stream().map(Component::getString).toList(),
                 text.getColor().getName(), text.hasGlowingText());
+    }
+
+    static Optional<Item> bucket(BlockState state) {
+        if (!(state.getBlock() instanceof LiquidBlock) || !state.getFluidState().isSource()) {
+            return Optional.empty();
+        }
+        return Optional.of(Items.item(state.is(Blocks.LAVA) ? "lava_bucket" : "water_bucket"));
+    }
+
+    static boolean unfilled(ServerLevel level, BlockPos pos, BlockState wanted) {
+        return bucket(wanted).isPresent() && !(level.getBlockState(pos).is(wanted.getBlock())
+                && level.getFluidState(pos).isSource());
+    }
+
+    static List<Detail> fluids(ServerLevel level, Site site) {
+        List<Detail> details = new ArrayList<>();
+        for (Schematic.Voxel voxel : site.schematic().voxels()) {
+            BlockPos pos = site.position(voxel);
+            Blueprints.state(voxel.state()).filter(state -> unfilled(level, pos, state))
+                    .ifPresent(state -> details.add(new Detail(pos, state, voxel.decoration())));
+        }
+        details.sort(Comparator.comparingInt(detail -> detail.pos().getY()));
+        return details;
     }
 
     static boolean soaked(BlockState state) {
@@ -109,6 +142,13 @@ final class Decorating {
             }
         }
         int water = soaking(player.level(), site).size();
+        for (Detail detail : fluids(player.level(), site)) {
+            if (detail.wanted().is(Blocks.LAVA)) {
+                needs.merge(Items.item("lava_bucket"), 1, Integer::sum);
+            } else {
+                water++;
+            }
+        }
         if (water > 0 && !BucketTask.reservoir(player)) {
             needs.put(Items.item("water_bucket"), water);
         } else if (water > 0 && Items.count(player, Items.item("water_bucket")) == 0) {
@@ -196,19 +236,33 @@ final class Decorating {
         player.level().sendBlockUpdated(banner.getBlockPos(), banner.getBlockState(), banner.getBlockState(), 3);
     }
 
-    static void pour(AiPlayer player, BlockPos pos, Set<String> skipped) {
-        Item water = Items.item("water_bucket");
+    static void pour(AiPlayer player, BlockPos pos, Item bucket, Set<String> skipped) {
         boolean creative = player.gameMode.isCreative();
-        if (!creative && !Items.hold(player, stack -> stack.is(holder -> holder.value() == water))) {
-            skipped.add(Items.id(water));
+        if (!creative && !Items.hold(player, stack -> stack.is(holder -> holder.value() == bucket))) {
+            skipped.add(Items.id(bucket));
             return;
         }
-        ((BucketItem) water).emptyContents(player, player.level(), pos, null);
-        if (!soaked(player.level().getBlockState(pos))) {
-            skipped.add("water at " + pos.toShortString());
+        boolean poured = ((BucketItem) bucket).emptyContents(player, player.level(), pos, null);
+        if (!poured) {
+            skipped.add(Items.id(bucket) + " at " + pos.toShortString());
         } else if (!creative) {
             player.setItemInHand(InteractionHand.MAIN_HAND,
                     BucketItem.getEmptySuccessItem(player.getMainHandItem(), player));
+        }
+    }
+
+    static void program(AiPlayer player, Site site, Set<String> skipped) {
+        ServerPlayer owner = Companion.owner(player.level().getServer());
+        boolean allowed = owner != null && owner.canUseGameMasterBlocks() && player.gameMode.isCreative();
+        for (Detail detail : pending(player.level(), site)) {
+            if (player.level().getBlockEntity(detail.pos()) instanceof CommandBlockEntity entity
+                    && plain(player.level(), detail.pos(), detail.decoration())) {
+                if (allowed) {
+                    Writing.program(player, entity, detail.decoration().command(), detail.decoration().automatic());
+                } else {
+                    skipped.add("command block text, it needs the owner's cheats and me in creative");
+                }
+            }
         }
     }
 

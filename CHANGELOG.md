@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.51.0] - 2026-12-31
+
+### Added
+- Copies reproduce vines, glow lichen, sculk veins and resin on several faces.
+- Copies pour water and lava sources back.
+- Copies keep the text of command blocks. It is applied only when the owner has cheats on and the companion is in creative.
+
 ## [0.50.0] - 2026-12-31
 
 ### Added

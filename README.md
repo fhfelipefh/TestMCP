@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.50.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.50.0/testmcp-0.50.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.51.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.51.0/testmcp-0.51.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -282,6 +282,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - `ai_sleep` dorme na cama próxima ou na que leva; `ai_light` espalha tochas; `ai_make` procura madeira ou minério longe; `ai_search` usa montaria ou elytra e lembra onde achou. / Sleeping, lighting, crafting that goes looking for materials, and a search that rides, flies and remembers.
 
 **0.50.0**: a obra busca sozinha o material que falta e volta; `ai_search` com `dig` cava até o bloco enterrado; voar gasta menos da metade dos foguetes. / Buildings fetch missing materials, `ai_search` can dig to buried blocks, flying searches use fewer than half the rockets.
+
+**0.51.0**: a cópia leva trepadeiras, líquen, água, lava e o texto de blocos de comando. / Copies now carry vines, lichen, water, lava and command block text.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

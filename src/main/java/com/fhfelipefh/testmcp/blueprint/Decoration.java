@@ -12,7 +12,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-public record Decoration(Side front, Side back, boolean waxed, List<Layer> layers) {
+public record Decoration(Side front, Side back, boolean waxed, List<Layer> layers, String command,
+                         boolean automatic) {
 
     public static final String PLAIN_COLOR = "black";
 
@@ -37,6 +38,18 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
     }
 
     public record Layer(String pattern, String color) {
+    }
+
+    public Decoration(Side front, Side back, boolean waxed, List<Layer> layers) {
+        this(front, back, waxed, layers, "", false);
+    }
+
+    public Decoration(String command, boolean automatic) {
+        this(Side.BLANK, Side.BLANK, false, List.of(), command, automatic);
+    }
+
+    public static boolean commandBlock(String state) {
+        return Schematic.block(state).endsWith("command_block");
     }
 
     public static final Decoration NONE = new Decoration(Side.BLANK, Side.BLANK, false, List.of());
@@ -65,12 +78,26 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
             Object patterns = values.containsKey("patterns") ? values.get("patterns") : values.get("Patterns");
             return new Decoration(Side.BLANK, Side.BLANK, false, layers(patterns));
         }
+        if (commandBlock(state)) {
+            String command = values.get("Command") instanceof String text ? text : "";
+            boolean automatic = truth(values.get("auto"));
+            return command.isEmpty() && !automatic ? NONE : new Decoration(command, automatic);
+        }
         return NONE;
     }
 
     public Map<String, Object> write(String state, int x, int y, int z) {
         Map<String, Object> data = new LinkedHashMap<>();
         String block = Schematic.block(state);
+        if (commandBlock(state)) {
+            data.put("id", "minecraft:command_block");
+            data.put("x", x);
+            data.put("y", y);
+            data.put("z", z);
+            data.put("Command", command);
+            data.put("auto", flag(automatic));
+            return data;
+        }
         data.put("id", banner(state) ? "minecraft:banner"
                 : block.endsWith("_hanging_sign") ? "minecraft:hanging_sign" : "minecraft:sign");
         data.put("x", x);

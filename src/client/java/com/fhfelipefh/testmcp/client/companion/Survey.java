@@ -53,6 +53,8 @@ public final class Survey {
         for (Schematic.Voxel voxel : schematic.voxels()) {
             expected[index(schematic, voxel.x(), voxel.y(), voxel.z())] = true;
             BlockPos pos = site.position(voxel);
+            Blueprints.state(voxel.state()).filter(state -> Decorating.unfilled(level, pos, state))
+                    .ifPresent(state -> details.add("no fluid at " + pos.toShortString()));
             Blueprints.state(voxel.state()).map(site::turned)
                     .filter(state -> level.getBlockState(pos).is(state.getBlock()))
                     .ifPresent(state -> {

@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import java.util.stream.Stream;
 import java.util.Set;
@@ -98,7 +101,8 @@ final class Placing {
                 !(AIMED.contains(property.getName()) || SHAPED_BY_NEIGHBORS.contains(property.getName())
                         || STACKED.contains(property.getName()) || clicked(wanted, property))
                         || same(wanted, got, property))
-                && (!dot(wanted) || dot(got));
+                && (!dot(wanted) || dot(got))
+                && (!faced(wanted.getBlock()) || faces(got).containsAll(faces(wanted)));
     }
 
     static boolean dot(BlockState state) {
@@ -125,12 +129,52 @@ final class Placing {
                 && wanted.getValue(BlockStateProperties.AXIS) != Direction.Axis.Y ? 1 : 0;
     }
 
+    static boolean faced(Block block) {
+        return block instanceof MultifaceBlock || block instanceof VineBlock;
+    }
+
+    static List<Direction> faces(BlockState state) {
+        return Stream.of(Direction.values()).filter(direction -> state.getBlock().getStateDefinition()
+                .getProperty(direction.getSerializedName()) instanceof BooleanProperty side
+                && state.getValue(side)).toList();
+    }
+
+    static void look(AiPlayer player, Direction direction) {
+        float yaw = direction.getAxis().isHorizontal() ? direction.toYRot() : player.getYRot();
+        face(player, yaw, direction == Direction.UP ? -90 : direction == Direction.DOWN ? 90 : 0);
+    }
+
+    static void cover(AiPlayer player, BlockPos pos, BlockState wanted) {
+        for (Direction direction : faces(wanted)) {
+            BlockState got = player.level().getBlockState(pos);
+            BlockPos support = pos.relative(direction);
+            if (!got.is(wanted.getBlock()) || faces(got).contains(direction)
+                    || player.level().getBlockState(support).canBeReplaced()
+                    || player.getMainHandItem().getItem() != wanted.getBlock().asItem()) {
+                continue;
+            }
+            look(player, direction);
+            Direction face = direction.getOpposite();
+            Vec3 point = Vec3.atCenterOf(support).add(face.getStepX() * 0.5, face.getStepY() * 0.5,
+                    face.getStepZ() * 0.5);
+            player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(point, face, support, false));
+        }
+    }
+
     static int stacked(BlockState state) {
+        if (faced(state.getBlock())) {
+            return Math.max(1, faces(state).size());
+        }
         return state.getProperties().stream().filter(property -> STACKED.contains(property.getName()))
                 .mapToInt(property -> (Integer) state.getValue(property)).findFirst().orElse(1);
     }
 
     static void adjust(AiPlayer player, BlockPos pos, BlockState wanted) {
+        if (faced(wanted.getBlock())) {
+            cover(player, pos, wanted);
+            return;
+        }
         for (int click = 0; click < CLICKS; click++) {
             BlockState got = player.level().getBlockState(pos);
             if (!got.is(wanted.getBlock())) {

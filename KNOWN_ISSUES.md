@@ -14,8 +14,8 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] A matriz não foi repetida em sobrevivência.
 - [ ] Circuitos ligados durante a obra: pistões e outros podem se mexer antes do fim; nenhuma porta de pistão ou computador real foi testado.
 - [ ] Para a água dentro de bloco o companheiro reabastece o balde em água próxima (até 32 blocos) com pelo menos 2 fontes vizinhas, a partir do miolo. Se essa água não se renovar, ficam buracos nela: no mundo de teste ela não se renovou.
-- [ ] Trepadeiras, líquen brilhante e sculk em várias faces não são reproduzidos.
-- [ ] Configuração de blocos de comando não é copiada.
+- [x] Trepadeiras, líquen e sculk em várias faces, água e lava são copiados. Sculk e resina não foram testados no jogo. Trepadeiras podem crescer depois de colocadas.
+- [ ] O texto do bloco de comando é copiado (criativo, dono com cheats), mas o companheiro não consegue colocar o bloco em si: o jogo só permite a operadores. Coloque-o antes e peça a obra.
 - [ ] De placas só é copiado o texto puro: formatação dentro da linha e ações de clique ficam de fora.
 - [ ] Padrões de estandarte precisam de um tear, mas são aplicados no estandarte já colocado, sem abrir o menu do tear; no máximo 6 camadas.
 
@@ -79,7 +79,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 
 - [ ] Conteúdo de baús, quadros, suportes de armadura e animais na cópia.
 - [ ] Cópia de paredes de terra, pedra ou areia sem informar a área.
-- [ ] Água, lava e outros blocos sem item.
+- [ ] Outros blocos sem item (portais, fogo, neve em pó) não são copiados. Lava em sobrevivência precisa de um balde por bloco, no inventário ou em baú.
 - [ ] Formatos `.mcstructure` e `.schematic`.
 - [ ] Fabricar no cortador de pedra, na ferraria e poções.
 - [ ] Guardar tudo em baú que ainda não tem o item.

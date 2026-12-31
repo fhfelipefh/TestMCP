@@ -422,7 +422,8 @@ public class BuildTask implements Task {
         }
         boolean wallVariant = next.facing() != null && item instanceof BlockItem blockItem
                 && blockItem.getBlock() != next.block();
-        Placing.Aim alone = next.state() == null || wallVariant || Placing.full(next.state()) == 0
+        boolean faced = next.state() != null && Placing.faced(next.block());
+        Placing.Aim alone = next.state() == null || faced || wallVariant || Placing.full(next.state()) == 0
                 || leaning(player, next) ? null : Placing.alone(player, next.state(), next.pos());
         if (alone != null) {
             Placing.face(player, alone.yaw(), alone.pitch());
@@ -432,7 +433,7 @@ public class BuildTask implements Task {
             }
         }
         for (Direction direction : wallVariant ? new Direction[]{next.facing().getOpposite()}
-                : supports(player, next)) {
+                : faced ? Placing.faces(next.state()).toArray(Direction[]::new) : supports(player, next)) {
             BlockPos support = next.pos().relative(direction);
             if (player.level().getBlockState(support).canBeReplaced()) {
                 continue;
@@ -446,7 +447,10 @@ public class BuildTask implements Task {
                 player.setYHeadRot(next.facing().toYRot());
             }
             BlockHitResult hit = new BlockHitResult(point, face, support, false);
-            if (next.state() != null && !wallVariant) {
+            if (faced) {
+                Placing.look(player, direction);
+            }
+            if (next.state() != null && !faced && !wallVariant) {
                 Placing.Aim aim = Placing.aim(player, next.state(),
                         new Placing.Aim(player.getYRot(), player.getXRot(), hit, 0), support, face);
                 Placing.face(player, aim.yaw(), aim.pitch());

@@ -61,11 +61,15 @@ public final class Writing {
         if (!(player.level().getBlockEntity(pos) instanceof CommandBlockEntity entity)) {
             return ToolResult.fail("No command block there");
         }
+        program(player, entity, command, automatic);
+        return ToolResult.ok("Command block set");
+    }
+
+    static void program(AiPlayer player, CommandBlockEntity entity, String command, boolean automatic) {
         BaseCommandBlock block = entity.getCommandBlock();
         block.setCommand(command);
         entity.setAutomatic(automatic);
         block.onUpdated(player.level());
         entity.setChanged();
-        return ToolResult.ok("Command block set");
     }
 }
