@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.FieldTask;
 import com.fhfelipefh.testmcp.client.companion.AreaTask;
 import com.fhfelipefh.testmcp.client.companion.HerdTask;
 import com.fhfelipefh.testmcp.client.companion.PenTask;
@@ -161,6 +162,14 @@ public final class CompanionTools {
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
         task(runtime, "ai_farm", "Harvest ripe crops, sugar cane, cactus, pumpkins and melons nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water. Spare seeds go into a seed chest, made if needed",
                 ToolSpec.schema(), arguments -> new FarmTask(runtime.chestMemory(), runtime.companion().triggers().places()));
+        task(runtime, "ai_field", "Plant a new field around you: flattens width x depth, digs and fills a water hole "
+                + "in the middle if needed, tills and sows crop (wheat, carrot, potato, beetroot, pumpkin, melon) "
+                + "from seeds you carry, making a hoe and bucket. sugar_cane is planted along nearby water",
+                ToolSpec.schema("crop!:string", "width:integer", "depth:integer"),
+                arguments -> new FieldTask(Tools.text(arguments, "crop"),
+                        Math.clamp(Tools.integer(arguments, "width", 7), 3, 9),
+                        Math.clamp(Tools.integer(arguments, "depth", 7), 3, 9), runtime.chestMemory(),
+                        runtime.companion().triggers().places()));
         task(runtime, "ai_level", "Flatten a width x depth area around you at the height of your feet: break what "
                 + "sticks out and fill holes with dirt or cobblestone you carry",
                 ToolSpec.schema("width!:integer", "depth!:integer"), arguments -> {

@@ -126,11 +126,15 @@ public class FarmTask implements Task {
             if (walker == null) {
                 walker = BreakTask.reaching(spot);
             }
-            if (walker.tick(player) == Walker.State.FAILED || ++stalled > PATIENCE) {
-                skipped.add(spot);
-                spot = null;
+            Walker.State walking = walker.tick(player);
+            if (walking != Walker.State.ARRIVED) {
+                if (walking == Walker.State.FAILED || ++stalled > PATIENCE) {
+                    skipped.add(spot);
+                    spot = null;
+                }
+                return null;
             }
-            return null;
+            walker = null;
         }
         Walker.halt(player);
         if (ripe(player, spot)) {

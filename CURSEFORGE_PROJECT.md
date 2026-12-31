@@ -168,6 +168,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.57.0**: `ai_pen` builds animal pens, `ai_herd` brings animals into them, `ai_level` flattens ground, and `ai_farm` stores spare seeds.
 
+**0.58.0**: `ai_field` plants new fields from scratch, and levelling no longer hangs on rough ground.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

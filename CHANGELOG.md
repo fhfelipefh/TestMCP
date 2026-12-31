@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.58.0] - 2026-12-31
+
+### Added
+- `ai_field` plants a new field: flattens, waters, tills and sows wheat, carrots, potatoes, beetroot, pumpkin or melon, or sugar cane along water.
+
+### Fixed
+- Levelling, farming and planting no longer wait forever a few centimetres out of reach of a block.
+
 ## [0.57.0] - 2026-12-31
 
 ### Added

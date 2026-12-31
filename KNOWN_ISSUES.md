@@ -84,5 +84,5 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] `.mcstructure` (Bedrock) é convertido só nos nomes comuns e nas propriedades de orientação; conteúdo de baús e placas fica de fora, e não foi testado com arquivo exportado pelo Bedrock. `.schematic` antigo testado no jogo com um arquivo feito para o teste.
 - [x] Cortador de pedra, mesa de ferraria e poções (`ai_brew`, até 3 por vez). Acabamentos de armadura na ferraria não são feitos, e os ingredientes das poções vêm do inventário, de baús conhecidos ou de receitas.
 - [ ] Guardar tudo em baú que ainda não tem o item.
-- [ ] Cercado (`ai_pen`): só de cerca de madeira, portão duplo no lado sul, até 16x16, testado 5x5 em terreno plano; buracos com mais de 3 blocos e encostas não foram testados. Condução (`ai_herd`) testada com ovelhas e uma vaca a curta distância.
-- [ ] Cacto, abóbora, melão e fungo do Nether entraram no `ai_farm` sem teste no jogo. O companheiro não planta cana nova nem caules.
+- [ ] Cercado (`ai_pen`): só de madeira, até 16x16, testado 5x5 em terreno plano e num degrau de 2 blocos (podem sobrar buracos sem preencher). Encostas grandes não testadas. Condução (`ai_herd`) testada até uns 35 blocos; um animal distante pode ficar para uma segunda chamada.
+- [x] `ai_field` cria plantações do zero; fungo do Nether, cacto, abóbora e melão colhidos no jogo. Cenoura, batata, beterraba e melão não foram semeados pelo `ai_field` no teste.

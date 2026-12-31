@@ -15,6 +15,7 @@ public class LevelTask implements Task {
     private static final int ABOVE = 3;
     private static final double DROPS = 4.0;
     private static final double GATHER = 10.0;
+    private static final int PATIENCE = 200;
     private static final int BELOW = 3;
     private static final List<String> FILL = List.of("dirt", "coarse_dirt", "cobblestone");
 
@@ -28,6 +29,7 @@ public class LevelTask implements Task {
     private int cleared;
     private int filled;
     private int skipped;
+    private int stalled;
     private boolean gathered;
 
     public LevelTask(BlockPos from, BlockPos to) {
@@ -92,13 +94,19 @@ public class LevelTask implements Task {
             if (walker == null) {
                 walker = BreakTask.reaching(spot);
             }
-            if (walker.tick(player) == Walker.State.FAILED) {
-                walker = null;
+            Walker.State walking = walker.tick(player);
+            if (walking == Walker.State.MOVING && ++stalled <= PATIENCE) {
+                return null;
+            }
+            walker = null;
+            if (walking != Walker.State.ARRIVED) {
+                stalled = 0;
                 skipped++;
                 (clear.isEmpty() ? fill : clear).poll();
+                return null;
             }
-            return null;
         }
+        stalled = 0;
         Walker.halt(player);
         walker = null;
         if (!clear.isEmpty()) {

@@ -26,6 +26,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `safety.py` | Self defence, creeper, a bed in the Nether and lava with a fire resistance potion |
 | `harvest.py` | Hunting sheep for wool and making a bed from it |
 | `ranch.py` | Harvest and seed chest, animal pen with double gate, herding by food and by lead, breeding |
+| `fields.py` | New wheat, pumpkin and cane fields, and harvesting wart, cactus, pumpkin and melon. The wheat field needs a run without mods that remove the hoe recipes |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -51,6 +52,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_level` | Game | `ranch.py`, as part of the pen |
 | `ai_pen` | Game | `ranch.py`, 5x5 pen |
 | `ai_herd` | Game | `ranch.py`, sheep by wheat and a cow by lead |
+| `ai_field` | Game | `fields.py` |
 | `ai_sleep` | Game | `autonomy.py`, with its own bed and with none |
 | `ai_light` | Game | `autonomy.py`, with torches and making them |
 | `ai_search` | Game | `search.py`, a distant block and a distant sheep; `supply.py`, digging and flying |
