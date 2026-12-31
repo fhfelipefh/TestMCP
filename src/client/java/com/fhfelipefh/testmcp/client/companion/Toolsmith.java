@@ -1,10 +1,11 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.phys.AABB;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,6 +15,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 final class Toolsmith {
+
+    private static final int AROUND = 3;
 
     private Toolsmith() {
     }
@@ -62,8 +65,12 @@ final class Toolsmith {
     }
 
     static void placeStation(AiPlayer player, String block) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos spot = player.blockPosition().relative(side);
+        BlockPos origin = player.blockPosition();
+        for (BlockPos spot : BlockPos.betweenClosedStream(origin.offset(-AROUND, -1, -AROUND),
+                        origin.offset(AROUND, 1, AROUND)).map(BlockPos::immutable)
+                .filter(pos -> !player.getBoundingBox().intersects(new AABB(pos))
+                        && !player.level().getBlockState(pos.below()).is(Blocks.FARMLAND))
+                .sorted(Comparator.comparingDouble(pos -> pos.distSqr(origin))).toList()) {
             if (player.level().getBlockState(spot).canBeReplaced()
                     && !player.level().getBlockState(spot.below()).canBeReplaced()
                     && !Interactions.use(player, spot.below(), Items.item(block)).error()) {

@@ -27,6 +27,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `harvest.py` | Hunting sheep for wool and making a bed from it |
 | `ranch.py` | Harvest and seed chest, animal pen with double gate, herding by food and by lead, breeding |
 | `fields.py` | New wheat, pumpkin and cane fields, and harvesting wart, cactus, pumpkin and melon. The wheat field needs a run without mods that remove the hoe recipes |
+| `crops.py` | Every `ai_field` crop, a 9x9 field from scratch, replanting, tilling, two seed chests, bread and paper from the field, grown pumpkins. Needs a run without mods that remove the hoe recipes |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |

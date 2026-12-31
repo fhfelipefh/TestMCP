@@ -1,5 +1,15 @@
 # Changelog - TestMCP
 
+## [0.59.0] - 2026-12-31
+
+### Added
+- `ai_make` harvests ripe crops and cane nearby, so it can make bread or paper from the field.
+- `ai_field` plants nether wart on soul sand.
+
+### Fixed
+- A second seed chest is made when the first one is full.
+- A crafting table or other station is placed even in the middle of a farm.
+
 ## [0.58.0] - 2026-12-31
 
 ### Added

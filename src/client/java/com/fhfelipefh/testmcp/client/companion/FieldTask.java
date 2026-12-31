@@ -22,9 +22,10 @@ import java.util.Set;
 public class FieldTask implements Task {
 
     private static final String CANE = "sugar_cane";
+    private static final String WART = "nether_wart";
     private static final Map<String, String> SEEDS = Map.of("wheat", "wheat_seeds", "carrot", "carrot",
             "potato", "potato", "beetroot", "beetroot_seeds", "pumpkin", "pumpkin_seeds", "melon", "melon_seeds",
-            CANE, CANE);
+            CANE, CANE, WART, WART);
     private static final Set<String> STEMS = Set.of("pumpkin", "melon");
     private static final double REACH = 4.2;
     private static final int HYDRATION = 4;
@@ -94,7 +95,7 @@ public class FieldTask implements Task {
             plan(player);
             return null;
         }
-        if (!crop.equals(CANE)) {
+        if (!wild()) {
             ToolResult pending = prepare(player);
             if (pending != null) {
                 return pending.error() ? pending : null;
@@ -106,9 +107,9 @@ public class FieldTask implements Task {
     private void plan(AiPlayer player) {
         cells = new ArrayDeque<>();
         BlockPos here = player.blockPosition();
-        if (crop.equals(CANE)) {
+        if (wild()) {
             for (BlockPos pos : BlockPos.betweenClosed(here.offset(-SCAN, -3, -SCAN), here.offset(SCAN, 1, SCAN))) {
-                if (bank(player, pos)) {
+                if (crop.equals(CANE) ? bank(player, pos) : soul(player, pos)) {
                     cells.add(pos.immutable());
                 }
             }
@@ -128,6 +129,15 @@ public class FieldTask implements Task {
             water = centre;
         }
         errand = new LevelTask(from, from.offset(width - 1, 0, depth - 1));
+    }
+
+    private boolean wild() {
+        return crop.equals(CANE) || crop.equals(WART);
+    }
+
+    private static boolean soul(AiPlayer player, BlockPos pos) {
+        return player.level().getBlockState(pos).is(Blocks.SOUL_SAND)
+                && player.level().getBlockState(pos.above()).isAir();
     }
 
     private static boolean bank(AiPlayer player, BlockPos pos) {
@@ -217,7 +227,7 @@ public class FieldTask implements Task {
             return null;
         }
         BlockState ground = player.level().getBlockState(cell);
-        if (!crop.equals(CANE) && !ground.is(Blocks.FARMLAND)) {
+        if (!wild() && !ground.is(Blocks.FARMLAND)) {
             if (!holdsHoe(player)
                     || Interactions.use(player, cell, player.getMainHandItem().getItem()).error()
                     || !player.level().getBlockState(cell).is(Blocks.FARMLAND)) {

@@ -27,7 +27,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] A busca voando passa pelos pontos sem pousar: 400 blocos gastaram 24 foguetes e 132 de durabilidade (antes 54 e 241).
 - [ ] `ai_sleep`: a noite só passa se o dono também dormir; monstros por perto impedem. Não testado com o dono acordado.
 - [ ] `ai_light` só considera a luz de blocos e uma faixa de 6 blocos acima e abaixo; testado em terreno plano.
-- [ ] A busca de material (`ai_make` e obras) anda até 256 blocos só atrás de madeira e blocos. Animais e monstros são caçados apenas num raio de 32; trigo, cana e frutas não são colhidos. Caça testada só com ovelhas.
+- [ ] A busca de material (`ai_make` e obras) anda até 256 blocos só atrás de madeira e blocos. Animais, monstros e plantações maduras são usados apenas num raio de 24 a 32 blocos. Caça testada só com ovelhas.
 
 ## Sobrevivência
 
@@ -85,4 +85,4 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Cortador de pedra, mesa de ferraria e poções (`ai_brew`, até 3 por vez). Acabamentos de armadura na ferraria não são feitos, e os ingredientes das poções vêm do inventário, de baús conhecidos ou de receitas.
 - [ ] Guardar tudo em baú que ainda não tem o item.
 - [ ] Cercado (`ai_pen`): só de madeira, até 16x16, testado 5x5 em terreno plano e num degrau de 2 blocos (podem sobrar buracos sem preencher). Encostas grandes não testadas. Condução (`ai_herd`) testada até uns 35 blocos; um animal distante pode ficar para uma segunda chamada.
-- [x] `ai_field` cria plantações do zero; fungo do Nether, cacto, abóbora e melão colhidos no jogo. Cenoura, batata, beterraba e melão não foram semeados pelo `ai_field` no teste.
+- [x] Plantação testada no jogo (`crops.py`): todas as culturas do `ai_field`, replantio, enxada, baús de sementes, pão e papel. Abóbora cresceu e foi colhida com crescimento acelerado.

@@ -13,7 +13,7 @@ import java.util.function.Function;
 public final class CraftPlanner {
 
     public enum Kind {
-        TAKE, FELL, MINE, HUNT, SMELT, CRAFT
+        TAKE, FELL, MINE, HUNT, REAP, SMELT, CRAFT
     }
 
     public record Step(Kind kind, String item, int count, String detail) {
@@ -89,6 +89,10 @@ public final class CraftPlanner {
             Map.entry("minecraft:string", "minecraft:spider"),
             Map.entry("minecraft:bone", "minecraft:skeleton"),
             Map.entry("minecraft:rotten_flesh", "minecraft:zombie"));
+
+    public static final String RIPE = "ripe:";
+    private static final Set<String> REAPED = Set.of("minecraft:wheat", "minecraft:sugar_cane", "minecraft:carrot",
+            "minecraft:potato", "minecraft:beetroot", "minecraft:nether_wart", "minecraft:melon_slice");
 
     public static Set<String> prey() {
         return Set.copyOf(DROPPED.values());
@@ -182,6 +186,11 @@ public final class CraftPlanner {
         if (LOGS.contains(item) && reachableBlocks.contains(item)) {
             State next = state.copy();
             next.steps.add(new Step(Kind.FELL, item, count, ""));
+            return next;
+        }
+        if (REAPED.contains(item) && reachableBlocks.contains(RIPE + item)) {
+            State next = state.copy();
+            next.steps.add(new Step(Kind.REAP, item, count, ""));
             return next;
         }
         String mob = DROPPED.get(item);

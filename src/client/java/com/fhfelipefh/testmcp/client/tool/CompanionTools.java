@@ -164,7 +164,8 @@ public final class CompanionTools {
                 ToolSpec.schema(), arguments -> new FarmTask(runtime.chestMemory(), runtime.companion().triggers().places()));
         task(runtime, "ai_field", "Plant a new field around you: flattens width x depth, digs and fills a water hole "
                 + "in the middle if needed, tills and sows crop (wheat, carrot, potato, beetroot, pumpkin, melon) "
-                + "from seeds you carry, making a hoe and bucket. sugar_cane is planted along nearby water",
+                + "from seeds you carry, making a hoe and bucket. sugar_cane is planted along nearby water and nether_wart on "
+                + "nearby soul sand",
                 ToolSpec.schema("crop!:string", "width:integer", "depth:integer"),
                 arguments -> new FieldTask(Tools.text(arguments, "crop"),
                         Math.clamp(Tools.integer(arguments, "width", 7), 3, 9),

@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.58.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.58.0/testmcp-0.58.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.59.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.59.0/testmcp-0.59.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -300,6 +300,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.57.0**: fazenda completa: `ai_farm` colhe, replanta e guarda sementes; `ai_level` aplana; `ai_pen` faz cercado; `ai_herd` leva animais. / Full farm: harvest, seed chest, pens and herding.
 
 **0.58.0**: `ai_field` cria plantações do zero, e o nivelamento em terreno irregular não trava mais. / New fields from scratch, and levelling no longer hangs on rough ground.
+
+**0.59.0**: `ai_make` colhe a plantação para fazer pão e papel; fungo do Nether no `ai_field`; baú de sementes extra. / Bread and paper from the farm.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

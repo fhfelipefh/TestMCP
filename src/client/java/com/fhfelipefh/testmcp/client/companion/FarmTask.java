@@ -186,7 +186,21 @@ public class FarmTask implements Task {
         return false;
     }
 
-    private static boolean ripe(AiPlayer player, BlockPos pos) {
+    static String produce(AiPlayer player, BlockPos pos) {
+        BlockState state = player.level().getBlockState(pos);
+        if (state.is(Blocks.WHEAT)) {
+            return "minecraft:wheat";
+        }
+        if (state.is(Blocks.BEETROOTS)) {
+            return "minecraft:beetroot";
+        }
+        if (state.is(Blocks.MELON)) {
+            return "minecraft:melon_slice";
+        }
+        return Items.id(state.getBlock().asItem());
+    }
+
+    static boolean ripe(AiPlayer player, BlockPos pos) {
         BlockState state = player.level().getBlockState(pos);
         if (state.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(state);

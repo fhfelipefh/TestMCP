@@ -170,6 +170,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.58.0**: `ai_field` plants new fields from scratch, and levelling no longer hangs on rough ground.
 
+**0.59.0**: `ai_make` harvests crops to make bread or paper, and a second seed chest is made when the first fills up.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

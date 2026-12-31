@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.core.Direction;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Comparator;
 import net.minecraft.world.phys.AABB;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -27,6 +30,7 @@ public class SeedTask implements Task {
     private BlockPos chest;
     private BlockPos spot;
     private int stored;
+    private final Set<BlockPos> filled = new HashSet<>();
 
     public SeedTask(ChestMemory memory, PlaceStore places) {
         this.memory = memory;
@@ -74,7 +78,13 @@ public class SeedTask implements Task {
                 stored += spare - Math.max(0, Items.count(player, Items.item(seed)) - KEEP);
             }
         }
-        return surplus(player) ? ToolResult.fail("The seed chest is full") : null;
+        if (surplus(player)) {
+            filled.add(chest);
+            chest = null;
+            spot = null;
+            making = null;
+        }
+        return null;
     }
 
     private static BlockPos free(AiPlayer player) {
@@ -83,7 +93,9 @@ public class SeedTask implements Task {
                 .filter(pos -> player.level().getBlockState(pos).isAir()
                         && player.level().getBlockState(pos.above()).isAir()
                         && !player.level().getBlockState(pos.below()).canBeReplaced()
-                        && !player.level().getBlockState(pos.below()).is(Blocks.FARMLAND))
+                        && !player.level().getBlockState(pos.below()).is(Blocks.FARMLAND)
+                        && Direction.Plane.HORIZONTAL.stream()
+                        .noneMatch(side -> player.level().getBlockState(pos.relative(side)).is(Blocks.CHEST)))
                 .map(BlockPos::immutable).min(Comparator.comparingDouble(pos -> pos.distSqr(origin))).orElse(null);
     }
 
@@ -92,13 +104,14 @@ public class SeedTask implements Task {
         PlaceStore.Place saved = places.forWorld(world).get(PLACE);
         if (saved != null) {
             BlockPos pos = new BlockPos(saved.x(), saved.y(), saved.z());
-            if (player.level().getBlockEntity(pos) instanceof Container) {
+            if (!filled.contains(pos) && player.level().getBlockEntity(pos) instanceof Container) {
                 return pos;
             }
         }
         BlockPos origin = player.blockPosition();
         return BlockPos.betweenClosedStream(origin.offset(-SCAN, -4, -SCAN), origin.offset(SCAN, 4, SCAN))
-                .filter(pos -> player.level().getBlockState(pos).is(Blocks.CHEST) && holdsSeeds(player, pos))
+                .filter(pos -> player.level().getBlockState(pos).is(Blocks.CHEST) && !filled.contains(pos)
+                        && holdsSeeds(player, pos))
                 .map(BlockPos::immutable).findFirst().orElse(null);
     }
 

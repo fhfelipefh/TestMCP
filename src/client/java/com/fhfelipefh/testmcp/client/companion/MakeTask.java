@@ -188,6 +188,9 @@ public class MakeTask implements Task {
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -SCAN, -SCAN),
                 origin.offset(SCAN, SCAN, SCAN))) {
             if (player.level().hasChunkAt(pos) && !player.level().getBlockState(pos).isAir()) {
+                if (FarmTask.ripe(player, pos)) {
+                    blocks.add(CraftPlanner.RIPE + FarmTask.produce(player, pos));
+                }
                 blocks.add(BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(pos).getBlock()).toString()
                         .replace("minecraft:deepslate_", "minecraft:"));
             }
@@ -260,6 +263,7 @@ public class MakeTask implements Task {
             case TAKE -> take(player);
             case FELL, MINE -> gather(player);
             case HUNT -> hunt(player);
+            case REAP -> reap(player);
             case SMELT -> smelt(player);
             case CRAFT -> craft(player);
         };
@@ -291,6 +295,13 @@ public class MakeTask implements Task {
         if (errand == null) {
             errand = new HarvestTask(step.detail(), step.item(), Items.count(player, Items.item(step.item()))
                     + step.count());
+        }
+        return errand.tick(player);
+    }
+
+    private ToolResult reap(AiPlayer player) {
+        if (errand == null) {
+            errand = new FarmTask(memory, places);
         }
         return errand.tick(player);
     }
