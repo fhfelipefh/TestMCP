@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.61.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.61.0/testmcp-0.61.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.62.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.62.0/testmcp-0.62.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -310,6 +310,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.60.1**: ao chegar de porco, o bot desce e fica no lugar. / Gets off the pig on arrival.
 
 **0.61.0**: constrói e acende o portal do Nether. / Builds and lights a nether portal.
+
+**0.62.0**: caça blaze, enderman e creeper, peneira pederneira e faz o portal com água e lava. / Hunts for brewing and End materials; casts portals.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

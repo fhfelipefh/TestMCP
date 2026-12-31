@@ -264,6 +264,7 @@ public class MakeTask implements Task {
             case FELL, MINE -> gather(player);
             case HUNT -> hunt(player);
             case REAP -> reap(player);
+            case SIFT -> sift(player);
             case SMELT -> smelt(player);
             case CRAFT -> craft(player);
         };
@@ -302,6 +303,13 @@ public class MakeTask implements Task {
     private ToolResult reap(AiPlayer player) {
         if (errand == null) {
             errand = new FarmTask(memory, places);
+        }
+        return errand.tick(player);
+    }
+
+    private ToolResult sift(AiPlayer player) {
+        if (errand == null) {
+            errand = new SiftTask(Items.count(player, Items.item(step.item())) + step.count(), memory, places);
         }
         return errand.tick(player);
     }

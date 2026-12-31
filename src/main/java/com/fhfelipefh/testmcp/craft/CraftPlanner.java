@@ -13,7 +13,7 @@ import java.util.function.Function;
 public final class CraftPlanner {
 
     public enum Kind {
-        TAKE, FELL, MINE, HUNT, REAP, SMELT, CRAFT
+        TAKE, FELL, MINE, HUNT, REAP, SIFT, SMELT, CRAFT
     }
 
     public record Step(Kind kind, String item, int count, String detail) {
@@ -88,7 +88,10 @@ public final class CraftPlanner {
             Map.entry("minecraft:white_wool", "minecraft:sheep"),
             Map.entry("minecraft:string", "minecraft:spider"),
             Map.entry("minecraft:bone", "minecraft:skeleton"),
-            Map.entry("minecraft:rotten_flesh", "minecraft:zombie"));
+            Map.entry("minecraft:rotten_flesh", "minecraft:zombie"),
+            Map.entry("minecraft:blaze_rod", "minecraft:blaze"),
+            Map.entry("minecraft:ender_pearl", "minecraft:enderman"),
+            Map.entry("minecraft:gunpowder", "minecraft:creeper"));
 
     public static final String RIPE = "ripe:";
     private static final Set<String> REAPED = Set.of("minecraft:wheat", "minecraft:sugar_cane", "minecraft:carrot",
@@ -191,6 +194,12 @@ public final class CraftPlanner {
         if (REAPED.contains(item) && reachableBlocks.contains(RIPE + item)) {
             State next = state.copy();
             next.steps.add(new Step(Kind.REAP, item, count, ""));
+            return next;
+        }
+        if (item.equals("minecraft:flint") && (reachableBlocks.contains("minecraft:gravel")
+                || state.inventory.getOrDefault("minecraft:gravel", 0) > 0)) {
+            State next = state.copy();
+            next.steps.add(new Step(Kind.SIFT, item, count, ""));
             return next;
         }
         String mob = DROPPED.get(item);

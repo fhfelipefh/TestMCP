@@ -1,5 +1,10 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.BucketPickup;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+import java.util.Set;
+import java.util.HashSet;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -9,8 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,7 +23,6 @@ public class PortalBuildTask implements Task {
 
     private static final int FRAME = 10;
     private static final int SEARCH = 10;
-    private static final int SIFTS = 80;
     private static final int PATIENCE = 40;
     private static final String OBSIDIAN = "minecraft:obsidian";
     private static final List<String> FILLERS = List.of("minecraft:cobblestone", "minecraft:dirt",
@@ -34,11 +36,10 @@ public class PortalBuildTask implements Task {
     private final List<Placement> placements = new ArrayList<>();
     private Task errand;
     private Walker walker;
-    private Pickup pickup;
     private BlockPos origin;
     private BlockPos stand;
-    private BlockPos sifted;
-    private int sifts;
+    private boolean gathering;
+    private boolean casting;
     private int step;
     private int tries;
 
@@ -67,23 +68,16 @@ public class PortalBuildTask implements Task {
             if (result == null) {
                 return null;
             }
-            boolean breaking = errand instanceof BreakTask;
             errand = null;
             Walker.halt(player);
-            if (result.error()) {
-                return ToolResult.fail("Could not build the portal. " + result.text());
+            if (result.error() && gathering) {
+                casting = true;
+                gathering = false;
+                return null;
             }
-            if (breaking && sifted != null) {
-                pickup = new Pickup(Vec3.atCenterOf(sifted), 4);
-                sifted = null;
-            }
-            return null;
-        }
-        if (pickup != null) {
-            if (pickup.tick(player)) {
-                pickup = null;
-            }
-            return null;
+            gathering = false;
+            return result.error() ? ToolResult.fail("Could not build the portal"
+                    + (casting ? " by pouring water on lava. " : ". ") + result.text()) : null;
         }
         if (player.level().dimension() == Level.END) {
             return ToolResult.fail("Nether portals do not work in the End");
@@ -96,47 +90,52 @@ public class PortalBuildTask implements Task {
     }
 
     private ToolResult supplies(AiPlayer player) {
-        if (count(player, OBSIDIAN) < FRAME) {
+        if (!casting && count(player, OBSIDIAN) < FRAME) {
+            gathering = true;
             return make(OBSIDIAN, FRAME);
         }
-        if (FILLERS.stream().noneMatch(filler -> count(player, filler) > 0)) {
+        if (casting && count(player, "minecraft:water_bucket") == 0) {
+            return water(player);
+        }
+        if (!casting && FILLERS.stream().noneMatch(filler -> count(player, filler) > 0)) {
             return make("minecraft:dirt", 1);
         }
         if (lighter(player) != null) {
             return null;
         }
-        if (count(player, "minecraft:flint") == 0) {
-            return sift(player);
-        }
         return make("minecraft:flint_and_steel", 1);
     }
 
-    private ToolResult sift(AiPlayer player) {
-        if (count(player, "minecraft:gravel") == 0) {
-            return make("minecraft:gravel", 1);
+    private ToolResult water(AiPlayer player) {
+        if (count(player, "minecraft:bucket") == 0) {
+            return make("minecraft:bucket", 1);
         }
-        if (sifts++ > SIFTS) {
-            return ToolResult.fail("No flint came out of the gravel");
-        }
-        BlockPos spot = beside(player);
-        if (spot == null) {
-            return ToolResult.fail("No room to dig gravel for flint");
-        }
-        Hands.useBlock(player, spot.below(), Direction.UP, false, Items.item("gravel"));
-        if (!player.level().getBlockState(spot).is(Blocks.GRAVEL)) {
-            return ToolResult.fail("Could not place the gravel");
-        }
-        sifted = spot;
-        errand = new BreakTask(spot);
-        return ToolResult.ok("sifting");
+        errand = new BucketTask("water", true);
+        return ToolResult.ok("water");
     }
 
-    private static BlockPos beside(AiPlayer player) {
-        BlockPos here = player.blockPosition();
-        return BlockPos.betweenClosedStream(here.offset(-2, -1, -2), here.offset(2, 1, 2)).map(BlockPos::immutable)
-                .filter(pos -> player.level().getBlockState(pos).canBeReplaced() && solid(player, pos.below())
-                        && !player.getBoundingBox().intersects(new AABB(pos)))
-                .min(Comparator.comparingDouble(pos -> pos.distSqr(here))).orElse(null);
+    private ToolResult lava(AiPlayer player) {
+        if (count(player, "minecraft:bucket") == 0) {
+            return make("minecraft:bucket", 1);
+        }
+        errand = new BucketTask("lava");
+        return ToolResult.ok("lava");
+    }
+
+    private ToolResult cast(AiPlayer player, BlockPos cell) {
+        Set<String> skipped = new HashSet<>();
+        BlockPos above = cell.above();
+        Decorating.pour(player, cell, Items.item("lava_bucket"), skipped);
+        Decorating.pour(player, above, Items.item("water_bucket"), skipped);
+        BlockState water = player.level().getBlockState(above);
+        if (water.getBlock() instanceof BucketPickup source) {
+            ItemStack filled = source.pickupBlock(player, player.level(), above, water);
+            if (!filled.isEmpty()) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, filled);
+            }
+        }
+        return skipped.isEmpty() && player.level().getBlockState(cell).is(Blocks.OBSIDIAN) ? null
+                : ToolResult.fail("Lava and water did not make obsidian at " + cell.toShortString());
     }
 
     private ToolResult make(String item, int needed) {
@@ -176,7 +175,7 @@ public class PortalBuildTask implements Task {
             if (!solid(player, column.below()) || side >= 0 && side <= 1 && !solid(player, column.below(2))) {
                 return false;
             }
-            for (int up = 0; up <= 3; up++) {
+            for (int up = 0; up <= 4; up++) {
                 if (!open(player, column.above(up))) {
                     return false;
                 }
@@ -220,6 +219,15 @@ public class PortalBuildTask implements Task {
     }
 
     private ToolResult build(AiPlayer player) {
+        if (casting && step < placements.size()) {
+            if (count(player, "minecraft:water_bucket") == 0) {
+                return pending(water(player));
+            }
+            if (count(player, "minecraft:lava_bucket") == 0 && !placements.get(step).filler()
+                    && !player.level().getBlockState(placements.get(step).cell()).is(Blocks.OBSIDIAN)) {
+                return pending(lava(player));
+            }
+        }
         if (!player.blockPosition().equals(stand) && step < placements.size()) {
             return walk(player);
         }
@@ -229,15 +237,17 @@ public class PortalBuildTask implements Task {
         }
         Placement next = placements.get(step);
         BlockState there = player.level().getBlockState(next.cell());
-        if (next.filler() ? !there.canBeReplaced() : there.is(Blocks.OBSIDIAN)) {
+        if (next.filler() ? casting || !there.canBeReplaced() : there.is(Blocks.OBSIDIAN)) {
             step++;
             tries = 0;
             return null;
         }
         if (!there.canBeReplaced()) {
-            sifted = null;
             errand = new BreakTask(next.cell());
             return null;
+        }
+        if (casting) {
+            return cast(player, next.cell());
         }
         if (tries++ > PATIENCE) {
             return ToolResult.fail("Could not place a block at " + next.cell().toShortString());
@@ -246,6 +256,10 @@ public class PortalBuildTask implements Task {
                 .orElse(OBSIDIAN) : OBSIDIAN;
         Hands.useBlock(player, next.support(), next.face(), false, Items.item(item));
         return null;
+    }
+
+    private static ToolResult pending(ToolResult started) {
+        return started.error() ? started : null;
     }
 
     private ToolResult walk(AiPlayer player) {

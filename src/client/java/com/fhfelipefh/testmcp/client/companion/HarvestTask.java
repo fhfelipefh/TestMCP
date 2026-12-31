@@ -17,6 +17,8 @@ public class HarvestTask implements Task {
     private static final int HERD = 2;
     private static final int SETTLE = 20;
     private static final int PICKUP_TICKS = 100;
+    private static final int RETURNS = 4;
+    private static final double BACK = 6;
 
     private final String mob;
     private final String item;
@@ -25,6 +27,8 @@ public class HarvestTask implements Task {
     private Walker pickup;
     private int ticks;
     private int settle;
+    private Cell lastSeen;
+    private int returns;
     private final Set<Integer> tried = new HashSet<>();
 
     public HarvestTask(String mob, String item, int goal) {
@@ -52,6 +56,9 @@ public class HarvestTask implements Task {
 
     @Override
     public ToolResult tick(AiPlayer player) {
+        if (mob.equals("minecraft:creeper")) {
+            player.huntingCreeper = player.tickCount;
+        }
         if (Items.count(player, Items.item(item)) >= goal) {
             return ToolResult.ok("Got " + item);
         }
@@ -87,11 +94,19 @@ public class HarvestTask implements Task {
         }
         List<LivingEntity> prey = player.level().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(RANGE), entity -> fair(entity) && Items.id(entity).equals(mob));
+        if (prey.isEmpty() && lastSeen != null && returns++ < RETURNS) {
+            Cell back = lastSeen;
+            pickup = new Walker(cell -> cell.distance(back) <= BACK, back);
+            ticks = -PICKUP_TICKS * RETURNS;
+            return null;
+        }
         if (prey.isEmpty() || prey.getFirst() instanceof Animal && prey.size() <= HERD) {
             return ToolResult.fail(prey.isEmpty() ? "no more " + mob + " nearby for " + item
                     : "leaving the last " + HERD + " " + mob + " alive to breed");
         }
-        hunt = new HuntTask(prey.stream().min(Comparator.comparingDouble(player::distanceTo)).orElseThrow());
+        LivingEntity next = prey.stream().min(Comparator.comparingDouble(player::distanceTo)).orElseThrow();
+        lastSeen = new Cell(next.getBlockX(), next.getBlockY(), next.getBlockZ());
+        hunt = new HuntTask(next);
         return null;
     }
 }

@@ -23,6 +23,7 @@ public class Instincts {
     private static final int HURT = 10;
     private static final int DANGER = 6;
     private static final int CREEPER = 9;
+    private static final int HUNTING = 40;
     private static final int NEAR = 8;
     private static final int RECENT = 100;
     private static final int MAIN = 36;
@@ -56,8 +57,10 @@ public class Instincts {
             reflexes.add(reflex("instinct_flee", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
                     TriggerParser.HOSTILE, 10, 0, "self"), "flee", "", 70));
         }
-        reflexes.add(urgent("instinct_creeper", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
-                "minecraft:creeper", CREEPER, 0, "self")));
+        if (player.tickCount - player.huntingCreeper > HUNTING) {
+            reflexes.add(urgent("instinct_creeper", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
+                    "minecraft:creeper", CREEPER, 0, "self")));
+        }
         if (attacker(player) != null) {
             reflexes.add(reflex("instinct_defend", always(), "defend", "", 65));
         }

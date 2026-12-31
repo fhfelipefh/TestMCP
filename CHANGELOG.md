@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.62.0] - 2026-12-31
+
+### Added
+- `ai_make` gets flint by sifting gravel, and hunts blazes, endermen and creepers for blaze rods, ender pearls and gunpowder.
+- `ai_portal_build` casts the frame from water and lava when there is no obsidian to take or mine.
+
+### Fixed
+- A hunting companion that gets badly hurt backs off instead of dying.
+
 ## [0.61.0] - 2026-12-31
 
 ### Added

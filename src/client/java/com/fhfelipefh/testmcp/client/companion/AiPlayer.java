@@ -11,6 +11,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class AiPlayer extends ServerPlayer {
 
+    int huntingCreeper = Integer.MIN_VALUE / 2;
+
     final Set<BlockPos> stations = new LinkedHashSet<>();
 
     public AiPlayer(MinecraftServer server, ServerLevel level, GameProfile profile) {

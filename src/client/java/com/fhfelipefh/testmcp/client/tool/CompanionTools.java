@@ -160,7 +160,7 @@ public final class CompanionTools {
         task(runtime, "ai_portal", "Walk into the nearest nether portal and go to the other dimension",
                 ToolSpec.schema(), arguments -> new PortalTask());
         task(runtime, "ai_portal_build", "Build and light a nether portal on flat ground nearby. Needs 10 obsidian "
-                + "from your inventory, chests or mining with a diamond pickaxe; flint and steel is made if missing",
+                + "or else casts it by pouring water on lava with two buckets; flint and steel is made if missing",
                 ToolSpec.schema(), arguments -> new PortalBuildTask(runtime.chestMemory(),
                         runtime.companion().triggers().places()));
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
