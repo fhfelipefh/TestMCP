@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.54.0] - 2026-12-31
+
+### Added
+- `ai_brew`: brew potions, including splash and lingering, fetching ingredients and filling bottles.
+- `ai_make` uses the stonecutter and the smithing table.
+
 ## [0.53.0] - 2026-12-31
 
 ### Added

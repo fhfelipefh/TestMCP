@@ -21,6 +21,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `search.py` | Finds a distant block and a distant sheep by walking a spiral |
 | `copying.py` | Copies vines, glow lichen, water, lava and a command block in creative and survival |
 | `contents.py` | Copies a chest, a barrel, an item frame and an armor stand with their items in creative and survival |
+| `stations.py` | Stonecutter, smithing table and brewing, including a splash potion |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -42,6 +43,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | Tool | Coverage | How |
 |---|---|---|
 | `ai_spawn` | Game | every script |
+| `ai_brew` | Game | `stations.py`, healing and splash swiftness |
 | `ai_sleep` | Game | `autonomy.py`, with its own bed and with none |
 | `ai_light` | Game | `autonomy.py`, with torches and making them |
 | `ai_search` | Game | `search.py`, a distant block and a distant sheep; `supply.py`, digging and flying |

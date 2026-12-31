@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.53.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.53.0/testmcp-0.53.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.54.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.54.0/testmcp-0.54.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -288,6 +288,10 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.52.0**: a cópia leva o conteúdo de baús e barris, quadros e suportes de armadura. Em sobrevivência, só com itens que o companheiro carrega. / Copies keep container contents, item frames and armor stands.
 
 **0.53.0**: lê também `.schematic` antigo e `.mcstructure` (Bedrock, cobertura parcial). / Also reads old `.schematic` and Bedrock `.mcstructure` files.
+
+**0.54.0**: `ai_brew` prepara poções; `ai_make` usa cortador de pedra e mesa de ferraria. / Potion brewing, stonecutter and smithing table.
+
+`ai_brew`
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

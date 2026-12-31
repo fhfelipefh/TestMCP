@@ -1,5 +1,12 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.Item;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import com.fhfelipefh.testmcp.craft.CraftPlanner;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
@@ -31,6 +38,8 @@ public class MakeTask implements Task {
     private static final int STATION = 4;
     private static final int SMELT_TICKS = 220;
     private static final double REACH = 5.0;
+    private static final String STONECUTTER = "minecraft:stonecutter";
+    private static final String SMITHING = "minecraft:smithing_table";
 
     private final String item;
     private final int count;
@@ -166,7 +175,10 @@ public class MakeTask implements Task {
         List<CraftPlanner.Chest> known = Chests.known(player, memory).entrySet().stream()
                 .map(entry -> new CraftPlanner.Chest(entry.getKey(), entry.getValue())).toList();
         return new CraftPlanner.World(Items.contents(player), known,
-                near(player, Blocks.CRAFTING_TABLE).isPresent(), near(player, Blocks.FURNACE).isPresent());
+                near(player, Blocks.CRAFTING_TABLE).isPresent(), near(player, Blocks.FURNACE).isPresent(),
+                Stream.of(Blocks.STONECUTTER, Blocks.SMITHING_TABLE)
+                        .filter(block -> near(player, block).isPresent())
+                        .map(block -> BuiltInRegistries.BLOCK.getKey(block).toString()).collect(Collectors.toSet()));
     }
 
     private static Set<String> nearbyBlocks(AiPlayer player) {
@@ -203,7 +215,33 @@ public class MakeTask implements Task {
                 });
             }
         }
+        for (RecipeHolder<?> holder : player.level().getServer().getRecipeManager().getRecipes()) {
+            if (holder.value() instanceof StonecutterRecipe cutting) {
+                cutting.input().items().findFirst().ifPresent(input -> {
+                    ItemStack result = cutting.assemble(new SingleRecipeInput(new ItemStack(input.value())));
+                    recipes.computeIfAbsent(Items.id(result.getItem()), ignored -> new ArrayList<>())
+                            .add(new CraftPlanner.Recipe(result.getCount(), false, false,
+                                    List.of(Recipes.ids(cutting.input())), STONECUTTER));
+                });
+            } else if (holder.value() instanceof SmithingTransformRecipe smithing) {
+                List<Ingredient> parts = Stream.of(smithing.templateIngredient(),
+                        Optional.of(smithing.baseIngredient()), smithing.additionIngredient())
+                        .flatMap(Optional::stream).toList();
+                ItemStack result = smithing.assemble(new SmithingRecipeInput(sample(smithing.templateIngredient()),
+                        sample(Optional.of(smithing.baseIngredient())), sample(smithing.additionIngredient())));
+                if (!result.isEmpty()) {
+                    recipes.computeIfAbsent(Items.id(result.getItem()), ignored -> new ArrayList<>())
+                            .add(new CraftPlanner.Recipe(1, false, false,
+                                    parts.stream().map(Recipes::ids).toList(), SMITHING));
+                }
+            }
+        }
         return recipes;
+    }
+
+    private static ItemStack sample(Optional<Ingredient> ingredient) {
+        return ingredient.flatMap(found -> found.items().findFirst())
+                .map(holder -> new ItemStack(holder.value())).orElse(ItemStack.EMPTY);
     }
 
     private static Optional<BlockPos> near(AiPlayer player, Block block) {
@@ -245,11 +283,35 @@ public class MakeTask implements Task {
     }
 
     private ToolResult craft(AiPlayer player) {
+        if (!step.detail().isEmpty()) {
+            return work(player);
+        }
         if (near(player, Blocks.CRAFTING_TABLE).isEmpty()
                 && Items.count(player, Items.item("crafting_table")) > 0) {
             Toolsmith.placeStation(player, "crafting_table");
         }
         return Interactions.craft(player, Items.item(step.item()), step.count());
+    }
+
+    private ToolResult work(AiPlayer player) {
+        Block station = Items.block(step.detail());
+        if (near(player, station).isEmpty()) {
+            Toolsmith.placeStation(player, step.detail());
+        }
+        if (near(player, station).isEmpty()) {
+            return ToolResult.fail("no room for a " + step.detail());
+        }
+        Item wanted = Items.item(step.item());
+        int made = 0;
+        while (made < step.count()) {
+            int output = step.detail().equals(STONECUTTER) ? Recipes.cut(player, wanted)
+                    : Recipes.smith(player, wanted);
+            if (output == 0) {
+                return ToolResult.fail("missing ingredients");
+            }
+            made += output;
+        }
+        return ToolResult.ok("made");
     }
 
     private ToolResult smelt(AiPlayer player) {

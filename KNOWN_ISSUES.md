@@ -82,5 +82,5 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Cópia de paredes de terra, pedra ou areia sem informar a área.
 - [ ] Outros blocos sem item (portais, fogo, neve em pó) não são copiados. Lava em sobrevivência precisa de um balde por bloco, no inventário ou em baú.
 - [ ] `.mcstructure` (Bedrock) é convertido só nos nomes comuns e nas propriedades de orientação; conteúdo de baús e placas fica de fora, e não foi testado com arquivo exportado pelo Bedrock. `.schematic` antigo testado no jogo com um arquivo feito para o teste.
-- [ ] Fabricar no cortador de pedra, na ferraria e poções.
+- [x] Cortador de pedra, mesa de ferraria e poções (`ai_brew`, até 3 por vez). Acabamentos de armadura na ferraria não são feitos, e os ingredientes das poções vêm do inventário, de baús conhecidos ou de receitas.
 - [ ] Guardar tudo em baú que ainda não tem o item.

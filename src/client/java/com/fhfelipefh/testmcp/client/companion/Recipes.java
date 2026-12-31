@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.entity.player.Inventory;
 import java.util.stream.Collectors;
 import java.util.Set;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -95,6 +99,70 @@ public final class Recipes {
 
     static Set<String> ids(Ingredient ingredient) {
         return ingredient.items().map(holder -> Items.id(holder.value())).collect(Collectors.toSet());
+    }
+
+    static int cut(AiPlayer player, Item wanted) {
+        Inventory inventory = player.getInventory();
+        for (RecipeHolder<?> holder : player.level().getServer().getRecipeManager().getRecipes()) {
+            if (!(holder.value() instanceof StonecutterRecipe cutting)) {
+                continue;
+            }
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                ItemStack stack = inventory.getItem(slot);
+                if (stack.isEmpty() || !cutting.input().test(stack)) {
+                    continue;
+                }
+                ItemStack result = cutting.assemble(new SingleRecipeInput(stack.copyWithCount(1)));
+                if (result.getItem() == wanted) {
+                    int count = result.getCount();
+                    inventory.removeItem(slot, 1);
+                    give(player, result);
+                    return count;
+                }
+            }
+        }
+        return 0;
+    }
+
+    static int smith(AiPlayer player, Item wanted) {
+        Inventory inventory = player.getInventory();
+        for (RecipeHolder<?> holder : player.level().getServer().getRecipeManager().getRecipes()) {
+            if (!(holder.value() instanceof SmithingTransformRecipe smithing)) {
+                continue;
+            }
+            int template = find(inventory, smithing.templateIngredient());
+            int base = find(inventory, Optional.of(smithing.baseIngredient()));
+            int addition = find(inventory, smithing.additionIngredient());
+            if (template < 0 || base < 0 || addition < 0) {
+                continue;
+            }
+            ItemStack result = smithing.assemble(new SmithingRecipeInput(
+                    inventory.getItem(template).copyWithCount(1), inventory.getItem(base).copyWithCount(1),
+                    inventory.getItem(addition).copyWithCount(1)));
+            if (result.getItem() == wanted) {
+                inventory.removeItem(template, 1);
+                inventory.removeItem(base, 1);
+                inventory.removeItem(addition, 1);
+                give(player, result);
+                return 1;
+            }
+        }
+        return 0;
+    }
+
+    private static int find(Inventory inventory, Optional<Ingredient> ingredient) {
+        for (int slot = 0; ingredient.isPresent() && slot < inventory.getContainerSize(); slot++) {
+            if (!inventory.getItem(slot).isEmpty() && ingredient.get().test(inventory.getItem(slot))) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    private static void give(AiPlayer player, ItemStack result) {
+        if (!player.getInventory().add(result)) {
+            player.drop(result, false, Prediction.SERVER_ONLY);
+        }
     }
 
     public static boolean craftOnce(AiPlayer player, Recipe recipe, Item wanted, Level level) {

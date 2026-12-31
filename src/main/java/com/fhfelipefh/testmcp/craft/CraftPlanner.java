@@ -19,13 +19,22 @@ public final class CraftPlanner {
     public record Step(Kind kind, String item, int count, String detail) {
     }
 
-    public record Recipe(int output, boolean table, boolean smelting, List<Set<String>> slots) {
+    public record Recipe(int output, boolean table, boolean smelting, List<Set<String>> slots, String station) {
+
+        public Recipe(int output, boolean table, boolean smelting, List<Set<String>> slots) {
+            this(output, table, smelting, slots, "");
+        }
     }
 
     public record Chest(String position, Map<String, Integer> items) {
     }
 
-    public record World(Map<String, Integer> inventory, List<Chest> chests, boolean table, boolean furnace) {
+    public record World(Map<String, Integer> inventory, List<Chest> chests, boolean table, boolean furnace,
+                        Set<String> stations) {
+
+        public World(Map<String, Integer> inventory, List<Chest> chests, boolean table, boolean furnace) {
+            this(inventory, chests, table, furnace, Set.of());
+        }
     }
 
     private static final int MAX_DEPTH = 10;
@@ -69,6 +78,7 @@ public final class CraftPlanner {
         private final List<Step> steps = new ArrayList<>();
         private boolean table;
         private boolean furnace;
+        private final Set<String> stations = new HashSet<>();
 
         private State copy() {
             State copy = new State();
@@ -77,6 +87,7 @@ public final class CraftPlanner {
             copy.steps.addAll(steps);
             copy.table = table;
             copy.furnace = furnace;
+            copy.stations.addAll(stations);
             return copy;
         }
     }
@@ -108,6 +119,7 @@ public final class CraftPlanner {
         chests.forEach(chest -> state.chests.add(new LinkedHashMap<>(chest.items())));
         state.table = world.table();
         state.furnace = world.furnace();
+        state.stations.addAll(world.stations());
         budget = BUDGET;
         State done = need(state, item, count, new HashSet<>(), 0);
         return done == null ? Optional.empty() : Optional.of(done.steps);
@@ -196,6 +208,13 @@ public final class CraftPlanner {
                 return null;
             }
             state.steps.add(new Step(Kind.SMELT, item, times, input));
+        } else if (!recipe.station().isEmpty()) {
+            state = station(state, recipe.station(), state.stations.contains(recipe.station()), visiting, depth);
+            if (state == null) {
+                return null;
+            }
+            state.stations.add(recipe.station());
+            state.steps.add(new Step(Kind.CRAFT, item, times * recipe.output(), recipe.station()));
         } else {
             if (recipe.table()) {
                 state = station(state, TABLE, state.table, visiting, depth);

@@ -21,6 +21,8 @@ public class BucketTask implements Task {
 
     private final String fluid;
     private final boolean endless;
+    private String empty = "bucket";
+    private String full;
     private final Set<BlockPos> rejected = new HashSet<>();
     private BlockPos source;
     private Walker walker;
@@ -29,12 +31,20 @@ public class BucketTask implements Task {
         this(fluid, false);
     }
 
+    static BucketTask bottle() {
+        BucketTask task = new BucketTask("water", true);
+        task.empty = "glass_bottle";
+        task.full = "potion";
+        return task;
+    }
+
     BucketTask(String fluid, boolean endless) {
         this.endless = endless;
         if (!fluid.equals("lava") && !fluid.equals("water")) {
             throw new IllegalArgumentException("fluid must be lava or water");
         }
         this.fluid = fluid;
+        this.full = fluid + "_bucket";
     }
 
     @Override
@@ -49,10 +59,10 @@ public class BucketTask implements Task {
 
     @Override
     public ToolResult tick(AiPlayer player) {
-        Item full = Items.item(fluid + "_bucket");
-        Item empty = Items.item("bucket");
-        if (Items.count(player, empty) == 0) {
-            return ToolResult.fail("No empty bucket. Craft one with 3 iron ingots or ask the owner");
+        Item filled = Items.item(full);
+        Item vessel = Items.item(empty);
+        if (Items.count(player, vessel) == 0) {
+            return ToolResult.fail("No empty " + empty + ". Craft one or ask the owner");
         }
         if (source == null) {
             source = nearest(player, fluid, endless, rejected);
@@ -76,11 +86,11 @@ public class BucketTask implements Task {
             return null;
         }
         Walker.halt(player);
-        int before = Items.count(player, full);
-        Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == empty);
+        int before = Items.count(player, filled);
+        Items.hold(player, stack -> !stack.isEmpty() && stack.getItem() == vessel);
         Actions.face(player, new Vec3(center.x, source.getY() + SURFACE, center.z));
         player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
-        if (Items.count(player, full) > before) {
+        if (Items.count(player, filled) > before) {
             return ToolResult.ok("Got " + fluid + " from " + source.toShortString());
         }
         rejected.add(source);

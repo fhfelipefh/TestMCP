@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.BrewTask;
 import com.fhfelipefh.testmcp.client.companion.LightTask;
 import com.fhfelipefh.testmcp.client.companion.SleepTask;
 import com.fhfelipefh.testmcp.client.companion.SearchTask;
@@ -133,6 +134,14 @@ public final class CompanionTools {
                 ToolSpec.schema("radius:integer"),
                 arguments -> new LightTask(Math.clamp(Tools.integer(arguments, "radius", 16), 4, 48),
                         runtime.chestMemory(), runtime.companion().triggers().places()));
+        task(runtime, "ai_brew", "Brew count potions, 3 at most, for example potion healing or swiftness. form is "
+                + "potion, splash_potion or lingering_potion. Takes ingredients from your inventory or known chests, "
+                + "fills bottles at water and places the brewing stand",
+                ToolSpec.schema("potion!:string", "form:string", "count:integer"),
+                arguments -> new BrewTask(Tools.text(arguments, "potion"),
+                        arguments.has("form") ? Tools.text(arguments, "form") : "potion",
+                        Tools.integer(arguments, "count", 1), runtime.chestMemory(),
+                        runtime.companion().triggers().places()));
         task(runtime, "ai_fell", "Cut down whole natural trees, leaving no floating logs, until count logs are "
                 + "gathered. deliver true brings them to the owner",
                 ToolSpec.schema("count!:integer", "deliver:boolean"),
