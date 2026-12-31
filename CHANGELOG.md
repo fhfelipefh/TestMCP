@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.60.1] - 2026-12-31
+
+### Fixed
+- After driving a pig to the target the companion gets off, so the pig no longer carries it away.
+
 ## [0.60.0] - 2026-12-31
 
 ### Added

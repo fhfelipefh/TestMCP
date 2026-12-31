@@ -153,7 +153,7 @@ if section('end'):
     elytra(0, 400)
     arena(END, 70, 'air')
     mount(END, 'happy_ghast', '{equipment:{body:{id:"minecraft:white_harness"}}}', (1052, 1000), lift=1)
-    arena(END, 70, 'air')
+    arena(END, 70, 'end_stone')
     mount(END, 'horse', '{Tame:1b,%s}' % SADDLE, (1052, 1000))
 
 def routes(count, seed):

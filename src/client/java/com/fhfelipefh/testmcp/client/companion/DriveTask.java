@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.animal.pig.Pig;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.pilot.RoutePlanner;
@@ -94,6 +95,10 @@ public class DriveTask implements Task {
         }
         if (left < (vehicle instanceof HappyGhast ? HOVER_ARRIVED : ARRIVED)) {
             stop(player, vehicle);
+            if (vehicle instanceof Pig) {
+                player.stopRiding();
+                return ToolResult.ok("Arrived riding and got off the pig, so it does not carry you away");
+            }
             return ToolResult.ok("Arrived riding");
         }
         if (stalled++ > PATIENCE || retries > RETRIES) {

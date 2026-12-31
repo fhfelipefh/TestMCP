@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.60.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.60.0/testmcp-0.60.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.60.1%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.60.1/testmcp-0.60.1.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -306,6 +306,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.59.1**: o bot fabrica quantos baús de sementes precisar. / As many seed chests as needed.
 
 **0.60.0**: segura o totem da imortalidade; volta para terra firme quando os foguetes acabam sobre a lava. / Holds a totem; turns back over lava.
+
+**0.60.1**: ao chegar de porco, o bot desce e fica no lugar. / Gets off the pig on arrival.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

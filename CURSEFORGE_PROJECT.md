@@ -176,6 +176,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.60.0**: the companion holds a totem of undying, and turns back to solid ground when low on rockets over lava.
 
+**0.60.1**: the companion gets off the pig on arrival instead of being carried away.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

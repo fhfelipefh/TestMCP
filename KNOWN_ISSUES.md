@@ -60,9 +60,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Ao rodar em círculos para pousar, o companheiro ainda gasta a reserva de foguetes e pode ficar sem nenhum sobre a lava.
 - [ ] Na lava sem foguetes, o companheiro morre se a margem estiver a mais de poucos blocos.
 - [ ] Sob teto, o voo não decola com 12 foguetes ou menos (reserva para pousar e sair da lava).
-- [ ] Cavalo na arena do End do `dimensions.py` responde "No way found"; causa não investigada.
 - [x] Cama e âncora de renascimento que explodiriam são recusadas. Poção de resistência ao fogo é bebida na lava e voando no Nether, mas ela precisa ter a poção; o voo no Nether não foi testado.
-- [ ] Porco pode andar alguns blocos depois de chegar.
 
 ## Não testado no jogo
 
