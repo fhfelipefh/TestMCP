@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.65.0] - 2026-12-31
+
+### Added
+- `ai_shelter` closes the companion in a small hut with a roof and a torch, digging dirt if it carries no blocks.
+
 ## [0.64.0] - 2026-12-31
 
 ### Added

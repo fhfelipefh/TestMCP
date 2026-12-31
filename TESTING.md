@@ -32,6 +32,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `supplies.py` | Flint from gravel, blaze rods, ender pearls, gunpowder and a portal cast from water and lava |
 | `gear.py` | `ai_gear` with iron and with only wood and stone, and the same skeletons with and without a shield |
 | `archery.py` | The same blazes and creepers fought with a sword and with a bow |
+| `shelter.py` | `ai_shelter` with blocks carried and dug, then zombies and skeletons at night |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -87,6 +88,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_mine` | Game | `tools.py`, one iron ore |
 | `ai_portal_build` | Game | `portal.py` |
 | `ai_gear` | Game | `gear.py` |
+| `ai_shelter` | Game | `shelter.py` |
 | `ai_portal` | Game | `tools.py`, entered the nether |
 | `ai_fill_bucket` | Game | `tools.py`, water source |
 | `ai_farm` | Game | `tools.py`, harvest and replant |
