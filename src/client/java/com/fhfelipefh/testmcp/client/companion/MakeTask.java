@@ -52,6 +52,7 @@ public class MakeTask implements Task {
     private CraftPlanner planner;
     private CraftPlanner.Step step;
     private Task errand;
+    private boolean roaming = true;
     private Walker walker;
     private BlockPos furnace;
     private int ticks;
@@ -142,6 +143,11 @@ public class MakeTask implements Task {
         return null;
     }
 
+    MakeTask stayingNear() {
+        roaming = false;
+        return this;
+    }
+
     private boolean lookFurther(AiPlayer player) {
         Set<String> everywhere = new HashSet<>(CraftPlanner.gatherable());
         Map<String, List<CraftPlanner.Recipe>> recipes = recipes(player);
@@ -152,7 +158,7 @@ public class MakeTask implements Task {
                 .filter(planned -> planned.kind() == CraftPlanner.Kind.FELL && !near.contains(planned.item())
                         || planned.kind() == CraftPlanner.Kind.MINE && !near.contains(planned.detail()))
                 .findFirst());
-        if (places == null || missing.isEmpty()) {
+        if (!roaming || places == null || missing.isEmpty()) {
             return false;
         }
         boolean tree = missing.get().kind() == CraftPlanner.Kind.FELL;

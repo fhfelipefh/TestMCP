@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Blaze;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.monster.Enemy;
@@ -77,6 +80,7 @@ public class HuntTask implements Task {
             return ToolResult.fail("Too hurt to keep hunting " + type + ", backed off");
         }
         if (target != null && target.isAlive() && !player.gameMode.isCreative() && player.getHealth() <= HURT) {
+            player.stopUsingItem();
             retreat = away(player, target);
             ticks = 0;
             return null;
@@ -87,6 +91,7 @@ public class HuntTask implements Task {
             player.zza = 0.0F;
         }
         if (killed >= wanted) {
+            player.stopUsingItem();
             return ToolResult.ok("Killed " + killed);
         }
         if (target == null || target.isRemoved()) {
@@ -111,6 +116,15 @@ public class HuntTask implements Task {
             }
             player.zza = 0.0F;
         }
+        boolean shooter = target instanceof Blaze || target instanceof AbstractSkeleton;
+        if (player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
+                && (shooter && player.distanceTo(target) > MELEE
+                || player.distanceTo(target) <= MELEE && player.getAttackStrengthScale(0.5F) < 1.0F)) {
+            Actions.face(player, target.getEyePosition());
+            if (!player.isUsingItem()) {
+                player.startUsingItem(InteractionHand.OFF_HAND);
+            }
+        }
         if (player.distanceTo(target) > MELEE) {
             if (walker == null || ticks++ % REPATH_TICKS == 0) {
                 Cell aim = new Cell(target.getBlockX(), target.getBlockY(), target.getBlockZ());
@@ -129,6 +143,7 @@ public class HuntTask implements Task {
         }
         Actions.face(player, target.getEyePosition());
         if (player.getAttackStrengthScale(0.5F) >= 1.0F) {
+            player.stopUsingItem();
             player.attack(target);
             player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         }

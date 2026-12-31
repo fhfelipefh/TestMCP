@@ -11,6 +11,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Velas, neve em camadas e similares com a quantidade certa.
 - [x] Peça sem vizinho para apoiar (escada de cima solta, tronco deitado, funil, haste). A companheira clica no próprio espaço escolhendo a face, o que um jogador com cliente comum não faz.
 - [x] Portão fechado, trilho e botão no teto.
+- [ ] Sem escudo, o companheiro morre contra três esqueletos, mesmo tentando recuar. O `ai_gear` não sai procurando minério longe: usa o que está no inventário, em baús e por perto.
 - [ ] Sem obsidiana nem picareta de diamante, o portal é feito com dois baldes, água e uma fonte de lava a até 32 blocos.
 - [ ] Caçar blazes é perigoso: contra 6 de uma vez o companheiro recua ferido sem a vara, e antes dessa proteção morreu contra 4. Creepers ainda explodem de vez em quando durante a caça. A caça só enxerga presas a até 32 blocos.
 - [ ] A matriz não foi repetida em sobrevivência.

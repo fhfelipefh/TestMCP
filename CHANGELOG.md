@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.63.0] - 2026-12-31
+
+### Added
+- `ai_gear` equips a sword, pickaxe, shield and armor of the asked tier, or the next one that can be made from what is near.
+- The companion keeps a shield in the free off hand and raises it in fights. Against three skeletons it survived 3 of 3 runs with a shield and 0 of 3 without.
+
 ## [0.62.0] - 2026-12-31
 
 ### Added

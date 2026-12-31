@@ -86,6 +86,7 @@ public class Instincts {
         }
         Inventory inventory = player.getInventory();
         charm(player, inventory);
+        guard(player, inventory);
         for (int slot = 0; slot < MAIN; slot++) {
             ItemStack stack = inventory.getItem(slot);
             Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
@@ -110,6 +111,20 @@ public class Instincts {
                 ItemStack held = player.getOffhandItem();
                 player.setItemSlot(EquipmentSlot.OFFHAND, stack.copy());
                 inventory.setItem(slot, held.copy());
+                return;
+            }
+        }
+    }
+
+    private static void guard(AiPlayer player, Inventory inventory) {
+        if (!player.getOffhandItem().isEmpty()) {
+            return;
+        }
+        for (int slot = 0; slot < MAIN; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.has(DataComponents.BLOCKS_ATTACKS)) {
+                player.setItemSlot(EquipmentSlot.OFFHAND, stack.copy());
+                inventory.setItem(slot, ItemStack.EMPTY);
                 return;
             }
         }

@@ -30,6 +30,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `crops.py` | Every `ai_field` crop, a 9x9 field from scratch, replanting, tilling, two seed chests, bread and paper from the field, grown pumpkins. Needs a run without mods that remove the hoe recipes |
 | `portal.py` | `ai_portal_build` with flint and steel, with flint sifted from gravel, mining the obsidian and with nothing |
 | `supplies.py` | Flint from gravel, blaze rods, ender pearls, gunpowder and a portal cast from water and lava |
+| `gear.py` | `ai_gear` with iron and with only wood and stone, and the same skeletons with and without a shield |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -84,6 +85,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_fell` | Game | `tools.py`, one oak |
 | `ai_mine` | Game | `tools.py`, one iron ore |
 | `ai_portal_build` | Game | `portal.py` |
+| `ai_gear` | Game | `gear.py` |
 | `ai_portal` | Game | `tools.py`, entered the nether |
 | `ai_fill_bucket` | Game | `tools.py`, water source |
 | `ai_farm` | Game | `tools.py`, harvest and replant |
