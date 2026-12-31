@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.PortalBuildTask;
 import com.fhfelipefh.testmcp.client.companion.FieldTask;
 import com.fhfelipefh.testmcp.client.companion.AreaTask;
 import com.fhfelipefh.testmcp.client.companion.HerdTask;
@@ -158,6 +159,10 @@ public final class CompanionTools {
                         Math.clamp(Tools.integer(arguments, "count", 1), 1, 64)));
         task(runtime, "ai_portal", "Walk into the nearest nether portal and go to the other dimension",
                 ToolSpec.schema(), arguments -> new PortalTask());
+        task(runtime, "ai_portal_build", "Build and light a nether portal on flat ground nearby. Needs 10 obsidian "
+                + "from your inventory, chests or mining with a diamond pickaxe; flint and steel is made if missing",
+                ToolSpec.schema(), arguments -> new PortalBuildTask(runtime.chestMemory(),
+                        runtime.companion().triggers().places()));
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
         task(runtime, "ai_farm", "Harvest ripe crops, sugar cane, cactus, pumpkins and melons nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water. Spare seeds go into a seed chest, made if needed",

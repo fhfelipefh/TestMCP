@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.61.0] - 2026-12-31
+
+### Added
+- `ai_portal_build` builds and lights a nether portal. It takes obsidian from the inventory, chests or by mining it with a diamond pickaxe, and makes flint and steel, sifting flint out of gravel if needed.
+
 ## [0.60.1] - 2026-12-31
 
 ### Fixed

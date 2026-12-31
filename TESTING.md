@@ -28,6 +28,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ranch.py` | Harvest and seed chest, animal pen with double gate, herding by food and by lead, breeding |
 | `fields.py` | New wheat, pumpkin and cane fields, and harvesting wart, cactus, pumpkin and melon. The wheat field needs a run without mods that remove the hoe recipes |
 | `crops.py` | Every `ai_field` crop, a 9x9 field from scratch, replanting, tilling, two seed chests, bread and paper from the field, grown pumpkins. Needs a run without mods that remove the hoe recipes |
+| `portal.py` | `ai_portal_build` with flint and steel, with flint sifted from gravel, mining the obsidian and with nothing |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -81,6 +82,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_attack` | Game | `tools.py`, killed a low health pig |
 | `ai_fell` | Game | `tools.py`, one oak |
 | `ai_mine` | Game | `tools.py`, one iron ore |
+| `ai_portal_build` | Game | `portal.py` |
 | `ai_portal` | Game | `tools.py`, entered the nether |
 | `ai_fill_bucket` | Game | `tools.py`, water source |
 | `ai_farm` | Game | `tools.py`, harvest and replant |

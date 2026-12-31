@@ -11,6 +11,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Velas, neve em camadas e similares com a quantidade certa.
 - [x] Peça sem vizinho para apoiar (escada de cima solta, tronco deitado, funil, haste). A companheira clica no próprio espaço escolhendo a face, o que um jogador com cliente comum não faz.
 - [x] Portão fechado, trilho e botão no teto.
+- [ ] O portal do Nether precisa de 10 obsidianas prontas ou de picareta de diamante para minerá-las; o companheiro não faz obsidiana com água e lava. O ferro do isqueiro precisa estar disponível.
 - [ ] A matriz não foi repetida em sobrevivência.
 - [ ] Circuitos ligados durante a obra: pistões e outros podem se mexer antes do fim; nenhuma porta de pistão ou computador real foi testado.
 - [ ] Para a água dentro de bloco o companheiro reabastece o balde em água próxima (até 32 blocos) com pelo menos 2 fontes vizinhas, a partir do miolo. Se essa água não se renovar, ficam buracos nela: no mundo de teste ela não se renovou.

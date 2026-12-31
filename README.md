@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.60.1%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.60.1/testmcp-0.60.1.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.61.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.61.0/testmcp-0.61.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -79,7 +79,7 @@ As notas ficam em `testmcp/notes.json`, persistem entre sessões e aparecem no m
 
 ### Jogador próprio da IA / AI companion (consentimento COMPANION)
 A IA entra no seu mundo (single player ou LAN aberta por você) como um segundo jogador, `IA_TestMCP`, com corpo e inventário próprios.
-`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
+`ai_spawn`, `ai_despawn`, `ai_status`, `ai_look_around`, `ai_goto`, `ai_follow`, `ai_stop`, `ai_break`, `ai_collect`, `ai_build`, `ai_craft`, `ai_give`, `ai_use`, `ai_menu`, `ai_sign`, `ai_leave`, `ai_drive`, `ai_fly`, `ai_book`, `ai_command_block`, `ai_container`, `ai_attack`, `ai_fell`, `ai_mine`, `ai_portal`, `ai_portal_build`, `ai_fill_bucket`, `wait_for_request`, `reply_request`
 
 Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique atendendo meus pedidos no TestMCP` e, no jogo, digite `/ia faça uma casa`.
 
@@ -308,6 +308,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.60.0**: segura o totem da imortalidade; volta para terra firme quando os foguetes acabam sobre a lava. / Holds a totem; turns back over lava.
 
 **0.60.1**: ao chegar de porco, o bot desce e fica no lugar. / Gets off the pig on arrival.
+
+**0.61.0**: constrói e acende o portal do Nether. / Builds and lights a nether portal.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`
