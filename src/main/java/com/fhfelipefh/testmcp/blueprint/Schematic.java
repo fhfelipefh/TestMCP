@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Voxel> voxels) {
+public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Voxel> voxels,
+                        List<Display> displays) {
 
     public static final int MAX_BLOCKS = 32768;
 
@@ -30,6 +31,11 @@ public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Vox
             throw new IllegalArgumentException("A blueprint needs between 1 and " + MAX_BLOCKS + " blocks");
         }
         voxels = List.copyOf(voxels);
+        displays = List.copyOf(displays);
+    }
+
+    public Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Voxel> voxels) {
+        this(author, sizeX, sizeY, sizeZ, voxels, List.of());
     }
 
     public String size() {
@@ -53,7 +59,7 @@ public record Schematic(String author, int sizeX, int sizeY, int sizeZ, List<Vox
             Schematic from = turned;
             turned = new Schematic(author, from.sizeZ, sizeY, from.sizeX, from.voxels.stream()
                     .map(voxel -> voxel.at(from.sizeZ - 1 - voxel.z(), voxel.y(), voxel.x()))
-                    .toList());
+                    .toList(), from.displays.stream().map(display -> display.turned(from.sizeZ)).toList());
         }
         return turned;
     }

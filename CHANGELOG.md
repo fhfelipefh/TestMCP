@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.52.0] - 2026-12-31
+
+### Added
+- Copies keep the items inside chests, barrels and other containers.
+- Copies keep item frames and armor stands with what they hold.
+
+### Changed
+- In survival the items come from the companion's own inventory. It never takes them from chests, so the original is not emptied.
+
 ## [0.51.0] - 2026-12-31
 
 ### Added

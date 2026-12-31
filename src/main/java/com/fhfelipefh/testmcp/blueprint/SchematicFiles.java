@@ -16,6 +16,7 @@ public final class SchematicFiles {
     public static final List<String> EXTENSIONS = List.of(".litematic", ".schem", ".nbt");
 
     private static final int LITEMATIC_VERSION = 6;
+    private static final int MAX_DISPLAYS = 256;
 
     private SchematicFiles() {
     }
@@ -86,6 +87,7 @@ public final class SchematicFiles {
 
     private static Schematic litematic(Map<String, Object> root) throws IOException {
         List<Schematic.Voxel> voxels = new ArrayList<>();
+        List<Display> displays = new ArrayList<>();
         for (Object value : map(root.get("Regions")).values()) {
             Map<String, Object> region = map(value);
             Map<String, Object> size = map(region.get("Size"));
@@ -99,6 +101,13 @@ public final class SchematicFiles {
                 low[axis] = number(position.get(axes[axis])) + (signed < 0 ? signed + 1 : 0);
             }
             volume(length[0], length[1], length[2]);
+            if (region.get("Entities") != null) {
+                for (Object value2 : list(region.get("Entities"))) {
+                    Map<String, Object> entity = map(value2);
+                    display(displays, entity, entity.get("Pos"), number(position.get("x")),
+                            number(position.get("y")), number(position.get("z")));
+                }
+            }
             List<?> palette = list(region.get("BlockStatePalette"));
             long[] data = (long[]) region.get("BlockStates");
             int bits = bits(palette.size());
@@ -121,7 +130,7 @@ public final class SchematicFiles {
             }
         }
         Object author = root.get("Metadata") == null ? null : map(root.get("Metadata")).get("Author");
-        return normalized(author == null ? "" : author.toString(), voxels);
+        return normalized(author == null ? "" : author.toString(), voxels, displays);
     }
 
     private static Schematic sponge(Map<String, Object> root) throws IOException {
@@ -175,7 +184,14 @@ public final class SchematicFiles {
             add(voxels, number(position.get(0)), number(position.get(1)), number(position.get(2)),
                     state(palette.get(number(block.get("state")))), block.get("nbt"));
         }
-        return normalized(root.get("author") == null ? "" : root.get("author").toString(), voxels);
+        List<Display> displays = new ArrayList<>();
+        if (root.get("entities") != null) {
+            for (Object value : list(root.get("entities"))) {
+                Map<String, Object> entity = map(value);
+                display(displays, map(entity.get("nbt")), entity.get("pos"), 0, 0, 0);
+            }
+        }
+        return normalized(root.get("author") == null ? "" : root.get("author").toString(), voxels, displays);
     }
 
     private static void add(List<Schematic.Voxel> voxels, int x, int y, int z, String state, Object entity)
@@ -191,14 +207,78 @@ public final class SchematicFiles {
         }
     }
 
+    private static void display(List<Display> displays, Map<String, Object> entity, Object position, int x, int y,
+                                int z) {
+        if (!(entity.get("id") instanceof String kind) || !Display.KINDS.contains(kind)
+                || !(position instanceof List<?> point) || point.size() != 3
+                || displays.size() >= MAX_DISPLAYS) {
+            return;
+        }
+        int facing = entity.get("Facing") instanceof Number number ? Math.floorMod(number.intValue(), 6) : 2;
+        float yaw = entity.get("Rotation") instanceof List<?> rotation && !rotation.isEmpty()
+                ? ((Number) rotation.getFirst()).floatValue() : 0;
+        List<String> items = new ArrayList<>();
+        if (kind.equals(Display.STAND)) {
+            Map<?, ?> equipment = entity.get("equipment") instanceof Map<?, ?> found ? found : Map.of();
+            Display.SLOTS.forEach(slot -> items.add(item(equipment.get(slot))));
+        } else {
+            items.add(item(entity.get("Item")));
+        }
+        displays.add(new Display(x + (int) Math.floor(((Number) point.get(0)).doubleValue()),
+                y + (int) Math.floor(((Number) point.get(1)).doubleValue()),
+                z + (int) Math.floor(((Number) point.get(2)).doubleValue()), kind, Display.FACINGS.get(facing), yaw,
+                items));
+    }
+
+    private static String item(Object stack) {
+        return stack instanceof Map<?, ?> values && values.get("id") instanceof String id ? id : "";
+    }
+
+    private static Map<String, Object> entity(Display display) {
+        Map<String, Object> entity = new LinkedHashMap<>();
+        entity.put("id", display.kind());
+        entity.put("Pos", List.of(display.x() + 0.5, display.y() + (display.stand() ? 0.0 : 0.5),
+                display.z() + 0.5));
+        entity.put("Rotation", List.of(display.yaw(), 0.0F));
+        if (display.stand()) {
+            Map<String, Object> equipment = new LinkedHashMap<>();
+            for (int slot = 0; slot < display.items().size(); slot++) {
+                if (!display.items().get(slot).isEmpty()) {
+                    equipment.put(Display.SLOTS.get(slot), stack(display.items().get(slot)));
+                }
+            }
+            entity.put("equipment", equipment);
+        } else {
+            entity.put("Facing", (byte) Display.FACINGS.indexOf(display.facing()));
+            if (!display.items().getFirst().isEmpty()) {
+                entity.put("Item", stack(display.items().getFirst()));
+            }
+        }
+        return entity;
+    }
+
+    private static Map<String, Object> stack(String id) {
+        Map<String, Object> stack = new LinkedHashMap<>();
+        stack.put("id", id);
+        stack.put("count", 1);
+        return stack;
+    }
+
     public static Schematic normalized(String author, List<Schematic.Voxel> voxels) throws IOException {
+        return normalized(author, voxels, List.of());
+    }
+
+    public static Schematic normalized(String author, List<Schematic.Voxel> voxels, List<Display> displays)
+            throws IOException {
         if (voxels.isEmpty()) {
             throw new IOException("The blueprint has no blocks");
         }
         int[] low = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE};
         int[] high = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
-        for (Schematic.Voxel voxel : voxels) {
-            int[] point = {voxel.x(), voxel.y(), voxel.z()};
+        List<int[]> points = new ArrayList<>();
+        voxels.forEach(voxel -> points.add(new int[]{voxel.x(), voxel.y(), voxel.z()}));
+        displays.forEach(display -> points.add(new int[]{display.x(), display.y(), display.z()}));
+        for (int[] point : points) {
             for (int axis = 0; axis < 3; axis++) {
                 low[axis] = Math.min(low[axis], point[axis]);
                 high[axis] = Math.max(high[axis], point[axis]);
@@ -207,7 +287,9 @@ public final class SchematicFiles {
         List<Schematic.Voxel> moved = voxels.stream()
                 .map(voxel -> voxel.at(voxel.x() - low[0], voxel.y() - low[1], voxel.z() - low[2]))
                 .toList();
-        return new Schematic(author, high[0] - low[0] + 1, high[1] - low[1] + 1, high[2] - low[2] + 1, moved);
+        return new Schematic(author, high[0] - low[0] + 1, high[1] - low[1] + 1, high[2] - low[2] + 1, moved,
+                displays.stream().map(display -> display.at(display.x() - low[0], display.y() - low[1],
+                        display.z() - low[2])).toList());
     }
 
     public static void writeLitematic(OutputStream target, Schematic schematic, String name, int dataVersion,
@@ -238,7 +320,8 @@ public final class SchematicFiles {
                 .filter(voxel -> !voxel.decoration().equals(Decoration.NONE))
                 .map(voxel -> voxel.decoration().write(voxel.state(), voxel.x(), voxel.y(), voxel.z()))
                 .toList());
-        for (String empty : List.of("Entities", "PendingBlockTicks", "PendingFluidTicks")) {
+        region.put("Entities", schematic.displays().stream().map(SchematicFiles::entity).toList());
+        for (String empty : List.of("PendingBlockTicks", "PendingFluidTicks")) {
             region.put(empty, List.of());
         }
         Map<String, Object> metadata = new LinkedHashMap<>();

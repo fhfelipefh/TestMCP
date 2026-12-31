@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.51.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.51.0/testmcp-0.51.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.52.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.52.0/testmcp-0.52.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -284,6 +284,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.50.0**: a obra busca sozinha o material que falta e volta; `ai_search` com `dig` cava até o bloco enterrado; voar gasta menos da metade dos foguetes. / Buildings fetch missing materials, `ai_search` can dig to buried blocks, flying searches use fewer than half the rockets.
 
 **0.51.0**: a cópia leva trepadeiras, líquen, água, lava e o texto de blocos de comando. / Copies now carry vines, lichen, water, lava and command block text.
+
+**0.52.0**: a cópia leva o conteúdo de baús e barris, quadros e suportes de armadura. Em sobrevivência, só com itens que o companheiro carrega. / Copies keep container contents, item frames and armor stands.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

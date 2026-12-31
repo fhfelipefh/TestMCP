@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.entity.Entity;
 import com.fhfelipefh.testmcp.trigger.Phrases;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -18,6 +19,10 @@ public final class Items {
     private static final int MAIN = 36;
 
     private Items() {
+    }
+
+    public static String id(Entity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
     }
 
     public static Item item(String id) {

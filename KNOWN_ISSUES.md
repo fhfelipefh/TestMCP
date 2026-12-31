@@ -77,7 +77,8 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 
 ## Falta implementar
 
-- [ ] Conteúdo de baús, quadros, suportes de armadura e animais na cópia.
+- [x] Conteúdo de baús e barris, quadros e suportes de armadura na cópia. Em sobrevivência só usa o que o companheiro carrega; itens encantados ou usados perdem a identidade (copia pelo tipo).
+- [ ] Animais e pinturas não são copiados (não dá para escolher a pintura nem criar o animal jogando).
 - [ ] Cópia de paredes de terra, pedra ou areia sem informar a área.
 - [ ] Outros blocos sem item (portais, fogo, neve em pó) não são copiados. Lava em sobrevivência precisa de um balde por bloco, no inventário ou em baú.
 - [ ] Formatos `.mcstructure` e `.schematic`.

@@ -13,13 +13,14 @@ import java.util.Set;
 import java.util.TreeMap;
 
 public record Decoration(Side front, Side back, boolean waxed, List<Layer> layers, String command,
-                         boolean automatic) {
+                         boolean automatic, List<Stored> contents) {
 
     public static final String PLAIN_COLOR = "black";
 
     private static final int LINES = 4;
     private static final int LINE_LENGTH = 384;
     private static final int MAX_LAYERS = 16;
+    private static final int MAX_SLOTS = 54;
     private static final int MAX_NESTING = 8;
     private static final Set<String> COLORS = Set.of("white", "orange", "magenta", "light_blue", "yellow", "lime",
             "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
@@ -41,11 +42,18 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
     }
 
     public Decoration(Side front, Side back, boolean waxed, List<Layer> layers) {
-        this(front, back, waxed, layers, "", false);
+        this(front, back, waxed, layers, "", false, List.of());
     }
 
     public Decoration(String command, boolean automatic) {
-        this(Side.BLANK, Side.BLANK, false, List.of(), command, automatic);
+        this(Side.BLANK, Side.BLANK, false, List.of(), command, automatic, List.of());
+    }
+
+    public Decoration(List<Stored> contents) {
+        this(Side.BLANK, Side.BLANK, false, List.of(), "", false, contents);
+    }
+
+    public record Stored(int slot, String item, int count) {
     }
 
     public static boolean commandBlock(String state) {
@@ -56,6 +64,7 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
 
     public Decoration {
         layers = List.copyOf(layers);
+        contents = List.copyOf(contents);
     }
 
     public static boolean sign(String state) {
@@ -83,6 +92,10 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
             boolean automatic = truth(values.get("auto"));
             return command.isEmpty() && !automatic ? NONE : new Decoration(command, automatic);
         }
+        if (values.get("Items") instanceof List<?> entries && !entries.isEmpty()) {
+            List<Stored> stored = stored(entries);
+            return stored.isEmpty() ? NONE : new Decoration(stored);
+        }
         return NONE;
     }
 
@@ -96,6 +109,20 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
             data.put("z", z);
             data.put("Command", command);
             data.put("auto", flag(automatic));
+            return data;
+        }
+        if (!contents.isEmpty()) {
+            data.put("id", block.endsWith("_shulker_box") ? "minecraft:shulker_box" : block);
+            data.put("x", x);
+            data.put("y", y);
+            data.put("z", z);
+            data.put("Items", contents.stream().map(stored -> {
+                Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("Slot", (byte) stored.slot());
+                entry.put("id", stored.item());
+                entry.put("count", stored.count());
+                return entry;
+            }).toList());
             return data;
         }
         data.put("id", banner(state) ? "minecraft:banner"
@@ -132,6 +159,7 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
             materials.merge("minecraft:honeycomb", 1, Integer::sum);
         }
         layers.forEach(layer -> materials.merge(dye(layer.color()), 1, Integer::sum));
+        contents.forEach(stored -> materials.merge(stored.item(), stored.count(), Integer::sum));
         return materials;
     }
 
@@ -243,6 +271,20 @@ public record Decoration(Side front, Side back, boolean waxed, List<Layer> layer
             }
         }
         return values;
+    }
+
+    private static List<Stored> stored(List<?> entries) {
+        List<Stored> stored = new ArrayList<>();
+        for (Object entry : entries) {
+            if (stored.size() < MAX_SLOTS && entry instanceof Map<?, ?> values
+                    && values.get("id") instanceof String item && values.get("Slot") instanceof Number slot
+                    && item.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
+                Object count = values.containsKey("count") ? values.get("count") : values.get("Count");
+                stored.add(new Stored(slot.intValue() & 0xff, item,
+                        count instanceof Number number ? Math.clamp(number.intValue(), 1, 99) : 1));
+            }
+        }
+        return stored;
     }
 
     private static List<Layer> layers(Object value) {

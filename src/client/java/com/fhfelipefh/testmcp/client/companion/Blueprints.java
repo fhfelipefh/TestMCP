@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.blueprint.Display;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.Blocks;
 import java.util.TreeSet;
@@ -109,6 +110,11 @@ public record Blueprints(Path folder, Path schematics) {
 
     public static Map<String, Integer> materials(Schematic schematic) {
         Map<String, Integer> materials = new TreeMap<>();
+        for (Display display : schematic.displays()) {
+            materials.merge(display.kind(), 1, Integer::sum);
+            display.items().stream().filter(item -> !item.isEmpty())
+                    .forEach(item -> materials.merge(item, 1, Integer::sum));
+        }
         for (Schematic.Voxel voxel : schematic.voxels()) {
             voxel.decoration().materials().forEach((item, count) -> materials.merge(item, count, Integer::sum));
             state(voxel.state()).ifPresent(state -> {

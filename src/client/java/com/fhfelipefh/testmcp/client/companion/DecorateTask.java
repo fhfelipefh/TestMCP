@@ -42,6 +42,7 @@ public class DecorateTask implements Task {
     private BlockPos borrowed;
     private BlockPos dropped;
     private boolean dried;
+    private boolean displayed;
 
     public DecorateTask(Site site, ChestMemory memory, PlaceStore places) {
         this.site = site;
@@ -103,6 +104,7 @@ public class DecorateTask implements Task {
             case SIGNS -> {
                 Decorating.signs(player, site, skipped);
                 Decorating.program(player, site, skipped);
+                Decorating.stock(player, site, skipped);
                 stage = Stage.BANNERS;
                 yield null;
             }
@@ -115,6 +117,7 @@ public class DecorateTask implements Task {
     private ToolResult shop(AiPlayer player) {
         if (!player.gameMode.isCreative()) {
             Map<Item, Integer> needs = Decorating.needs(player, site);
+            Displaying.needs(player.level(), site).forEach((item, count) -> needs.merge(item, count, Integer::sum));
             if (!Decorating.banners(player.level(), site).isEmpty() && loom(player).isEmpty()) {
                 needs.put(Items.item("loom"), 1);
             }
@@ -196,6 +199,10 @@ public class DecorateTask implements Task {
     }
 
     private ToolResult cleanup(AiPlayer player) {
+        if (!displayed) {
+            displayed = true;
+            Displaying.place(player, site, skipped);
+        }
         if (borrowed != null && player.level().getBlockState(borrowed).is(Blocks.LOOM)) {
             fetching = null;
             errand = new BreakTask(borrowed);

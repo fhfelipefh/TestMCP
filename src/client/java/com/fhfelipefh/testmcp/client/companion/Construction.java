@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.function.IntBinaryOperator;
 import java.util.stream.IntStream;
 import java.util.Comparator;
 import com.fhfelipefh.testmcp.blueprint.Houses;
@@ -166,13 +167,21 @@ public class Construction {
                 throw new IllegalArgumentException(
                         Component.translatable("testmcp.house.exists", label).getString());
             }
-            Schematic schematic = SchematicFiles.normalized(owner.getName().getString(), decorated);
+            Schematic schematic = SchematicFiles.normalized(owner.getName().getString(), decorated,
+                    Displaying.read(level, around(voxels, -1), around(voxels, 1)));
             save(blueprints, name, schematic);
             return new Captured(name + ".litematic", Component.translatable("testmcp.house.saved", label,
                     schematic.size(), schematic.voxels().size()));
         } catch (IOException exception) {
             throw new IllegalArgumentException(exception.getMessage());
         }
+    }
+
+    private static BlockPos around(List<Schematic.Voxel> voxels, int side) {
+        IntBinaryOperator pick = side < 0 ? Math::min : Math::max;
+        return new BlockPos(voxels.stream().mapToInt(Schematic.Voxel::x).reduce(pick).orElse(0) + side,
+                voxels.stream().mapToInt(Schematic.Voxel::y).reduce(pick).orElse(0) + side,
+                voxels.stream().mapToInt(Schematic.Voxel::z).reduce(pick).orElse(0) + side);
     }
 
     public Component houses(Blueprints blueprints) {

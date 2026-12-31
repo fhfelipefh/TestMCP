@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.Container;
 import java.util.Comparator;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
@@ -63,6 +64,16 @@ final class Decorating {
             String command = entity.getCommandBlock().getCommand();
             return command.isEmpty() && !entity.isAutomatic() ? Decoration.NONE
                     : new Decoration(command, entity.isAutomatic());
+        }
+        if (level.getBlockEntity(pos) instanceof Container container) {
+            List<Decoration.Stored> stored = new ArrayList<>();
+            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                ItemStack stack = container.getItem(slot);
+                if (!stack.isEmpty()) {
+                    stored.add(new Decoration.Stored(slot, Items.id(stack.getItem()), stack.getCount()));
+                }
+            }
+            return stored.isEmpty() ? Decoration.NONE : new Decoration(stored);
         }
         return Decoration.NONE;
     }
@@ -135,8 +146,10 @@ final class Decorating {
         Map<Item, Integer> needs = new LinkedHashMap<>();
         for (Detail detail : pending(player.level(), site)) {
             if (plain(player.level(), detail.pos(), detail.decoration())) {
-                detail.decoration().materials().forEach((id, count) ->
-                        needs.merge(Items.item(id), count, Integer::sum));
+                if (detail.decoration().contents().isEmpty()) {
+                    detail.decoration().materials().forEach((id, count) ->
+                            needs.merge(Items.item(id), count, Integer::sum));
+                }
                 detail.decoration().layers().forEach(layer -> pattern(player.level(), layer)
                         .flatMap(Decorating::patternItem).ifPresent(item -> needs.put(item, 1)));
             }
@@ -170,6 +183,50 @@ final class Decorating {
             if (player.level().getBlockEntity(detail.pos()) instanceof BannerBlockEntity banner) {
                 weave(player, banner, detail.decoration().layers(), skipped);
             }
+        }
+    }
+
+    static void stock(AiPlayer player, Site site, Set<String> skipped) {
+        for (Detail detail : pending(player.level(), site)) {
+            if (player.level().getBlockEntity(detail.pos()) instanceof Container container) {
+                detail.decoration().contents().forEach(stored -> stock(player, container, stored, skipped));
+                container.setChanged();
+            }
+        }
+    }
+
+    private static void stock(AiPlayer player, Container container, Decoration.Stored stored,
+                              Set<String> skipped) {
+        if (stored.slot() >= container.getContainerSize()) {
+            return;
+        }
+        Item item = Items.item(stored.item());
+        ItemStack present = container.getItem(stored.slot());
+        if (!present.isEmpty() && present.getItem() != item) {
+            skipped.add(stored.item() + ", slot taken");
+            return;
+        }
+        int missing = stored.count() - present.getCount();
+        if (player.gameMode.isCreative()) {
+            if (missing > 0) {
+                container.setItem(stored.slot(), new ItemStack(item, stored.count()));
+            }
+            return;
+        }
+        for (int slot = 0; slot < player.getInventory().getContainerSize() && missing > 0; slot++) {
+            ItemStack carried = player.getInventory().getItem(slot);
+            ItemStack there = container.getItem(stored.slot());
+            if (carried.getItem() != item || !there.isEmpty() && !ItemStack.isSameItemSameComponents(there, carried)
+                    || !container.canPlaceItem(stored.slot(), carried)) {
+                continue;
+            }
+            int moved = Math.min(missing, carried.getCount());
+            container.setItem(stored.slot(), carried.copyWithCount(there.getCount() + moved));
+            carried.shrink(moved);
+            missing -= moved;
+        }
+        if (missing > 0) {
+            skipped.add(stored.item() + " x" + missing);
         }
     }
 

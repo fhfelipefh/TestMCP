@@ -59,13 +59,14 @@ public final class Survey {
                     .filter(state -> level.getBlockState(pos).is(state.getBlock()))
                     .ifPresent(state -> {
                         if (Decorating.plain(level, pos, voxel.decoration())) {
-                            details.add("text or pattern at " + pos.toShortString());
+                            details.add("text, pattern or contents at " + pos.toShortString());
                         }
                         if (Decorating.dry(level, pos, state)) {
                             details.add("no water at " + pos.toShortString());
                         }
                     });
         }
+        details.addAll(Displaying.missing(level, site));
         for (int x = 0; x < schematic.sizeX(); x++) {
             for (int y = 0; y < schematic.sizeY(); y++) {
                 for (int z = 0; z < schematic.sizeZ(); z++) {
@@ -123,7 +124,7 @@ public final class Survey {
                         BlockStateParser.serialize(state), Decorating.read(level, pos)));
             }
         }
-        Schematic schematic = SchematicFiles.normalized(author, voxels);
+        Schematic schematic = SchematicFiles.normalized(author, voxels, Displaying.read(level, low, high));
         Files.createDirectories(file.getParent());
         String name = file.getFileName().toString().replace(".litematic", "");
         try (OutputStream output = Files.newOutputStream(file)) {
