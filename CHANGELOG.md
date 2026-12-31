@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.60.0] - 2026-12-31
+
+### Added
+- The companion holds a totem of undying in the off hand when it has one. In the lava test it reached the shore with it and died in 3 seconds without it.
+
+### Fixed
+- In the Nether, a companion low on rockets over lava turns back to solid ground. On 16 test routes deaths went from 1 to 0, and landings near the target from 13 to 11.
+
 ## [0.59.1] - 2026-12-31
 
 ### Fixed

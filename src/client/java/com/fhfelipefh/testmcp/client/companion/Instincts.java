@@ -82,6 +82,7 @@ public class Instincts {
             return;
         }
         Inventory inventory = player.getInventory();
+        charm(player, inventory);
         for (int slot = 0; slot < MAIN; slot++) {
             ItemStack stack = inventory.getItem(slot);
             Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
@@ -92,6 +93,21 @@ public class Instincts {
             if (armor(stack, equippable.slot()) > armor(worn, equippable.slot())) {
                 player.setItemSlot(equippable.slot(), stack.copy());
                 inventory.setItem(slot, worn.copy());
+            }
+        }
+    }
+
+    private static void charm(AiPlayer player, Inventory inventory) {
+        if (player.getOffhandItem().has(DataComponents.DEATH_PROTECTION)) {
+            return;
+        }
+        for (int slot = 0; slot < MAIN; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.has(DataComponents.DEATH_PROTECTION)) {
+                ItemStack held = player.getOffhandItem();
+                player.setItemSlot(EquipmentSlot.OFFHAND, stack.copy());
+                inventory.setItem(slot, held.copy());
+                return;
             }
         }
     }

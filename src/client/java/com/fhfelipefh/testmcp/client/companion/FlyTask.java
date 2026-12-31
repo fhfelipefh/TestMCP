@@ -198,8 +198,9 @@ public class FlyTask implements Task {
             stalled = 0;
             pilot.abandon(flight);
         }
-        if (air.surface(player.getBlockX(), player.getBlockZ()) <= air.bottom()
-                && rockets(player) < pilot.refugeDistance(flight) / ROCKET_REACH + ROCKET_RESERVE) {
+        boolean deadly = air.surface(player.getBlockX(), player.getBlockZ()) <= air.bottom()
+                || air.roofed() && !air.landable(player.getBlockX(), player.getBlockZ());
+        if (deadly && rockets(player) < pilot.refugeDistance(flight) / ROCKET_REACH + ROCKET_RESERVE) {
             pilot.divert();
         }
         if (ending == null && (wear(player) <= WEAR_RESERVE || lowOnRockets(player, air))) {
