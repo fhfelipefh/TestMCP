@@ -68,6 +68,11 @@ public final class Items {
         return Identifier.parse(id.contains(":") ? id : "minecraft:" + id);
     }
 
+    static String wood(AiPlayer player) {
+        return contents(player).keySet().stream().filter(id -> id.endsWith("_planks") || id.endsWith("_log"))
+                .map(id -> id.replace("_planks", "").replace("_log", "")).findFirst().orElse("minecraft:oak");
+    }
+
     public static int count(AiPlayer player, Item item) {
         Inventory inventory = player.getInventory();
         int total = 0;

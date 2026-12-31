@@ -14,7 +14,7 @@ import java.util.Set;
 public class BreedTask implements Task {
 
     private static final double RADIUS = 16;
-    private static final double REACH = 2.5;
+    private static final double REACH = 3.0;
     private static final int REPATH_TICKS = 10;
     private static final int GIVE_UP = 200;
 
@@ -22,6 +22,7 @@ public class BreedTask implements Task {
     private final int wanted;
     private final Set<Integer> skipped = new HashSet<>();
     private Animal target;
+    private Animal partner;
     private Walker walker;
     private int fed;
     private int ticks;
@@ -78,6 +79,7 @@ public class BreedTask implements Task {
             player.interactOn(animal, InteractionHand.MAIN_HAND, animal.position());
             if (animal.isInLove()) {
                 fed++;
+                partner = fed % 2 == 1 ? animal : null;
             }
         }
         skipped.add(animal.getId());
@@ -92,6 +94,7 @@ public class BreedTask implements Task {
                         && BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType()).toString().equals(type));
         return animals.stream().filter(animal -> Items.hold(player,
                         stack -> !stack.isEmpty() && animal.isFood(stack)))
-                .min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
+                .min(Comparator.comparingDouble(animal -> partner == null ? player.distanceTo(animal)
+                        : partner.distanceTo(animal))).orElse(null);
     }
 }

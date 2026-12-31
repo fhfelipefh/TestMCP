@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.AreaTask;
+import com.fhfelipefh.testmcp.client.companion.HerdTask;
+import com.fhfelipefh.testmcp.client.companion.PenTask;
 import com.fhfelipefh.testmcp.client.companion.BrewTask;
 import com.fhfelipefh.testmcp.client.companion.LightTask;
 import com.fhfelipefh.testmcp.client.companion.SleepTask;
@@ -156,8 +159,27 @@ public final class CompanionTools {
                 ToolSpec.schema(), arguments -> new PortalTask());
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
-        task(runtime, "ai_farm", "Harvest ripe crops nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water",
-                ToolSpec.schema(), arguments -> new FarmTask());
+        task(runtime, "ai_farm", "Harvest ripe crops, sugar cane, cactus, pumpkins and melons nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water. Spare seeds go into a seed chest, made if needed",
+                ToolSpec.schema(), arguments -> new FarmTask(runtime.chestMemory(), runtime.companion().triggers().places()));
+        task(runtime, "ai_level", "Flatten a width x depth area around you at the height of your feet: break what "
+                + "sticks out and fill holes with dirt or cobblestone you carry",
+                ToolSpec.schema("width!:integer", "depth!:integer"), arguments -> {
+                    int width = Math.clamp(Tools.integer(arguments, "width", 5), 1, 24);
+                    int depth = Math.clamp(Tools.integer(arguments, "depth", 5), 1, 24);
+                    return new AreaTask(width, depth);
+                });
+        task(runtime, "ai_pen", "Build an animal pen around you: flattens the ground, crafts wooden fences and a double "
+                + "gate, closes the ring with the gate on the south side and saves it under name, default cercado",
+                ToolSpec.schema("width:integer", "depth:integer", "name:string"),
+                arguments -> new PenTask(Math.clamp(Tools.integer(arguments, "width", 7), 3, 16),
+                        Math.clamp(Tools.integer(arguments, "depth", 7), 3, 16), pen(arguments),
+                        runtime.chestMemory(), runtime.companion().triggers().places()));
+        task(runtime, "ai_herd", "Bring count animals, for example sheep, into the pen called name, with a lead or "
+                + "by holding their food, closing the gate behind them",
+                ToolSpec.schema("animal!:string", "count:integer", "name:string"),
+                arguments -> new HerdTask(Tools.text(arguments, "animal"),
+                        Math.clamp(Tools.integer(arguments, "count", 2), 1, 16), pen(arguments),
+                        runtime.companion().triggers().places()));
         task(runtime, "ai_breed", "Feed pairs of nearby adult animals, for example cow, using food you carry",
                 ToolSpec.schema("animal!:string", "pairs:integer"),
                 arguments -> new BreedTask(Tools.text(arguments, "animal"),
@@ -254,6 +276,10 @@ public final class CompanionTools {
                             Tools.text(arguments, "message")));
                     return Tools.ok("Shown");
                 });
+    }
+
+    private static String pen(JsonObject arguments) {
+        return arguments.has("name") ? Tools.text(arguments, "name") : "cercado";
     }
 
     private static void task(TestMcpRuntime runtime, String name, String description, JsonObject schema,

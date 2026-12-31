@@ -1,5 +1,12 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Direction;
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
+import com.fhfelipefh.testmcp.trigger.ChestMemory;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.FluidTags;
@@ -22,8 +29,17 @@ public class FarmTask implements Task {
     private static final double REACH = 4.3;
     private static final double DROPS = 4.0;
     private static final int HYDRATION = 4;
+    private static final int PATIENCE = 200;
 
     private final Set<BlockPos> skipped = new HashSet<>();
+    private final ChestMemory memory;
+    private final PlaceStore places;
+    private Task storing;
+    private Item replant;
+    private BlockPos bare;
+    private boolean full;
+    private int stalled;
+    private String note = "";
     private BlockPos spot;
     private Walker walker;
     private BreakTask breaking;
@@ -31,6 +47,11 @@ public class FarmTask implements Task {
     private int harvested;
     private int planted;
     private int tilled;
+
+    public FarmTask(ChestMemory memory, PlaceStore places) {
+        this.memory = memory;
+        this.places = places;
+    }
 
     @Override
     public String describe() {
@@ -47,6 +68,15 @@ public class FarmTask implements Task {
 
     @Override
     public ToolResult tick(AiPlayer player) {
+        if (storing != null) {
+            ToolResult stored = storing.tick(player);
+            if (stored != null) {
+                full = stored.error();
+                note = stored.text();
+                storing = null;
+            }
+            return null;
+        }
         if (breaking != null) {
             ToolResult broken = breaking.tick(player);
             if (broken != null) {
@@ -55,6 +85,7 @@ public class FarmTask implements Task {
                 } else {
                     harvested++;
                     pickup = new Pickup(Vec3.atCenterOf(spot), DROPS);
+                    bare = replant == null ? null : spot;
                 }
                 breaking = null;
                 spot = null;
@@ -67,11 +98,27 @@ public class FarmTask implements Task {
             }
             return null;
         }
+        if (bare != null) {
+            if (player.level().getBlockState(bare).isAir()
+                    && !Interactions.use(player, bare.below(), replant).error()) {
+                planted++;
+            }
+            bare = null;
+        }
+        if (!full && player.getInventory().getFreeSlot() < 0 && SeedTask.surplus(player)) {
+            storing = new SeedTask(memory, places);
+            return null;
+        }
         if (spot == null) {
             spot = nearest(player);
             walker = null;
+            stalled = 0;
+            if (spot == null && !full && SeedTask.surplus(player)) {
+                storing = new SeedTask(memory, places);
+                return null;
+            }
             if (spot == null) {
-                return ToolResult.ok("Harvested " + harvested + ", tilled " + tilled + ", planted " + planted + ". Inventory: "
+                return ToolResult.ok("Harvested " + harvested + ", tilled " + tilled + ", planted " + planted + ". " + note + " Inventory: "
                         + Items.contents(player));
             }
         }
@@ -79,7 +126,7 @@ public class FarmTask implements Task {
             if (walker == null) {
                 walker = BreakTask.reaching(spot);
             }
-            if (walker.tick(player) == Walker.State.FAILED) {
+            if (walker.tick(player) == Walker.State.FAILED || ++stalled > PATIENCE) {
                 skipped.add(spot);
                 spot = null;
             }
@@ -87,6 +134,8 @@ public class FarmTask implements Task {
         }
         Walker.halt(player);
         if (ripe(player, spot)) {
+            Block crop = player.level().getBlockState(spot).getBlock();
+            replant = crop instanceof CropBlock || crop instanceof NetherWartBlock ? crop.asItem() : null;
             breaking = new BreakTask(spot);
             return null;
         }
@@ -135,7 +184,19 @@ public class FarmTask implements Task {
 
     private static boolean ripe(AiPlayer player, BlockPos pos) {
         BlockState state = player.level().getBlockState(pos);
-        return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state);
+        if (state.getBlock() instanceof CropBlock crop) {
+            return crop.isMaxAge(state);
+        }
+        if (state.is(Blocks.NETHER_WART)) {
+            return state.getValue(NetherWartBlock.AGE) == NetherWartBlock.MAX_AGE;
+        }
+        if (state.is(Blocks.SUGAR_CANE) || state.is(Blocks.CACTUS)) {
+            return player.level().getBlockState(pos.below()).is(state.getBlock())
+                    && !player.level().getBlockState(pos.below(2)).is(state.getBlock());
+        }
+        return (state.is(Blocks.PUMPKIN) || state.is(Blocks.MELON)) && Direction.Plane.HORIZONTAL.stream()
+                .anyMatch(side -> player.level().getBlockState(pos.relative(side)).getBlock()
+                        instanceof AttachedStemBlock);
     }
 
     private BlockPos nearest(AiPlayer player) {

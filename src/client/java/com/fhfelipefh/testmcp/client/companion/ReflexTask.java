@@ -199,7 +199,7 @@ public class ReflexTask implements Task {
                 case "mine" -> new MineTask(Items.block(step.item()), Math.min(count(step), 64));
                 case "collect" -> new CollectTask(Items.block(step.item()), Math.min(count(step), 256));
                 case "fill_bucket" -> new BucketTask(step.item().substring(step.item().indexOf(':') + 1));
-                case "farm" -> new FarmTask();
+                case "farm" -> new FarmTask(memory, places);
                 case "break" -> new BreakTask(new BlockPos(step.x(), step.y(), step.z()));
                 case "breed" -> new BreedTask(step.item(), count(step));
                 case "fish" -> new FishTask(count(step));

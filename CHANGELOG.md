@@ -1,5 +1,14 @@
 # Changelog - TestMCP
 
+## [0.57.0] - 2026-12-31
+
+### Added
+- `ai_pen` builds an animal pen with a double gate, `ai_level` flattens ground, `ai_herd` brings animals in with a lead or their food.
+- `ai_farm` also harvests sugar cane, cactus, pumpkins, melons and nether wart, replants the same crop and stores spare seeds in a chest, making one if needed.
+
+### Fixed
+- `ai_breed` pairs animals that are near each other.
+
 ## [0.56.0] - 2026-12-31
 
 ### Added
