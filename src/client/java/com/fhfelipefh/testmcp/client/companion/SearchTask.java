@@ -135,7 +135,7 @@ public class SearchTask implements Task {
                 && Items.count(player, Items.item("firework_rocket")) >= ROCKETS;
         waypoints = new ArrayList<>(Spiral.waypoints(start, flying ? FLIGHT_STEP : STEP, radius));
         PlaceStore.Place seen = places.forWorld(world(player)).get(memory(player));
-        if (seen != null) {
+        if (seen != null && Math.hypot(seen.x() - start.x(), seen.z() - start.z()) <= radius) {
             waypoints.addFirst(new Cell(seen.x(), seen.y(), seen.z()));
         }
     }

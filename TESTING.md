@@ -35,6 +35,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `shelter.py` | `ai_shelter` with blocks carried and dug, then zombies and skeletons at night |
 | `smithing.py` | `ai_enchant` at a table and `ai_repair` at an anvil |
 | `trading.py` | `ai_sell` and `ai_buy` with villagers |
+| `fortress.py` | `ai_fortress` in a natural Nether, starting away from a fortress, on foot and flying |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -95,6 +96,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_repair` | Game | `smithing.py` |
 | `ai_sell` | Game | `trading.py` |
 | `ai_buy` | Game | `trading.py` |
+| `ai_fortress` | Game | `fortress.py` |
 | `ai_portal` | Game | `tools.py`, entered the nether |
 | `ai_fill_bucket` | Game | `tools.py`, water source |
 | `ai_farm` | Game | `tools.py`, harvest and replant |

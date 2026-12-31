@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.68.0] - 2026-12-31
+
+### Added
+- `ai_fortress` looks for a nether fortress on foot or flying and goes there.
+
+### Fixed
+- A search no longer goes first to a remembered place that is outside its radius.
+
 ## [0.67.0] - 2026-12-31
 
 ### Added
