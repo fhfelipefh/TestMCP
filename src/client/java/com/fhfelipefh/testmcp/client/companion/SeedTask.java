@@ -94,6 +94,7 @@ public class SeedTask implements Task {
                         && player.level().getBlockState(pos.above()).isAir()
                         && !player.level().getBlockState(pos.below()).canBeReplaced()
                         && !player.level().getBlockState(pos.below()).is(Blocks.FARMLAND)
+                        && player.level().getBlockState(pos.below()).getMenuProvider(player.level(), pos.below()) == null
                         && Direction.Plane.HORIZONTAL.stream()
                         .noneMatch(side -> player.level().getBlockState(pos.relative(side)).is(Blocks.CHEST)))
                 .map(BlockPos::immutable).min(Comparator.comparingDouble(pos -> pos.distSqr(origin))).orElse(null);

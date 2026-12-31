@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.59.1] - 2026-12-31
+
+### Fixed
+- Seed chests are no longer placed on top of a crafting table or another chest, so as many as needed can be made.
+
 ## [0.59.0] - 2026-12-31
 
 ### Added
