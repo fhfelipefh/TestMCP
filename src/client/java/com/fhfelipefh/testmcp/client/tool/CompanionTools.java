@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.SmithTask;
 import com.fhfelipefh.testmcp.client.companion.ShelterTask;
 import com.fhfelipefh.testmcp.client.companion.GearTask;
 import com.fhfelipefh.testmcp.client.companion.PortalBuildTask;
@@ -172,6 +173,13 @@ public final class CompanionTools {
         task(runtime, "ai_shelter", "Close yourself in a small hut with a roof and a torch to pass the night safely",
                 ToolSpec.schema(), arguments -> new ShelterTask(runtime.chestMemory(),
                         runtime.companion().triggers().places()));
+        task(runtime, "ai_enchant", "Enchant an item you carry at an enchanting table with the best offer your "
+                + "levels and lapis allow",
+                ToolSpec.schema("item!:string"), arguments -> new SmithTask(Items.item(Tools.text(arguments, "item")),
+                        false, runtime.chestMemory(), runtime.companion().triggers().places()));
+        task(runtime, "ai_repair", "Repair a damaged item you carry at an anvil, using its material or a second one",
+                ToolSpec.schema("item!:string"), arguments -> new SmithTask(Items.item(Tools.text(arguments, "item")),
+                        true, runtime.chestMemory(), runtime.companion().triggers().places()));
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
         task(runtime, "ai_farm", "Harvest ripe crops, sugar cane, cactus, pumpkins and melons nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water. Spare seeds go into a seed chest, made if needed",

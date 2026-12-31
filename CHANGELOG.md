@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.66.0] - 2026-12-31
+
+### Added
+- `ai_enchant` enchants an item at an enchanting table and `ai_repair` repairs it at an anvil.
+
 ## [0.65.0] - 2026-12-31
 
 ### Added
