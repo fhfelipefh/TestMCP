@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import net.minecraft.world.phys.Vec3;
 import com.fhfelipefh.testmcp.trigger.TriggerParser;
 import net.minecraft.world.entity.monster.Enemy;
@@ -32,6 +34,8 @@ public class BlueprintTask implements Task {
 
     private final Site site;
     private final ChestMemory memory;
+    private final PlaceStore places;
+    private Cell post;
     private final IntConsumer progress;
     private final Runnable finished;
     private final List<BuildTask.Placement> placements;
@@ -53,9 +57,10 @@ public class BlueprintTask implements Task {
     private int fighting;
     private int watch;
 
-    public BlueprintTask(Site site, ChestMemory memory, IntConsumer progress, Runnable finished) {
+    public BlueprintTask(Site site, ChestMemory memory, PlaceStore places, IntConsumer progress, Runnable finished) {
         this.site = site;
         this.memory = memory;
+        this.places = places;
         this.progress = progress;
         this.finished = finished;
         placements = site.placements();
@@ -108,6 +113,14 @@ public class BlueprintTask implements Task {
             }
             return null;
         }
+        if (errand == null && post != null && pickup == null) {
+            Cell home = post;
+            post = null;
+            if (ReturnTask.far(player, home)) {
+                fetching = null;
+                errand = new ReturnTask(home);
+            }
+        }
         if (errand != null) {
             ToolResult result = errand.tick(player);
             if (result != null) {
@@ -143,7 +156,8 @@ public class BlueprintTask implements Task {
             Map.Entry<Item, Integer> wanted = shopping.removeFirst();
             if (Items.count(player, wanted.getKey()) < wanted.getValue()) {
                 fetching = wanted.getKey();
-                errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory);
+                errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory, places);
+                post = Walker.cell(player);
                 return null;
             }
         }
@@ -189,7 +203,7 @@ public class BlueprintTask implements Task {
             }
             settle(player);
             if (decorator == null) {
-                decorator = new DecorateTask(site, memory);
+                decorator = new DecorateTask(site, memory, places);
                 return null;
             }
             Optional<BlockPos> table = player.stations.stream()
@@ -235,7 +249,7 @@ public class BlueprintTask implements Task {
         if (next.isEmpty() || left.size() == stalled) {
             settle(player);
             if (decorator == null) {
-                decorator = new DecorateTask(site, memory);
+                decorator = new DecorateTask(site, memory, places);
                 return null;
             }
             return ToolResult.fail(site.name() + " paused, " + left.size() + " of " + placements.size()

@@ -1,6 +1,6 @@
 # Erros conhecidos e itens não testados
 
-Atualizado em 2026-12-27. Ordem de prioridade: orientação, sobrevivência, conteúdo, o resto.
+Atualizado em 2026-12-31. Ordem de prioridade: orientação, sobrevivência, conteúdo, o resto.
 
 ## Orientação de blocos
 
@@ -23,11 +23,11 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] A conversão de fotos compara formas de áreas de cor: serve para bandeiras, logotipos e desenhos chapados. Fotografias com muitos tons não foram testadas. Nos testes, cruz fora do centro (Suécia), folha (Canadá), faixas repetidas (Grécia) e diagonais sobrepostas (Reino Unido) saíram incompletas.
 - [ ] Na sobrevivência, padrões como caveira e creeper exigem o item do padrão no inventário ou num baú conhecido.
 
-- [ ] `ai_search` enxerga blocos dentro de um raio de 4 chunks mesmo enterrados e não minera até o que está soterrado.
-- [ ] A busca voando decola e pousa a cada trecho: no teste, achar um bloco a 400 blocos gastou 54 foguetes e 241 de durabilidade da elytra.
+- [ ] `ai_search` enxerga blocos dentro de um raio de 4 chunks mesmo enterrados e só minera até o soterrado com `dig`.
+- [x] A busca voando passa pelos pontos sem pousar: 400 blocos gastaram 24 foguetes e 132 de durabilidade (antes 54 e 241).
 - [ ] `ai_sleep`: a noite só passa se o dono também dormir; monstros por perto impedem. Não testado com o dono acordado.
 - [ ] `ai_light` só considera a luz de blocos e uma faixa de 6 blocos acima e abaixo; testado em terreno plano.
-- [ ] O `ai_make` procura longe só madeira e minérios, um tipo de cada vez; construções (`ai_blueprint_build`) não saem procurando material.
+- [ ] A busca de material (`ai_make` e obras) cobre madeira e blocos mineráveis, um tipo de cada vez, até 256 blocos. Itens de mobs, plantas e flores não são procurados. Na obra, testado só com uma peça de 8 blocos.
 
 ## Sobrevivência
 

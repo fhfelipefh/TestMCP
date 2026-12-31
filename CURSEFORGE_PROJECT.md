@@ -152,6 +152,8 @@ Since 0.48.0 `ai_search` sends the companion exploring until it finds a block or
 
 Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`), go looking for missing materials, and search while riding or flying.
 
+**0.50.0**: buildings fetch missing materials on their own, searches can dig to buried blocks, and flying searches use fewer than half the rockets.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

@@ -54,6 +54,11 @@ public final class CraftPlanner {
             Map.entry("minecraft:diamond", new Source("minecraft:diamond_ore", 2)),
             Map.entry("minecraft:redstone", new Source("minecraft:redstone_ore", 2)),
             Map.entry("minecraft:emerald", new Source("minecraft:emerald_ore", 2)),
+            Map.entry("minecraft:quartz", new Source("minecraft:nether_quartz_ore", 0)),
+            Map.entry("minecraft:netherrack", new Source("minecraft:netherrack", 0)),
+            Map.entry("minecraft:obsidian", new Source("minecraft:obsidian", 3)),
+            Map.entry("minecraft:soul_sand", new Source("minecraft:soul_sand", -1)),
+            Map.entry("minecraft:clay_ball", new Source("minecraft:clay", -1)),
             Map.entry("minecraft:sand", new Source("minecraft:sand", -1)),
             Map.entry("minecraft:gravel", new Source("minecraft:gravel", -1)),
             Map.entry("minecraft:dirt", new Source("minecraft:dirt", -1)));

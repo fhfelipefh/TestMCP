@@ -36,6 +36,11 @@ public class MineTask implements Task {
         this.wanted = wanted;
     }
 
+    public MineTask(Block block, int wanted, BlockPos known) {
+        this(block, wanted);
+        this.target = known;
+    }
+
     @Override
     public String describe() {
         return "mining " + BuiltInRegistries.BLOCK.getKey(block) + " " + collected + "/" + wanted
@@ -115,7 +120,7 @@ public class MineTask implements Task {
             }
             return null;
         }
-        if (visible(player, target)) {
+        if (visible(player, target) && target.getY() >= player.blockPosition().getY() - 1) {
             Walker.halt(player);
             breaking = new BreakTask(target);
             return null;
@@ -166,7 +171,11 @@ public class MineTask implements Task {
         if (player.level().getBlockState(next.below()).getCollisionShape(player.level(), next.below()).isEmpty()) {
             return ToolResult.fail("A drop is ahead of the tunnel at " + next.toShortString());
         }
+        boolean arrived = blocks.remove(target);
         clearing.addAll(blocks);
+        if (arrived) {
+            return null;
+        }
         step = next;
         Cell aim = new Cell(next.getX(), next.getY(), next.getZ());
         walker = new Walker(cell -> cell.equals(aim), aim);

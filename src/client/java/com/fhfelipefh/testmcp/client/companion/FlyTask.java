@@ -50,8 +50,8 @@ public class FlyTask implements Task {
     private static final int WEAR_RESERVE = 45;
     private static final int ROOFED_ROCKETS = 12;
 
-    private final double x;
-    private final double z;
+    private double x;
+    private double z;
     private final int altitude;
     private FlightPilot pilot;
     private Walker walker;
@@ -92,6 +92,15 @@ public class FlyTask implements Task {
         ticks = 0;
         stalled = 0;
         best = Double.MAX_VALUE;
+    }
+
+    public void redirect(double nextX, double nextZ) {
+        x = nextX;
+        z = nextZ;
+        pilot = new FlightPilot(x, z, altitude, MARGIN);
+        best = Double.MAX_VALUE;
+        stalled = 0;
+        ending = null;
     }
 
     public static FlyTask touchDown(AiPlayer player) {

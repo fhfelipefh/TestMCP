@@ -1,5 +1,18 @@
 # Changelog - TestMCP
 
+## [0.50.0] - 2026-12-31
+
+### Added
+- `ai_search` with `dig`: tunnel to a buried block and take it.
+- The companion can also gather quartz, netherrack, obsidian, soul sand and clay.
+
+### Changed
+- Buildings and their decorations now go looking for wood and minable materials that are not nearby, and walk back to the site.
+- A flying search passes over its waypoints instead of landing at each one. On a 400 block trip it went from 54 rockets to 24.
+
+### Fixed
+- Mining a block below floor level left the drop behind.
+
 ## [0.49.0] - 2026-12-30
 
 ### Added

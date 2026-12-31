@@ -96,7 +96,7 @@ public class Construction {
                 site.corner().getZ(), site.quarters());
         jobs.put(world, record);
         jobs.put(world + BuildJobs.LAST + site.name(), record);
-        Task build = new BlueprintTask(site, memory,
+        Task build = new BlueprintTask(site, memory, companion.triggers().places(),
                 percent -> chat.accept(Component.translatable("testmcp.blueprint.progress", site.name(), percent)),
                 () -> jobs.remove(world));
         Task task = site.level() ? new SequenceTask(List.of(site.leveling(

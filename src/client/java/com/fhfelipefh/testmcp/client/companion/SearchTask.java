@@ -37,6 +37,7 @@ public class SearchTask implements Task {
     private static final int LOST_LEGS = 8;
     private static final double CLOSE = 3.0;
     private static final double NEARBY = 8.0;
+    private static final double PASS = 40;
 
     private final String name;
     private final Set<Block> blocks = new HashSet<>();
@@ -54,6 +55,8 @@ public class SearchTask implements Task {
     private int ticks;
     private int legTicks;
     private int lost;
+    private boolean dig;
+    private Task digging;
 
     private SearchTask(String name, int radius, PlaceStore places, Set<Block> blocks) {
         this.name = name;
@@ -86,10 +89,16 @@ public class SearchTask implements Task {
         }
     }
 
+    public SearchTask digging(boolean wanted) {
+        dig = wanted && creature == null;
+        return this;
+    }
+
     @Override
     public void resume() {
         walker = null;
         travel = null;
+        digging = null;
     }
 
     @Override
@@ -101,6 +110,9 @@ public class SearchTask implements Task {
 
     @Override
     public ToolResult tick(AiPlayer player) {
+        if (digging != null) {
+            return digging.tick(player);
+        }
         if (waypoints == null) {
             plan(player);
         }
@@ -146,6 +158,15 @@ public class SearchTask implements Task {
         if (legTicks == 0) {
             walker = null;
             travel = null;
+        }
+        if (travel instanceof FlyTask flight && player.isFallFlying() && leg + 1 < waypoints.size()
+                && Math.hypot(next.x() - player.getX(), next.z() - player.getZ()) <= PASS) {
+            Cell onward = waypoints.get(leg + 1);
+            flight.redirect(onward.x() + 0.5, onward.z() + 0.5);
+            lost = 0;
+            leg++;
+            legTicks = 1;
+            return null;
         }
         Boolean arrived = move(player, next);
         legTicks++;
@@ -196,7 +217,12 @@ public class SearchTask implements Task {
         if (player.isPassenger()) {
             return ToolResult.ok(where);
         }
-        return switch (walker.tick(player)) {
+        Walker.State walked = walker.tick(player);
+        if (walked != Walker.State.MOVING && dig) {
+            digging = new MineTask(player.level().getBlockState(found).getBlock(), 1, found);
+            return null;
+        }
+        return switch (walked) {
             case MOVING -> null;
             case ARRIVED -> ToolResult.ok(where);
             case FAILED -> ToolResult.ok(where + ", but there is no open way up to it");

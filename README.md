@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.49.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.49.0/testmcp-0.49.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.50.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.50.0/testmcp-0.50.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -280,6 +280,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 - `ai_search`: o companheiro sai andando em espiral (até 1024 blocos) até achar um bloco ou criatura e vai até lá, sem gastar tokens. / The companion walks a growing spiral until it finds a block or creature, spending no tokens.
 
 - `ai_sleep` dorme na cama próxima ou na que leva; `ai_light` espalha tochas; `ai_make` procura madeira ou minério longe; `ai_search` usa montaria ou elytra e lembra onde achou. / Sleeping, lighting, crafting that goes looking for materials, and a search that rides, flies and remembers.
+
+**0.50.0**: a obra busca sozinha o material que falta e volta; `ai_search` com `dig` cava até o bloco enterrado; voar gasta menos da metade dos foguetes. / Buildings fetch missing materials, `ai_search` can dig to buried blocks, flying searches use fewer than half the rockets.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

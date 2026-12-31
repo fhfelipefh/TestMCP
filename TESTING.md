@@ -19,6 +19,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `decorations.py` | Copies signs, banners and waterlogged blocks in creative and survival and compares the block data |
 | `banners.py` | Designs banners from drawings and a picture and builds them, in creative and survival |
 | `search.py` | Finds a distant block and a distant sheep by walking a spiral |
+| `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
 | `piston.py` | Copies a small piston door and operates the lever on each copy |
@@ -41,7 +42,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_spawn` | Game | every script |
 | `ai_sleep` | Game | `autonomy.py`, with its own bed and with none |
 | `ai_light` | Game | `autonomy.py`, with torches and making them |
-| `ai_search` | Game | `search.py`, a distant block and a distant sheep |
+| `ai_search` | Game | `search.py`, a distant block and a distant sheep; `supply.py`, digging and flying |
 | `ai_banner_design` | Game | `banners.py`, four drawings, a picture and a survival build |
 | `ai_despawn` | Game | table and roof builds |
 | `ai_status` | Game | every script |

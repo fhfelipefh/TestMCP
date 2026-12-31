@@ -1,5 +1,7 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import com.fhfelipefh.testmcp.path.Cell;
+import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import java.util.Comparator;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -26,6 +28,8 @@ public class DecorateTask implements Task {
 
     private final Site site;
     private final ChestMemory memory;
+    private final PlaceStore places;
+    private Cell post;
     private final Set<String> skipped = new TreeSet<>();
     private final Set<Item> tried = new HashSet<>();
     private final Set<BlockPos> poured = new HashSet<>();
@@ -38,9 +42,10 @@ public class DecorateTask implements Task {
     private BlockPos dropped;
     private boolean dried;
 
-    public DecorateTask(Site site, ChestMemory memory) {
+    public DecorateTask(Site site, ChestMemory memory, PlaceStore places) {
         this.site = site;
         this.memory = memory;
+        this.places = places;
     }
 
     Set<String> skipped() {
@@ -67,6 +72,15 @@ public class DecorateTask implements Task {
                 pickup = null;
             }
             return null;
+        }
+        if (errand == null && post != null) {
+            Cell home = post;
+            post = null;
+            if (ReturnTask.far(player, home)) {
+                fetching = null;
+                errand = new ReturnTask(home);
+                return null;
+            }
         }
         if (errand != null) {
             ToolResult result = errand.tick(player);
@@ -105,7 +119,8 @@ public class DecorateTask implements Task {
             for (Map.Entry<Item, Integer> wanted : needs.entrySet()) {
                 if (Items.count(player, wanted.getKey()) < wanted.getValue() && tried.add(wanted.getKey())) {
                     fetching = wanted.getKey();
-                    errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory);
+                    errand = new MakeTask(Items.id(fetching), wanted.getValue(), memory, places);
+                    post = Walker.cell(player);
                     return null;
                 }
             }

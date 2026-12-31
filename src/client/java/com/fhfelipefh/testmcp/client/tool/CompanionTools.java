@@ -120,11 +120,11 @@ public final class CompanionTools {
         task(runtime, "ai_search", "Walk out in a growing spiral until a block or creature such as iron_ore, "
                 + "sheep or water is seen, then go to it. No tokens are spent while it searches. It rides the mount you are on or flies "
                 + "with elytra and 16 rockets, and remembers where it found things. radius is up to "
-                + "1024 blocks, 256 by default",
-                ToolSpec.schema("target!:string", "radius:integer"),
+                + "1024 blocks, 256 by default. dig true tunnels to a buried block and takes one",
+                ToolSpec.schema("target!:string", "radius:integer", "dig:boolean"),
                 arguments -> new SearchTask(Tools.text(arguments, "target"),
                         Math.clamp(Tools.integer(arguments, "radius", 256), 80, 1024),
-                        runtime.companion().triggers().places()));
+                        runtime.companion().triggers().places()).digging(Tools.flag(arguments, "dig")));
         task(runtime, "ai_sleep", "Sleep through the night in a bed nearby, or put down the bed you carry and take "
                 + "it back in the morning. The night only passes if the owner sleeps too",
                 ToolSpec.schema(), arguments -> new SleepTask());
