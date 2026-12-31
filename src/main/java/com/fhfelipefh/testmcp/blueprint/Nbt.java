@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.blueprint;
 
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
@@ -33,7 +34,7 @@ public final class Nbt {
                 throw new IOException("Not an NBT file");
             }
             input.readUTF();
-            return compound(input, 0);
+            return compound(new Plain(input), 0);
         }
     }
 
@@ -46,7 +47,18 @@ public final class Nbt {
         }
     }
 
-    private static Map<String, Object> compound(DataInputStream input, int depth) throws IOException {
+    public static Map<String, Object> readLittleEndian(InputStream source) throws IOException {
+        try (DataInputStream raw = new DataInputStream(new BufferedInputStream(source))) {
+            Source input = new Swapped(raw);
+            if (input.readByte() != COMPOUND) {
+                throw new IOException("Not an NBT file");
+            }
+            input.readUTF();
+            return compound(input, 0);
+        }
+    }
+
+    private static Map<String, Object> compound(Source input, int depth) throws IOException {
         if (depth > MAX_DEPTH) {
             throw new IOException("NBT too deep");
         }
@@ -58,7 +70,7 @@ public final class Nbt {
         return values;
     }
 
-    private static int length(DataInputStream input) throws IOException {
+    private static int length(Source input) throws IOException {
         int length = input.readInt();
         if (length < 0 || length > MAX_ARRAY) {
             throw new IOException("NBT array too large");
@@ -66,7 +78,7 @@ public final class Nbt {
         return length;
     }
 
-    private static Object value(DataInputStream input, int type, int depth) throws IOException {
+    private static Object value(Source input, int type, int depth) throws IOException {
         return switch (type) {
             case 1 -> input.readByte();
             case 2 -> input.readShort();
@@ -74,7 +86,7 @@ public final class Nbt {
             case 4 -> input.readLong();
             case 5 -> input.readFloat();
             case 6 -> input.readDouble();
-            case 7 -> input.readNBytes(length(input));
+            case 7 -> input.bytes(length(input));
             case 8 -> input.readUTF();
             case 9 -> {
                 int element = input.readByte();
@@ -163,6 +175,111 @@ public final class Nbt {
                 }
             }
             default -> throw new IllegalArgumentException("Unsupported NBT value " + value);
+        }
+    }
+
+    private interface Source {
+
+        byte readByte() throws IOException;
+
+        short readShort() throws IOException;
+
+        int readInt() throws IOException;
+
+        long readLong() throws IOException;
+
+        float readFloat() throws IOException;
+
+        double readDouble() throws IOException;
+
+        String readUTF() throws IOException;
+
+        byte[] bytes(int length) throws IOException;
+    }
+
+    private record Plain(DataInputStream input) implements Source {
+
+        @Override
+        public byte readByte() throws IOException {
+            return input.readByte();
+        }
+
+        @Override
+        public short readShort() throws IOException {
+            return input.readShort();
+        }
+
+        @Override
+        public int readInt() throws IOException {
+            return input.readInt();
+        }
+
+        @Override
+        public long readLong() throws IOException {
+            return input.readLong();
+        }
+
+        @Override
+        public float readFloat() throws IOException {
+            return input.readFloat();
+        }
+
+        @Override
+        public double readDouble() throws IOException {
+            return input.readDouble();
+        }
+
+        @Override
+        public String readUTF() throws IOException {
+            return input.readUTF();
+        }
+
+        @Override
+        public byte[] bytes(int length) throws IOException {
+            return input.readNBytes(length);
+        }
+    }
+
+    private record Swapped(DataInputStream input) implements Source {
+
+        @Override
+        public byte readByte() throws IOException {
+            return input.readByte();
+        }
+
+        @Override
+        public short readShort() throws IOException {
+            return Short.reverseBytes(input.readShort());
+        }
+
+        @Override
+        public int readInt() throws IOException {
+            return Integer.reverseBytes(input.readInt());
+        }
+
+        @Override
+        public long readLong() throws IOException {
+            return Long.reverseBytes(input.readLong());
+        }
+
+        @Override
+        public float readFloat() throws IOException {
+            return Float.intBitsToFloat(readInt());
+        }
+
+        @Override
+        public double readDouble() throws IOException {
+            return Double.longBitsToDouble(readLong());
+        }
+
+        @Override
+        public String readUTF() throws IOException {
+            return new String(input.readNBytes(readShort() & 0xffff), StandardCharsets.UTF_8);
+        }
+
+        @Override
+        public byte[] bytes(int length) throws IOException {
+            return input.readNBytes(length);
         }
     }
 }

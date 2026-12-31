@@ -158,6 +158,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.52.0**: copies keep container contents, item frames and armor stands.
 
+**0.53.0**: also reads old `.schematic` files and, partially, Bedrock `.mcstructure` files.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

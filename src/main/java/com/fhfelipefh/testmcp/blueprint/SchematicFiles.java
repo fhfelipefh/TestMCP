@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.blueprint;
 
+import java.util.function.IntFunction;
 import java.util.HashMap;
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,7 +14,8 @@ import java.util.TreeMap;
 
 public final class SchematicFiles {
 
-    public static final List<String> EXTENSIONS = List.of(".litematic", ".schem", ".nbt");
+    public static final List<String> EXTENSIONS = List.of(".litematic", ".schem", ".nbt", ".schematic",
+            ".mcstructure");
 
     private static final int LITEMATIC_VERSION = 6;
     private static final int MAX_DISPLAYS = 256;
@@ -22,8 +24,18 @@ public final class SchematicFiles {
     }
 
     public static Schematic read(InputStream source, String fileName) throws IOException {
-        Map<String, Object> root = Nbt.read(source);
+        return read(source, fileName, id -> null);
+    }
+
+    public static Schematic read(InputStream source, String fileName, IntFunction<String> legacy) throws IOException {
+        Map<String, Object> root = fileName.endsWith(".mcstructure") ? Nbt.readLittleEndian(source) : Nbt.read(source);
         try {
+            if (fileName.endsWith(".schematic")) {
+                return classic(root, legacy);
+            }
+            if (fileName.endsWith(".mcstructure")) {
+                return bedrock(root);
+            }
             if (fileName.endsWith(".litematic")) {
                 return litematic(root);
             }
@@ -192,6 +204,57 @@ public final class SchematicFiles {
             }
         }
         return normalized(root.get("author") == null ? "" : root.get("author").toString(), voxels, displays);
+    }
+
+    private static Schematic classic(Map<String, Object> root, IntFunction<String> legacy) throws IOException {
+        int width = number(root.get("Width")) & 0xffff;
+        int height = number(root.get("Height")) & 0xffff;
+        int length = number(root.get("Length")) & 0xffff;
+        volume(width, height, length);
+        byte[] blocks = (byte[]) root.get("Blocks");
+        byte[] data = (byte[]) root.get("Data");
+        Map<List<Integer>, Object> entities = new HashMap<>();
+        if (root.get("TileEntities") != null) {
+            for (Object entry : list(root.get("TileEntities"))) {
+                Map<String, Object> entity = map(entry);
+                entities.put(List.of(number(entity.get("x")), number(entity.get("y")), number(entity.get("z"))),
+                        entity);
+            }
+        }
+        List<Schematic.Voxel> voxels = new ArrayList<>();
+        for (int index = 0; index < width * height * length; index++) {
+            int id = blocks[index] & 0xff;
+            if (id == 0) {
+                continue;
+            }
+            int x = index % width;
+            int y = index / (width * length);
+            int z = index / width % length;
+            add(voxels, x, y, z, legacy.apply(id << 4 | data[index] & 0xf), entities.get(List.of(x, y, z)));
+        }
+        return normalized("", voxels);
+    }
+
+    private static Schematic bedrock(Map<String, Object> root) throws IOException {
+        List<?> size = list(root.get("size"));
+        int width = number(size.get(0));
+        int height = number(size.get(1));
+        int length = number(size.get(2));
+        volume(width, height, length);
+        Map<String, Object> structure = map(root.get("structure"));
+        List<?> indices = list(list(structure.get("block_indices")).getFirst());
+        List<?> palette = list(map(map(structure.get("palette")).get("default")).get("block_palette"));
+        List<Schematic.Voxel> voxels = new ArrayList<>();
+        for (int index = 0; index < width * height * length; index++) {
+            int chosen = number(indices.get(index));
+            if (chosen < 0) {
+                continue;
+            }
+            Map<String, Object> block = map(palette.get(chosen));
+            add(voxels, index / (height * length), index / length % height, index % length,
+                    Bedrock.state((String) block.get("name"), map(block.get("states"))), null);
+        }
+        return normalized("", voxels);
     }
 
     private static void add(List<Schematic.Voxel> voxels, int x, int y, int z, String state, Object entity)

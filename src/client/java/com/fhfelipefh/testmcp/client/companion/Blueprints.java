@@ -71,7 +71,7 @@ public record Blueprints(Path folder, Path schematics) {
                     "No blueprint " + wanted + " in " + folder));
             Path own = folder.resolve(name);
             try (InputStream input = Files.newInputStream(Files.exists(own) ? own : schematics.resolve(name))) {
-                return new Loaded(name, SchematicFiles.read(input, name));
+                return new Loaded(name, SchematicFiles.read(input, name, LegacyBlocks::state));
             }
         } catch (IOException exception) {
             throw new IllegalArgumentException(exception.getMessage());

@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.53.0] - 2026-12-31
+
+### Added
+- Blueprints can be read from `.schematic` (old MCEdit format) and `.mcstructure` (Bedrock).
+- Bedrock conversion covers common names and orientation states only.
+
 ## [0.52.0] - 2026-12-31
 
 ### Added

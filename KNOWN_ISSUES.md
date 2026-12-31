@@ -81,6 +81,6 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Animais e pinturas não são copiados (não dá para escolher a pintura nem criar o animal jogando).
 - [ ] Cópia de paredes de terra, pedra ou areia sem informar a área.
 - [ ] Outros blocos sem item (portais, fogo, neve em pó) não são copiados. Lava em sobrevivência precisa de um balde por bloco, no inventário ou em baú.
-- [ ] Formatos `.mcstructure` e `.schematic`.
+- [ ] `.mcstructure` (Bedrock) é convertido só nos nomes comuns e nas propriedades de orientação; conteúdo de baús e placas fica de fora, e não foi testado com arquivo exportado pelo Bedrock. `.schematic` antigo testado no jogo com um arquivo feito para o teste.
 - [ ] Fabricar no cortador de pedra, na ferraria e poções.
 - [ ] Guardar tudo em baú que ainda não tem o item.
