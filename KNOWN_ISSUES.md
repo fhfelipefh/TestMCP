@@ -86,7 +86,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Outros blocos sem item (portais, fogo, neve em pó) não são copiados. Lava em sobrevivência precisa de um balde por bloco, no inventário ou em baú.
 - [ ] `.mcstructure` (Bedrock) é convertido só nos nomes comuns e nas propriedades de orientação; conteúdo de baús e placas fica de fora, e não foi testado com arquivo exportado pelo Bedrock. `.schematic` antigo testado no jogo com um arquivo feito para o teste.
 - [x] Cortador de pedra, mesa de ferraria e poções (`ai_brew`, até 3 por vez). Acabamentos de armadura na ferraria não são feitos, e os ingredientes das poções vêm do inventário, de baús conhecidos ou de receitas.
-- [ ] Guardar tudo em baú que ainda não tem o item.
+- [x] Guardar em baú que ainda não tem o item (`ai_store` usa o baú conhecido mais próximo para itens empilháveis; tochas, flechas, baldes e afins ficam com ele).
 - [ ] Cercado (`ai_pen`): só de madeira, até 16x16, testado 5x5 em terreno plano e num degrau de 2 blocos (podem sobrar buracos sem preencher). Encostas grandes não testadas. Condução (`ai_herd`) testada até uns 35 blocos; um animal distante pode ficar para uma segunda chamada.
 - [x] Plantação testada no jogo (`crops.py`): todas as culturas do `ai_field`, replantio, enxada, baús de sementes, pão e papel. Abóbora cresceu e foi colhida com crescimento acelerado.
 - Instincts: crouching at a ledge does not stop a strong knockback, healing the owner needs a splash potion, and a failed idle chore is only retried after 5 minutes.

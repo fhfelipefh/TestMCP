@@ -35,7 +35,7 @@ final class IdleCare {
     private long toolAt;
     private long foodAt;
 
-    Task next(AiPlayer player, ChestMemory memory, PlaceStore places) {
+    Task next(AiPlayer player, ChestMemory memory, PlaceStore places, Instincts instincts) {
         clock++;
         boolean night = player.level().dimension() == Level.OVERWORLD && player.level().isDarkOutside();
         if (!night) {
@@ -46,11 +46,11 @@ final class IdleCare {
         }
         if (!night) {
             Task out = leave(player);
-            return out != null ? out : chore(player, memory, places);
+            return out != null ? out : chore(player, memory, places, instincts);
         }
-        if (done) {
-            light(player);
-            return chore(player, memory, places);
+        if (done || !instincts.on("night")) {
+            light(player, instincts);
+            return chore(player, memory, places, instincts);
         }
         done = true;
         if (bed(player)) {
@@ -95,27 +95,27 @@ final class IdleCare {
         return true;
     }
 
-    private Task chore(AiPlayer player, ChestMemory memory, PlaceStore places) {
-        if (clock >= storeAt && free(player) <= CROWDED) {
+    private Task chore(AiPlayer player, ChestMemory memory, PlaceStore places, Instincts instincts) {
+        if (instincts.on("store") && clock >= storeAt && free(player) <= CROWDED) {
             storeAt = clock + RETRY;
             return new StoreTask(memory);
         }
         ItemStack worn = worn(player);
-        if (clock >= toolAt && worn != null) {
+        if (instincts.on("tools") && clock >= toolAt && worn != null) {
             toolAt = clock + RETRY;
             return new MakeTask(Items.id(worn.getItem()), Items.count(player, worn.getItem()) + 1, memory, places)
                     .stayingNear();
         }
-        if (clock >= foodAt && player.getFoodData().getFoodLevel() < PECKISH && !fed(player)) {
+        if (instincts.on("food") && clock >= foodAt && player.getFoodData().getFoodLevel() < PECKISH && !fed(player)) {
             foodAt = clock + RETRY;
             return new MakeTask("minecraft:beef", 3, memory, places);
         }
         return null;
     }
 
-    private static void light(AiPlayer player) {
+    private static void light(AiPlayer player, Instincts instincts) {
         BlockPos feet = player.blockPosition();
-        if (player.onGround() && Items.count(player, Items.item("torch")) > 0
+        if (instincts.on("torches") && player.onGround() && Items.count(player, Items.item("torch")) > 0
                 && player.level().getBrightness(LightLayer.BLOCK, feet) == 0
                 && player.level().getBlockState(feet).isAir()) {
             Hands.useBlock(player, feet.below(), Direction.UP, false, Items.item("torch"));

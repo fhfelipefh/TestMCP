@@ -43,6 +43,8 @@
   "testmcp.routine.saved": "[TestMCP] Routine saved for \"%s\": %s steps, %s not recordable",
   "testmcp.routine.nothing": "[TestMCP] Nothing to save yet",
   "testmcp.routine.suggest": "[TestMCP] Did you mean \"%s\"? Type /ia yes or /ia no",
+  "testmcp.instinct.on": "[TestMCP] %s: on",
+  "testmcp.instinct.off": "[TestMCP] %s: off",
   "testmcp.instincts.on": "[TestMCP] Survival instincts on",
   "testmcp.instincts.off": "[TestMCP] Survival instincts off",
   "testmcp.memory.none": "[TestMCP] I have not seen %s in any chest",

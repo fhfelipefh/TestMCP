@@ -43,6 +43,8 @@
   "testmcp.routine.saved": "[TestMCP] Rotina salva para \"%s\": %s passos, %s não graváveis",
   "testmcp.routine.nothing": "[TestMCP] Ainda não há nada para salvar",
   "testmcp.routine.suggest": "[TestMCP] Você quis dizer \"%s\"? Digite /ia sim ou /ia nao",
+  "testmcp.instinct.on": "[TestMCP] %s: ligado",
+  "testmcp.instinct.off": "[TestMCP] %s: desligado",
   "testmcp.instincts.on": "[TestMCP] Instintos de sobrevivência ligados",
   "testmcp.instincts.off": "[TestMCP] Instintos de sobrevivência desligados",
   "testmcp.memory.none": "[TestMCP] Não vi %s em nenhum baú",

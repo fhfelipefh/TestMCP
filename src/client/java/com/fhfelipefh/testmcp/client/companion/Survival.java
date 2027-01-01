@@ -27,9 +27,11 @@ final class Survival {
     private int scoops;
     private boolean busy;
 
-    boolean active(AiPlayer player) {
-        boolean urgent = !player.gameMode.isCreative() && (drowning(player) || player.isInWall()
-                || frozen(player) || burning(player) && fireAnswer(player) || sick(player));
+    boolean active(AiPlayer player, Instincts instincts) {
+        boolean urgent = !player.gameMode.isCreative() && (instincts.on("air") && drowning(player)
+                || instincts.on("stuck") && (player.isInWall() || frozen(player))
+                || instincts.on("fire") && burning(player) && fireAnswer(player)
+                || instincts.on("poison") && sick(player));
         busy = urgent || poured != null || digging != null;
         if (!busy) {
             pool = null;

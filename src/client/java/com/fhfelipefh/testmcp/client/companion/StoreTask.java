@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.Comparator;
 import com.fhfelipefh.testmcp.craft.StorePlanner;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.trigger.ChestMemory;
@@ -20,6 +21,8 @@ public class StoreTask implements Task {
 
     private static final int CARRIED = 36;
     private static final double REACH = 4.5;
+    private static final Set<String> SUPPLIES = Set.of("minecraft:torch", "minecraft:arrow", "minecraft:bucket",
+            "minecraft:firework_rocket", "minecraft:ender_pearl", "minecraft:crafting_table", "minecraft:furnace");
 
     private record Delivery(String item, BlockPos chest) {
     }
@@ -51,7 +54,8 @@ public class StoreTask implements Task {
         }
         Delivery next = deliveries.peek();
         if (next == null) {
-            String left = kept.isEmpty() ? "" : ". No chest known for " + String.join(", ", kept);
+            kept.removeIf(item -> Items.count(player, Items.item(item)) == 0);
+            String left = kept.isEmpty() ? "" : ". No chest with room for " + String.join(", ", kept);
             return moved > 0 || kept.isEmpty() ? ToolResult.ok("Stored " + moved + " items" + left)
                     : ToolResult.fail("Stored nothing" + left);
         }
@@ -81,6 +85,10 @@ public class StoreTask implements Task {
         return null;
     }
 
+    private static boolean bulk(String item) {
+        return !SUPPLIES.contains(item) && new ItemStack(Items.item(item)).getMaxStackSize() > 1;
+    }
+
     private void plan(AiPlayer player) {
         Set<String> items = new LinkedHashSet<>();
         for (int slot = 0; slot < CARRIED; slot++) {
@@ -90,12 +98,19 @@ public class StoreTask implements Task {
             }
         }
         deliveries = new ArrayDeque<>();
-        Map<String, List<String>> targets = StorePlanner.chestsFor(items, Chests.known(player, memory));
+        var known = Chests.known(player, memory);
+        List<BlockPos> nearest = known.keySet().stream().map(Chests::position)
+                .sorted(Comparator.comparingDouble(pos -> pos.distSqr(player.blockPosition()))).toList();
+        Map<String, List<String>> targets = StorePlanner.chestsFor(items, known);
         targets.forEach((item, chests) -> {
-            if (chests.isEmpty()) {
-                kept.add(item);
+            if (!chests.isEmpty()) {
+                new ArrayList<>(chests).forEach(chest -> deliveries.add(new Delivery(item, Chests.position(chest))));
+                return;
             }
-            new ArrayList<>(chests).forEach(chest -> deliveries.add(new Delivery(item, Chests.position(chest))));
+            kept.add(item);
+            if (bulk(item)) {
+                nearest.forEach(chest -> deliveries.add(new Delivery(item, chest)));
+            }
         });
     }
 }

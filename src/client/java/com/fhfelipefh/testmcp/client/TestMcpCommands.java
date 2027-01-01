@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client;
 
+import com.fhfelipefh.testmcp.client.companion.Instincts;
 import com.fhfelipefh.testmcp.trigger.Schedule;
 import net.minecraft.server.level.ServerPlayer;
 import com.fhfelipefh.testmcp.client.companion.Companion;
@@ -96,7 +97,17 @@ final class TestMcpCommands {
                         }))
                         .then(literal("instincts")
                                 .then(literal("on").executes(context -> instincts(runtime, context.getSource(), true)))
-                                .then(literal("off").executes(context -> instincts(runtime, context.getSource(), false))))
+                                .then(literal("off").executes(context -> instincts(runtime, context.getSource(), false)))
+                                .then(literal("list").executes(context -> listInstincts(runtime, context.getSource())))
+                                .then(argument("instinct", StringArgumentType.word())
+                                        .suggests((context, builder) -> {
+                                            Instincts.NAMES.forEach(builder::suggest);
+                                            return builder.buildFuture();
+                                        })
+                                        .then(literal("on").executes(context -> choose(runtime, context.getSource(),
+                                                StringArgumentType.getString(context, "instinct"), true)))
+                                        .then(literal("off").executes(context -> choose(runtime, context.getSource(),
+                                                StringArgumentType.getString(context, "instinct"), false)))))
                         .then(literal("place").then(argument("name", StringArgumentType.greedyString())
                                 .executes(context -> {
                                     String name = StringArgumentType.getString(context, "name");
@@ -191,6 +202,25 @@ final class TestMcpCommands {
                                     }
                                     return 1;
                                 }))))));
+    }
+
+    private static int choose(TestMcpRuntime runtime, FabricClientCommandSource source, String name,
+                              boolean enabled) {
+        try {
+            runtime.companion().triggers().instincts().choose(name, enabled);
+            source.sendFeedback(Component.translatable(enabled ? "testmcp.instinct.on" : "testmcp.instinct.off",
+                    name));
+        } catch (IOException exception) {
+            source.sendError(Component.literal(exception.getMessage()));
+        }
+        return 1;
+    }
+
+    private static int listInstincts(TestMcpRuntime runtime, FabricClientCommandSource source) {
+        Set<String> off = runtime.companion().triggers().instincts().disabled();
+        Instincts.NAMES.forEach(name -> source.sendFeedback(Component.translatable(
+                off.contains(name) ? "testmcp.instinct.off" : "testmcp.instinct.on", name)));
+        return 1;
     }
 
     private static int instincts(TestMcpRuntime runtime, FabricClientCommandSource source, boolean enabled) {

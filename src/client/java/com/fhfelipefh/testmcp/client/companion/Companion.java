@@ -221,7 +221,7 @@ public class Companion {
         boolean permitted = !control.paused() && !control.readOnly() && control.granted(Consent.COMPANION);
         boolean escaping = permitted && !player.isPassenger() && lava.active(player);
         boolean surviving = permitted && !escaping && !player.isPassenger() && triggers.instincts().enabled()
-                && survival.active(player);
+                && survival.active(player, triggers.instincts());
         if (!permitted) {
             if (task != null || !triggers.active().isEmpty()) {
                 cancel("Stopped by the player");
@@ -256,12 +256,12 @@ public class Companion {
                 || !triggers.instincts().enabled()) {
             care.busy();
         } else {
-            Task rest = care.next(player, triggers.memory(), triggers.places());
+            Task rest = care.next(player, triggers.memory(), triggers.places(), triggers.instincts());
             if (rest != null) {
                 start(rest);
             }
         }
-        care.brace(player, permitted && triggers.instincts().enabled() && (task == null || task instanceof HuntTask));
+        care.brace(player, permitted && triggers.instincts().on("ledge") && (task == null || task instanceof HuntTask));
         if (player.isChangingDimension()) {
             player.hasChangedDimension();
         }

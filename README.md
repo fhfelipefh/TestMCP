@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.76.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.76.0/testmcp-0.76.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.77.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.77.0/testmcp-0.77.0.jar)
 [![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -68,7 +68,7 @@ Rotinas e reflexos ("se aparecer um zumbi, mate e me traga a carne") rodam dentr
 
 ## Instintos
 
-Ele age sozinho, sem você pedir. `/testmcp instincts off` desliga.
+Ele age sozinho, sem você pedir. `/testmcp instincts off` desliga todos; `/testmcp instincts <nome> off` desliga um só, e `/testmcp instincts list` mostra os nomes.
 
 | Quando | O que faz |
 | --- | --- |

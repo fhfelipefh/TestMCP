@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.77.0] - 2027-01-01
+
+### Added
+- `/testmcp instincts <name> on|off` and `/testmcp instincts list`.
+### Changed
+- `ai_store` puts stackable items with no known chest into the nearest known chest with room.
+
 ## [0.76.0] - 2027-01-01
 
 ### Fixed

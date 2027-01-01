@@ -42,6 +42,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `evolution.py` | Horse taming and saddling, replanting after felling, and the night instinct |
 | `instincts.py` | On fire (bucket, water, potion), drowning, stuck in a block and poisoned |
 | `care.py` | Ledges, protecting and healing the owner, overflow, worn tools, food, crowds, snow and torches |
+| `options.py` | Storing in a chest that lacks the item, and a single instinct turned off |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |

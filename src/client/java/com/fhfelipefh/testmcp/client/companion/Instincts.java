@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.TreeSet;
+import java.util.Set;
+import java.io.UncheckedIOException;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.entity.monster.Enemy;
@@ -23,6 +26,7 @@ import java.util.List;
 
 public class Instincts {
 
+    private static final int PREFIX = "instinct_".length();
     private static final int HUNGRY = 15;
     private static final int HURT = 10;
     private static final int DANGER = 6;
@@ -37,10 +41,42 @@ public class Instincts {
     private static final int MOB = 4;
     private static final String GOLDEN_APPLE = "minecraft:golden_apple";
 
+    public static final List<String> NAMES = List.of("flee", "creeper", "protect", "heal_owner", "outnumbered",
+            "defend", "heal", "eat", "gear", "fire", "air", "stuck", "poison", "night", "ledge", "store", "tools",
+            "food", "torches");
+
     private final Path offSwitch;
+    private final Path choices;
+    private final Set<String> disabled = new TreeSet<>();
 
     public Instincts(Path offSwitch) {
         this.offSwitch = offSwitch;
+        this.choices = offSwitch.resolveSibling("instincts.disabled");
+        try {
+            if (Files.exists(choices)) {
+                disabled.addAll(Files.readAllLines(choices));
+            }
+        } catch (IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
+    }
+
+    boolean on(String name) {
+        return enabled() && !disabled.contains(name);
+    }
+
+    public Set<String> disabled() {
+        return Set.copyOf(disabled);
+    }
+
+    public void choose(String name, boolean enabled) throws IOException {
+        if (!NAMES.contains(name)) {
+            throw new IOException("Unknown instinct: " + name);
+        }
+        if (enabled ? disabled.remove(name) : disabled.add(name)) {
+            Files.createDirectories(choices.getParent());
+            Files.write(choices, disabled);
+        }
     }
 
     public boolean enabled() {
@@ -94,6 +130,7 @@ public class Instincts {
         if (player.getFoodData().getFoodLevel() < HUNGRY && hasFood(player)) {
             reflexes.add(reflex("instinct_eat", always(), "eat", "", 40));
         }
+        reflexes.removeIf(trigger -> disabled.contains(trigger.name().substring(PREFIX)));
         return reflexes;
     }
 
@@ -105,7 +142,7 @@ public class Instincts {
     }
 
     void dress(AiPlayer player) {
-        if (!enabled()) {
+        if (!on("gear")) {
             return;
         }
         Inventory inventory = player.getInventory();
