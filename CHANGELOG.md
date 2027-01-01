@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.73.0] - 2027-01-01
+
+### Added
+- `ai_tame` tames and saddles horses, donkeys and mules.
+- Felled trees are replanted.
+- An idle companion sleeps or builds a shelter at night.
+
 ## [0.72.0] - 2026-12-31
 
 ### Added

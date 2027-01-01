@@ -45,7 +45,7 @@ An AI companion for **Minecraft 26.3** (Fabric, Java 25). Ask in English, Portug
 - Fights hostile mobs, guards your base and travels by foot, mount or elytra.
 - Learns routines by watching you and runs them in game without spending AI tokens.
 
-In survival it only uses what it carries or finds.
+When idle at night it sleeps or builds a shelter, and it replants the trees it fells. In survival it only uses what it carries or finds.
 
 ## Security and privacy
 

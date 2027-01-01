@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.72.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.72.0/testmcp-0.72.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.73.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.73.0/testmcp-0.73.0.jar)
 [![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -20,7 +20,7 @@ Um companheiro de IA para o **Minecraft 26.3** (Fabric, Java 25). Você pede em 
 </table>
 
 <details>
-<summary><b>Ver mais 28 demonstrações</b></summary>
+<summary><b>Ver mais 30 demonstrações</b></summary>
 
 <table>
 <tr><td align="center"><img src="docs/gifs/walk.gif" width="260" alt="Andar"><br>Andar</td><td align="center"><img src="docs/gifs/follow.gif" width="260" alt="Seguir"><br>Seguir</td><td align="center"><img src="docs/gifs/collect.gif" width="260" alt="Coletar"><br>Coletar</td></tr>
@@ -33,6 +33,7 @@ Um companheiro de IA para o **Minecraft 26.3** (Fabric, Java 25). Você pede em 
 <tr><td align="center"><img src="docs/gifs/shelter.gif" width="260" alt="Abrigo"><br>Abrigo</td><td align="center"><img src="docs/gifs/shield.gif" width="260" alt="Escudo"><br>Escudo</td><td align="center"><img src="docs/gifs/bucket.gif" width="260" alt="Balde"><br>Balde</td></tr>
 <tr><td align="center"><img src="docs/gifs/end.gif" width="260" alt="Portal do End"><br>Portal do End</td><td align="center"></td><td align="center"></td></tr>
 <tr><td align="center"><img src="docs/gifs/shear.gif" width="260" alt="Tosquiar"><br>Tosquiar</td><td align="center"><img src="docs/gifs/milk.gif" width="260" alt="Ordenhar"><br>Ordenhar</td><td align="center"><img src="docs/gifs/tame.gif" width="260" alt="Domesticar"><br>Domesticar</td></tr>
+<tr><td align="center"><img src="docs/gifs/horse.gif" width="260" alt="Domar cavalo"><br>Domar cavalo</td><td align="center"><img src="docs/gifs/night.gif" width="260" alt="Noite"><br>Noite</td><td></td></tr>
 </table>
 
 </details>
@@ -63,7 +64,7 @@ Outros clientes usam MCP Streamable HTTP na mesma URL e com o mesmo cabeçalho. 
 | `/ia aprender <nome>` ... `/ia pronto` | Aprende vendo você e repete sem gastar tokens |
 | `/ia todo amanhecer colha a fazenda` | Roda a rotina no horário |
 
-Rotinas e reflexos ("se aparecer um zumbi, mate e me traga a carne") rodam dentro do jogo, sem consultar o agente. `/ia salvar` transforma o último pedido em rotina, `/testmcp panel` as gerencia, `/testmcp tokens` mostra o consumo e `/testmcp export` as compartilha. Em sobrevivência ele usa só o que tem ou encontra.
+Rotinas e reflexos ("se aparecer um zumbi, mate e me traga a carne") rodam dentro do jogo, sem consultar o agente. `/ia salvar` transforma o último pedido em rotina, `/testmcp panel` as gerencia, `/testmcp tokens` mostra o consumo e `/testmcp export` as compartilha. Parado à noite, ele dorme ou levanta um abrigo sozinho, e replanta as árvores que derruba. Em sobrevivência ele usa só o que tem ou encontra.
 
 ## Segurança
 

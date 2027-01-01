@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import java.util.ArrayDeque;
@@ -43,6 +44,9 @@ public class FellTask implements Task {
     private BreakTask breaking;
     private Walker walker;
     private Pickup pickup;
+    private Task replant;
+    private String wood;
+    private int replanted;
     private double jumpFrom = Double.NaN;
     private int before = -1;
     private int stalled;
@@ -64,6 +68,9 @@ public class FellTask implements Task {
         breaking = null;
         walker = null;
         jumpFrom = Double.NaN;
+        if (replant != null) {
+            replant.resume();
+        }
     }
 
     @Override
@@ -85,11 +92,20 @@ public class FellTask implements Task {
             }
             return null;
         }
+        if (replant != null) {
+            ToolResult planted = replant.tick(player);
+            if (planted != null) {
+                replant = null;
+                base = null;
+                trees++;
+                replanted += planted.error() ? 0 : 1;
+            }
+            return null;
+        }
         if (pickup != null) {
             if (pickup.tick(player)) {
                 pickup = null;
-                base = null;
-                trees++;
+                replant = new ReplantTask(base, wood);
             }
             return null;
         }
@@ -214,7 +230,7 @@ public class FellTask implements Task {
     private ToolResult deliver(AiPlayer player) {
         int got = gained(player, false);
         if (!deliver) {
-            return ToolResult.ok("Felled " + trees + " whole trees and got " + got + " logs");
+            return ToolResult.ok("Felled " + trees + " whole trees and got " + got + " logs, replanted " + replanted);
         }
         ServerPlayer owner = Companion.owner(player.level().getServer());
         if (owner == null || owner.level() != player.level()) {
@@ -271,6 +287,7 @@ public class FellTask implements Task {
                 continue;
             }
             base = tree.getFirst();
+            wood = BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(base).getBlock()).toString();
             logs.clear();
             logs.addAll(tree);
             stalled = 0;

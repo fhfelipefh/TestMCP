@@ -189,6 +189,10 @@ public class TriggerEngine {
         announce(player, "testmcp.trigger.fired", name);
     }
 
+    ChestMemory memory() {
+        return memory;
+    }
+
     public Instincts instincts() {
         return instincts;
     }

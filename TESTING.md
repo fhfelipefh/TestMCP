@@ -39,6 +39,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `theend.py` | `ai_end` at a portal room and, in a world with structures (turned on by hand in ScratchWorlds), from far away following eyes |
 | `gifs.py` | Records one GIF of each companion feature into docs/gifs |
 | `animals.py` | `ai_shear`, `ai_milk` and `ai_tame` |
+| `evolution.py` | Horse taming and saddling, replanting after felling, and the night instinct |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |

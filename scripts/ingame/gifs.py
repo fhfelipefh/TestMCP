@@ -319,10 +319,22 @@ def tame(x):
     animals('tame', x, 'wolf', 1, ['bone 32'], animal='wolf')
 
 
+def horse(x):
+    stage(x, ['saddle'], back=10, up=6, side=2, focus=3)
+    summon('horse', x + 5, 0)
+    record('horse', 60, call('ai_tame', animal='horse'))
+
+
+def night(x):
+    stage(x, ['cobblestone 40'], back=8, up=5)
+    cmd('time set midnight')
+    record('night', 20, lambda: time.sleep(20), False)
+
+
 SCENES = [walk, fell, mine, build, craft, gear, store, field, farm, pen, breed, fish, level, light, sleep, shelter,
           bow, sword, brew, enchant, repair, trade, ride, portal, bucket, endportal,
           collect, follow, fly, banner,
-          shear, milk, tame]
+          shear, milk, tame, horse, night]
 
 setup()
 cmd('gamemode spectator @s')

@@ -40,6 +40,7 @@ public class Companion {
 
     public static final String NAME = "IA_TestMCP";
 
+    private final NightWatch night = new NightWatch();
     private final ControlState control;
     private AiPlayer player;
     private static final double HOLD = 0.2;
@@ -245,6 +246,15 @@ public class Companion {
         }
         if (task == null && triggers.active().isEmpty() && !player.isPassenger() && triggers.instincts().enabled()) {
             player.setJumping(player.isEyeInFluid(FluidTags.WATER));
+        }
+        if (!permitted || task != null || !triggers.active().isEmpty() || player.isPassenger()
+                || !triggers.instincts().enabled()) {
+            night.busy();
+        } else {
+            Task rest = night.next(player, triggers.memory(), triggers.places());
+            if (rest != null) {
+                start(rest);
+            }
         }
         if (player.isChangingDimension()) {
             player.hasChangedDimension();

@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import net.minecraft.world.InteractionHand;
@@ -23,6 +26,7 @@ public class AnimalTask implements Task {
     private static final int PICKUP_TICKS = 60;
     private static final double LURE = 9;
     private static final int LURE_TICKS = 1200;
+    private static final int HORSE_TICKS = 2400;
 
     public enum Job {
         SHEAR("shears", List.of("minecraft:sheep"), List.of("minecraft:shears")),
@@ -30,7 +34,8 @@ public class AnimalTask implements Task {
         WOLF("tamed", List.of("minecraft:wolf"), List.of("minecraft:bone")),
         CAT("tamed", List.of("minecraft:cat"), List.of("minecraft:cod", "minecraft:salmon")),
         PARROT("tamed", List.of("minecraft:parrot"), List.of("minecraft:wheat_seeds", "minecraft:melon_seeds",
-                "minecraft:pumpkin_seeds", "minecraft:beetroot_seeds"));
+                "minecraft:pumpkin_seeds", "minecraft:beetroot_seeds")),
+        HORSE("tamed", List.of("minecraft:horse", "minecraft:donkey", "minecraft:mule"), List.of("minecraft:saddle"));
 
         private final String done;
         private final List<String> animals;
@@ -76,6 +81,9 @@ public class AnimalTask implements Task {
         if (drops != null) {
             return collect(player);
         }
+        if (job == Job.HORSE && target != null && player.getVehicle() == target) {
+            return ride(player);
+        }
         if (finished >= wanted) {
             return ToolResult.ok(finished + " " + job.done);
         }
@@ -88,7 +96,7 @@ public class AnimalTask implements Task {
                         : ToolResult.fail("No " + String.join(" or ", job.animals) + " ready nearby");
             }
         }
-        if (!target.isAlive() || ticks++ > (job == Job.CAT ? LURE_TICKS : GIVE_UP)) {
+        if (!target.isAlive() || ticks++ > (job == Job.CAT ? LURE_TICKS : job == Job.HORSE ? HORSE_TICKS : GIVE_UP)) {
             forget();
             return null;
         }
@@ -115,6 +123,9 @@ public class AnimalTask implements Task {
         if (ticks % BETWEEN != 0) {
             return null;
         }
+        if (job == Job.HORSE) {
+            return horse(player);
+        }
         if (!Items.hold(player, stack -> job.items.contains(Items.id(stack.getItem())))) {
             return ToolResult.fail("You need " + String.join(" or ", job.items) + ", " + finished + " " + job.done);
         }
@@ -134,6 +145,42 @@ public class AnimalTask implements Task {
             forget();
         }
         return null;
+    }
+
+    private ToolResult ride(AiPlayer player) {
+        if (ticks++ > HORSE_TICKS) {
+            player.stopRiding();
+            forget();
+        } else if (((AbstractHorse) target).isTamed()) {
+            player.stopRiding();
+        }
+        return null;
+    }
+
+    private ToolResult horse(AiPlayer player) {
+        AbstractHorse horse = (AbstractHorse) target;
+        if (!horse.isTamed()) {
+            if (!Items.hold(player, ItemStack::isEmpty)) {
+                return ToolResult.fail("Free one hotbar slot so I can mount with an empty hand");
+            }
+            interact(player);
+            return null;
+        }
+        boolean saddled = !horse.getItemBySlot(EquipmentSlot.SADDLE).isEmpty();
+        if (!saddled && Items.hold(player, stack -> job.items.contains(Items.id(stack.getItem())))) {
+            interact(player);
+            saddled = !horse.getItemBySlot(EquipmentSlot.SADDLE).isEmpty();
+        }
+        finished++;
+        forget();
+        return ToolResult.ok("Tamed " + (saddled ? "and saddled, ride it with ai_use on it and ai_drive"
+                : "but no saddle to put on, craft or find one"));
+    }
+
+    private void interact(AiPlayer player) {
+        player.interactOn(target, InteractionHand.MAIN_HAND,
+                target.getBoundingBox().getCenter().subtract(target.position()));
+        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
     }
 
     private ToolResult collect(AiPlayer player) {
@@ -167,6 +214,10 @@ public class AnimalTask implements Task {
         }
         if (job == Job.SHEAR) {
             return animal instanceof Shearable sheared && sheared.readyForShearing();
+        }
+        if (job == Job.HORSE) {
+            return animal instanceof AbstractHorse horse
+                    && (!horse.isTamed() || horse.getItemBySlot(EquipmentSlot.SADDLE).isEmpty());
         }
         return !job.tames() || animal instanceof TamableAnimal pet && !pet.isTame();
     }

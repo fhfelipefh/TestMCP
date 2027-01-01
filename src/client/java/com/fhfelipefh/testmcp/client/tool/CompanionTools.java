@@ -242,8 +242,8 @@ public final class CompanionTools {
         task(runtime, "ai_milk", "Milk nearby cows, mooshrooms or goats into the empty buckets you carry",
                 ToolSpec.schema("count:integer"), arguments -> new AnimalTask(AnimalTask.Job.MILK,
                         Math.clamp(Tools.integer(arguments, "count", 1), 1, 16)));
-        task(runtime, "ai_tame", "Tame a nearby wolf with bones, cat with raw cod or salmon, or parrot with seeds. "
-                + "animal is wolf, cat or parrot", ToolSpec.schema("animal!:string"), arguments -> new AnimalTask(
+        task(runtime, "ai_tame", "Tame a nearby wolf with bones, cat with raw cod or salmon, or parrot with seeds, or a horse, donkey or mule, saddled "
+                + "if you carry a saddle. animal is wolf, cat, parrot or horse", ToolSpec.schema("animal!:string"), arguments -> new AnimalTask(
                         AnimalTask.Job.valueOf(Tools.text(arguments, "animal").replace("minecraft:", "")
                                 .toUpperCase(Locale.ROOT)), 1));
         task(runtime, "ai_fish", "Fish with a fishing rod in nearby water until count catches",
