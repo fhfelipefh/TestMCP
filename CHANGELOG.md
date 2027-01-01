@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.84.0] - 2027-01-01
+
+### Added
+- `ai_stairs` digs a staircase to the nearest mineshaft or to given coordinates, or a spiral staircase down to bedrock.
+- `ai_totem` can start a raid at a village with a carried ominous bottle.
+
 ## [0.83.0] - 2027-01-01
 
 ### Fixed

@@ -82,7 +82,7 @@ public class TotemTask implements Task {
             walker = null;
         }
         origin = origin == null ? Walker.cell(player) : origin;
-        if (!returning && !fleeing && !Instincts.perched(player) && !player.gameMode.isCreative() && player.getHealth() < GIVE_UP_HEALTH) {
+        if (!returning && !fleeing && !(task instanceof RaidTask) && !Instincts.perched(player) && !player.gameMode.isCreative() && player.getHealth() < GIVE_UP_HEALTH) {
             fleeing = true;
             task = null;
             walker = null;
@@ -136,11 +136,15 @@ public class TotemTask implements Task {
             task = close ? new HarvestTask(EVOKER, TOTEM, 1) : new SearchTask(EVOKER, SEARCH, places);
             return null;
         }
+        if (Items.count(player, Items.item(RaidTask.BOTTLE)) > 0) {
+            task = new RaidTask(places);
+            return null;
+        }
         if (mansion == null) {
             mansion = mapped(player);
             if (mansion == null) {
-                return ToolResult.fail("No evoker in sight and no woodland explorer map. Give me the map a "
-                        + "cartographer villager sells, or lead me to a mansion or a raid");
+                return ToolResult.fail("No evoker in sight, no ominous bottle and no woodland explorer map. "
+                        + "Give me a bottle to start a raid at a village, or the map a cartographer villager sells");
             }
         }
         double left = Math.hypot(mansion.x() - player.getX(), mansion.z() - player.getZ());

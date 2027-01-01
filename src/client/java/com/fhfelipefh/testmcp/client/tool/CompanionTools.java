@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.StairTask;
 import com.fhfelipefh.testmcp.client.companion.TotemTask;
 import com.fhfelipefh.testmcp.client.companion.AnimalTask;
 import com.fhfelipefh.testmcp.client.companion.EndTask;
@@ -206,8 +207,14 @@ public final class CompanionTools {
                 arguments -> SearchTask.any("village", List.of("minecraft:bell"),
                         Math.clamp(Tools.integer(arguments, "radius", 768), 80, 1024),
                         runtime.companion().triggers().places()));
-        task(runtime, "ai_totem", "Get a totem of undying and bring it to the owner: hunt an evoker in sight, or "
-                + "travel to the mansion marked on a carried woodland explorer map", ToolSpec.schema(),
+        task(runtime, "ai_stairs", "Dig a walkable staircase from where the owner is: to=\"mine\" goes to the nearest "
+                + "mineshaft, to=\"bedrock\" goes down to bedrock, or give x y z. spiral=true digs a square spiral "
+                + "down to bedrock. Needs a pickaxe; blocks cover holes and torches light the way",
+                ToolSpec.schema("to:string", "x:integer", "y:integer", "z:integer", "spiral:boolean"),
+                arguments -> stairs(arguments));
+        task(runtime, "ai_totem", "Get a totem of undying and bring it to the owner: hunt an evoker in sight, start "
+                + "a raid at a village with a carried ominous bottle, or travel to the mansion on a carried "
+                + "woodland explorer map", ToolSpec.schema(),
                 arguments -> new TotemTask(runtime.companion().triggers().places()));
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
@@ -353,6 +360,16 @@ public final class CompanionTools {
 
     private static String pen(JsonObject arguments) {
         return arguments.has("name") ? Tools.text(arguments, "name") : "cercado";
+    }
+
+    private static Task stairs(JsonObject arguments) {
+        boolean spiral = Tools.flag(arguments, "spiral");
+        BlockPos point = arguments.has("x") && arguments.has("y") && arguments.has("z")
+                ? new BlockPos(Tools.integer(arguments, "x", 0), Tools.integer(arguments, "y", 0),
+                        Tools.integer(arguments, "z", 0))
+                : null;
+        String to = arguments.has("to") ? Tools.text(arguments, "to") : "bedrock";
+        return new StairTask(to, spiral ? null : point, spiral);
     }
 
     private static void task(TestMcpRuntime runtime, String name, String description, JsonObject schema,
