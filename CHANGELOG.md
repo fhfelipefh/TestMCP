@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.82.0] - 2027-01-01
+
+### Added
+- When there is no path the companion can climb by placing blocks under its feet and bridge gaps on its level.
+### Fixed
+- It no longer throws the totem through a floor: it needs to see you before delivering.
+
 ## [0.81.0] - 2027-01-01
 
 ### Added

@@ -171,7 +171,7 @@ final class Perch {
                 || Items.id(entity).equals("minecraft:evoker"))).toList();
     }
 
-    private static Item material(AiPlayer player) {
+    static Item material(AiPlayer player) {
         return ShelterTask.MATERIALS.stream().map(Items::item).filter(item -> Items.count(player, item) > 0)
                 .findFirst().orElse(null);
     }

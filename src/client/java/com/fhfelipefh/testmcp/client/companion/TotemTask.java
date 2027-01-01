@@ -99,6 +99,9 @@ public class TotemTask implements Task {
             rest(player);
             return null;
         }
+        if (returning && task instanceof EscapeTask && beside(player)) {
+            task = null;
+        }
         if (task != null) {
             ToolResult result = idling(player) ? ToolResult.fail("No way to the evoker") : task.tick(player);
             if (result == null) {
@@ -216,6 +219,15 @@ public class TotemTask implements Task {
         return still++ > STILL_TICKS;
     }
 
+    private static boolean beside(AiPlayer player) {
+        ServerPlayer owner = Companion.owner(player.level().getServer());
+        return owner != null && owner.level() == player.level() && facing(player, owner);
+    }
+
+    private static boolean facing(AiPlayer player, ServerPlayer owner) {
+        return player.distanceTo(owner) <= 3 && player.hasLineOfSight(owner);
+    }
+
     private ToolResult escape(AiPlayer player, Cell home) {
         if (escapes++ >= ESCAPES) {
             return ToolResult.fail("I cannot reach you. " + holding(player));
@@ -267,11 +279,11 @@ public class TotemTask implements Task {
             ToolResult stuck = travel(player, home, left);
             return stuck == null ? null : escape(player, home);
         }
-        if (player.distanceTo(owner) > 3) {
+        if (!facing(player, owner)) {
             if (bringing == null || ticks++ % 20 == 0) {
-                bringing = new Walker(cell -> cell.distance(home) <= 2, home);
+                bringing = new Walker(cell -> cell.distance(home) <= 2 && Math.abs(cell.y() - home.y()) <= 1, home);
             }
-            if (bringing.tick(player) != Walker.State.FAILED) {
+            if (bringing.tick(player) == Walker.State.MOVING) {
                 return null;
             }
             return escape(player, home);

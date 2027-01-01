@@ -4,7 +4,11 @@ import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +29,7 @@ public class EscapeTask implements Task {
     private BlockPos into;
     private int steps;
     private int ticks;
+    private double jumpFrom = Double.NaN;
 
     public EscapeTask(Cell goal) {
         this.goal = goal;
@@ -40,6 +45,7 @@ public class EscapeTask implements Task {
         walker = null;
         digging = null;
         into = null;
+        jumpFrom = Double.NaN;
     }
 
     @Override
@@ -50,6 +56,10 @@ public class EscapeTask implements Task {
                 digging = null;
                 into = result.error() ? null : into;
             }
+            return null;
+        }
+        if (!Double.isNaN(jumpFrom)) {
+            rise(player);
             return null;
         }
         if (into != null) {
@@ -78,7 +88,7 @@ public class EscapeTask implements Task {
     private Walker onwards(AiPlayer player) {
         double left = Math.hypot(goal.x() - player.getX(), goal.z() - player.getZ());
         if (left <= STRIDE) {
-            return new Walker(cell -> cell.distance(goal) <= CLOSE, goal);
+            return new Walker(cell -> cell.distance(goal) <= CLOSE && Math.abs(cell.y() - goal.y()) <= 1, goal);
         }
         double share = STRIDE / left;
         int x = (int) Math.round(player.getX() + (goal.x() - player.getX()) * share);
@@ -93,6 +103,10 @@ public class EscapeTask implements Task {
             digging = new BreakTask(feet.below());
             return null;
         }
+        if (goal.y() > feet.getY() + 1 && Perch.material(player) != null) {
+            climb(player, feet);
+            return null;
+        }
         int dx = goal.x() - feet.getX();
         int dz = goal.z() - feet.getZ();
         Direction east = dx >= 0 ? Direction.EAST : Direction.WEST;
@@ -101,6 +115,9 @@ public class EscapeTask implements Task {
         Direction second = first == east ? south : east;
         for (Direction side : List.of(first, second, second.getOpposite(), first.getOpposite())) {
             BlockPos next = feet.relative(side);
+            if (goal.y() >= feet.getY() - 1 && !solid(player, next.below())) {
+                place(player, next.below(), feet.below(), side);
+            }
             if (!solid(player, next) && !solid(player, next.above())
                     && !solid(player, next.below()) && !landing(player, next.below())) {
                 continue;
@@ -117,6 +134,48 @@ public class EscapeTask implements Task {
             return null;
         }
         return ToolResult.fail("Every side drops too far from " + feet.toShortString());
+    }
+
+    private void climb(AiPlayer player, BlockPos feet) {
+        BlockPos ceiling = feet.above(2);
+        if (solid(player, ceiling)) {
+            digging = new BreakTask(ceiling);
+            return;
+        }
+        Walker.halt(player);
+        player.setPos(feet.getX() + 0.5, player.getY(), feet.getZ() + 0.5);
+        jumpFrom = Math.floor(player.getY() + 0.2);
+        player.setJumping(true);
+    }
+
+    private void rise(AiPlayer player) {
+        player.zza = 0.0F;
+        if (player.getY() <= jumpFrom + 1.05) {
+            player.setJumping(player.onGround());
+            if (ticks++ > STEP_TICKS) {
+                jumpFrom = Double.NaN;
+                ticks = 0;
+            }
+            return;
+        }
+        player.setJumping(false);
+        BlockPos spot = BlockPos.containing(player.getX(), jumpFrom, player.getZ());
+        place(player, spot, spot.below(), Direction.UP);
+        jumpFrom = Double.NaN;
+        ticks = 0;
+    }
+
+    private static void place(AiPlayer player, BlockPos spot, BlockPos support, Direction face) {
+        Item material = Perch.material(player);
+        if (material == null || !solid(player, support)
+                || !Items.hold(player, stack -> stack.getItem() == material)) {
+            return;
+        }
+        Vec3 point = Vec3.atCenterOf(support).add(face.getStepX() * 0.5, face.getStepY() * 0.5,
+                face.getStepZ() * 0.5);
+        Actions.face(player, point);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(point, face, support, false));
     }
 
     private ToolResult step(AiPlayer player) {
