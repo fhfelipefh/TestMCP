@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.77.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.77.0/testmcp-0.77.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.78.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.78.0/testmcp-0.78.0.jar)
 [![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -130,7 +130,7 @@ Cenários próprios vão em `config/testmcp/scenarios/*.json`:
 | Companheiro: básico | `ai_spawn` `ai_despawn` `ai_status` `ai_look_around` `ai_goto` `ai_follow` `ai_stop` `ai_use` `ai_menu` `ai_sign` `ai_leave` `wait_for_request` `reply_request` |
 | Companheiro: recursos | `ai_search` `ai_collect` `ai_break` `ai_fell` `ai_mine` `ai_make` `ai_craft` `ai_brew` `ai_enchant` `ai_repair` `ai_gear` `ai_container` `ai_store` `ai_give` `ai_sell` `ai_buy` `ai_fill_bucket` `ai_memory_find` |
 | Fazenda e base | `ai_farm` `ai_field` `ai_breed` `ai_fish` `ai_shear` `ai_milk` `ai_tame` `ai_pen` `ai_herd` `ai_level` `ai_light` `ai_sleep` `ai_shelter` `ai_guard` `ai_attack` `ai_build` |
-| Viagem | `ai_drive` `ai_fly` `ai_portal` `ai_portal_build` `ai_fortress` `ai_end` `ai_place_set` `ai_place_list` |
+| Viagem | `ai_drive` `ai_fly` `ai_portal` `ai_portal_build` `ai_fortress` `ai_village` `ai_totem` `ai_end` `ai_place_set` `ai_place_list` |
 | Construções | `ai_blueprint_list` `ai_blueprint_info` `ai_blueprint_build` `ai_blueprint_resume` `ai_blueprint_check` `ai_blueprint_export` `ai_blueprint_capture` `ai_blueprint_save` `ai_house_list` `ai_house_rename` `ai_house_delete` `get_reference_image` `ai_banner_design` |
 | Rotinas | `ai_trigger_set` `ai_trigger_list` `ai_trigger_run` `ai_trigger_remove` `ai_trigger_export` `ai_trigger_import` `ai_book` `ai_command_block` |
 | Mods e testes | `list_mods` `learn_mod` `search_items` `item_info` `list_scenarios` `run_scenario` `get_scenario_status` `generate_recipe_tests` `compare_runs` `fuzz` `scan_localization` |

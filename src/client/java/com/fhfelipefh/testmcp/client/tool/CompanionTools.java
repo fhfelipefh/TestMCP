@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.TotemTask;
 import com.fhfelipefh.testmcp.client.companion.AnimalTask;
 import com.fhfelipefh.testmcp.client.companion.EndTask;
 import java.util.List;
@@ -200,6 +201,14 @@ public final class CompanionTools {
         task(runtime, "ai_end", "Go to the End: follow eyes of ender to the stronghold, fill the portal frames and jump "
                 + "in. Carry at least 16 eyes of ender, a pickaxe and blocks to close water on the way down",
                 ToolSpec.schema(), arguments -> new EndTask(runtime.companion().triggers().places()));
+        task(runtime, "ai_village", "Find the nearest village by looking for its bell, go there and report the "
+                + "coordinates. radius is up to 1024 blocks", ToolSpec.schema("radius:integer"),
+                arguments -> SearchTask.any("village", List.of("minecraft:bell"),
+                        Math.clamp(Tools.integer(arguments, "radius", 768), 80, 1024),
+                        runtime.companion().triggers().places()));
+        task(runtime, "ai_totem", "Get a totem of undying and bring it to the owner: hunt an evoker in sight, or "
+                + "travel to the mansion marked on a carried woodland explorer map", ToolSpec.schema(),
+                arguments -> new TotemTask(runtime.companion().triggers().places()));
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));
         task(runtime, "ai_farm", "Harvest ripe crops, sugar cane, cactus, pumpkins and melons nearby, pick them up and replant. With a hoe and seeds it also tills dirt near water. Spare seeds go into a seed chest, made if needed",

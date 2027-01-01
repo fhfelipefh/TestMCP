@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.78.0] - 2027-01-01
+
+### Added
+- `ai_village` finds the nearest village and reports its coordinates.
+- `ai_totem` hunts an evoker, following a woodland explorer map when needed, and brings the totem to the owner.
+
 ## [0.77.0] - 2027-01-01
 
 ### Added

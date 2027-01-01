@@ -43,6 +43,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `instincts.py` | On fire (bucket, water, potion), drowning, stuck in a block and poisoned |
 | `care.py` | Ledges, protecting and healing the owner, overflow, worn tools, food, crowds, snow and torches |
 | `options.py` | Storing in a chest that lacks the item, and a single instinct turned off |
+| `quests.py` | Finding a village and getting a totem from a mansion |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -105,6 +106,8 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_buy` | Game | `trading.py` |
 | `ai_fortress` | Game | `fortress.py` |
 | `ai_end` | Game | `theend.py` |
+| `ai_village` | Game | `quests.py` |
+| `ai_totem` | Game | `quests.py` |
 | `ai_milk` | Game | `animals.py` |
 | `ai_shear` | Game | `animals.py` |
 | `ai_tame` | Game | `animals.py` |
