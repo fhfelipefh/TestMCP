@@ -91,5 +91,5 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Plantação testada no jogo (`crops.py`): todas as culturas do `ai_field`, replantio, enxada, baús de sementes, pão e papel. Abóbora cresceu e foi colhida com crescimento acelerado.
 - Instincts: crouching at a ledge does not stop a strong knockback, healing the owner needs a splash potion, and a failed idle chore is only retried after 5 minutes.
 - Nether stems are not replanted after felling.
-- `ai_totem` is not reliable in a real woodland mansion: both runs of the last test ended with the companion dying and no totem delivered. It can break blocks, climb on placed blocks and take fall damage on the way, and gives up after 8 minutes of hunting.
+- `ai_totem` is not reliable in a real woodland mansion: the companion often dies there or backs off without the totem. It can break blocks, climb on placed blocks and take fall damage on the way, and gives up after 8 minutes of hunting. After two deaths in a row it stops going back for its items.
 - `ai_village` looks for a bell within 1024 blocks.

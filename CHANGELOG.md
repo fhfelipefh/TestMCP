@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.83.0] - 2027-01-01
+
+### Fixed
+- After a second death in a row the companion no longer walks back for its items; it reports where they are.
+
 ## [0.82.0] - 2027-01-01
 
 ### Added

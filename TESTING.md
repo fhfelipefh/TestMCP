@@ -47,6 +47,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `nature.py` | Village, woodland mansion and everyday tasks in a normal world with structures |
 | `combat.py` | Fighting four vindicators and an evoker in an arena |
 | `escape.py` | Breaking out of closed rooms, downwards and upwards, to bring an item to the owner |
+| `deaths.py` | Going back for the items once, and not after a second death in a row |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |

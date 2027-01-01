@@ -60,6 +60,9 @@ public class Companion {
     }
 
     private static final int REVIVE_TICKS = 100;
+    private static final int DEADLY_TICKS = 2400;
+    private int revivedAt = -DEADLY_TICKS;
+    private boolean deadly;
     private int reviveIn;
     private BlockPos deathSpot;
     private Level deathLevel;
@@ -215,6 +218,7 @@ public class Companion {
             deathSpot = spot;
             deathLevel = level;
             deathMode = mode;
+            deadly = server.getTickCount() - revivedAt < DEADLY_TICKS;
             reviveIn = REVIVE_TICKS;
             return;
         }
@@ -283,7 +287,13 @@ public class Companion {
         }
         if (!spawn(server).error()) {
             player.setGameMode(deathMode);
-            start(new RecoverTask(deathSpot, deathLevel));
+            revivedAt = server.getTickCount();
+            if (deadly) {
+                lastResult = "Died twice in a row, so I am not going back. My items are at "
+                        + deathSpot.toShortString();
+            } else {
+                start(new RecoverTask(deathSpot, deathLevel));
+            }
         }
     }
 
