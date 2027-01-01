@@ -38,6 +38,7 @@ public class EndTask implements Task {
     private BlockPos centre;
     private boolean below;
     private int tunnels;
+    private int stuck;
     private String blocked = "";
     private boolean arrived;
     private int ticks;
@@ -79,11 +80,17 @@ public class EndTask implements Task {
                 return null;
             }
             boolean tunnel = errand instanceof MineTask;
+            boolean walk = errand instanceof Leg leg && !leg.optional;
             errand = null;
             Walker.halt(player);
             if (tunnel && result.error()) {
                 blocked = result.text();
                 errand = aside(player, ++tunnels);
+            } else if (walk && result.error()) {
+                if (++stuck > DETOURS) {
+                    return result;
+                }
+                errand = aside(player, stuck);
             } else if (result.error() && below) {
                 return result;
             }
@@ -195,7 +202,7 @@ public class EndTask implements Task {
             return ToolResult.fail("Found the portal room at " + target.toShortString()
                     + " but cannot dig to it. " + blocked);
         }
-        errand = new MineTask(Blocks.END_PORTAL_FRAME, 1, target);
+        errand = new MineTask(Blocks.END_PORTAL_FRAME, 1, target).sealing();
         return null;
     }
 

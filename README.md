@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.69.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.69.0/testmcp-0.69.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.70.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.70.0/testmcp-0.70.0.jar)
 [![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -22,6 +22,88 @@ O mod não traz uma IA embutida: você conecta o agente que quiser (por exemplo,
 2. Conecte o cliente MCP (veja abaixo).
 3. No agente, diga: `fique atendendo meus pedidos no TestMCP`.
 4. No jogo, digite `/ia faça uma casa`.
+
+## Veja funcionando / See it working
+
+Gravado no jogo por `scripts/ingame/gifs.py`, num mundo de teste plano. / Recorded in game in a flat test world.
+
+### Andar, coletar e minerar
+
+| Andar desviando | Seguir você |
+| :---: | :---: |
+| ![Andar desviando](docs/gifs/walk.gif) | ![Seguir você](docs/gifs/follow.gif) |
+
+| Coletar blocos | Derrubar árvores |
+| :---: | :---: |
+| ![Coletar blocos](docs/gifs/collect.gif) | ![Derrubar árvores](docs/gifs/fell.gif) |
+
+| Minerar | Voar com élitros |
+| :---: | :---: |
+| ![Minerar](docs/gifs/mine.gif) | ![Voar com élitros](docs/gifs/fly.gif) |
+
+| Cavalgar |
+| :---: |
+| ![Cavalgar](docs/gifs/ride.gif) |
+
+### Fabricar e equipar
+
+| Fabricar | Equipar-se |
+| :---: | :---: |
+| ![Fabricar](docs/gifs/craft.gif) | ![Equipar-se](docs/gifs/gear.gif) |
+
+| Fazer poções | Encantar |
+| :---: | :---: |
+| ![Fazer poções](docs/gifs/brew.gif) | ![Encantar](docs/gifs/enchant.gif) |
+
+| Consertar na bigorna | Guardar no baú |
+| :---: | :---: |
+| ![Consertar na bigorna](docs/gifs/repair.gif) | ![Guardar no baú](docs/gifs/store.gif) |
+
+| Negociar com aldeão |
+| :---: |
+| ![Negociar com aldeão](docs/gifs/trade.gif) |
+
+### Fazenda e animais
+
+| Preparar a roça | Colher e replantar |
+| :---: | :---: |
+| ![Preparar a roça](docs/gifs/field.gif) | ![Colher e replantar](docs/gifs/farm.gif) |
+
+| Fazer cercado | Levar animais |
+| :---: | :---: |
+| ![Fazer cercado](docs/gifs/pen.gif) | ![Levar animais](docs/gifs/herd.gif) |
+
+| Reproduzir | Pescar |
+| :---: | :---: |
+| ![Reproduzir](docs/gifs/breed.gif) | ![Pescar](docs/gifs/fish.gif) |
+
+### Construir e cuidar da base
+
+| Construir | Desenhar estandarte |
+| :---: | :---: |
+| ![Construir](docs/gifs/build.gif) | ![Desenhar estandarte](docs/gifs/banner.gif) |
+
+| Nivelar o terreno | Iluminar |
+| :---: | :---: |
+| ![Nivelar o terreno](docs/gifs/level.gif) | ![Iluminar](docs/gifs/light.gif) |
+
+| Dormir | Abrigar-se |
+| :---: | :---: |
+| ![Dormir](docs/gifs/sleep.gif) | ![Abrigar-se](docs/gifs/shelter.gif) |
+
+### Combate e dimensões
+
+| Arco | Espada e escudo |
+| :---: | :---: |
+| ![Arco](docs/gifs/bow.gif) | ![Espada e escudo](docs/gifs/shield.gif) |
+
+| Encher o balde | Portal do Nether |
+| :---: | :---: |
+| ![Encher o balde](docs/gifs/bucket.gif) | ![Portal do Nether](docs/gifs/portal.gif) |
+
+| Portal do End |
+| :---: |
+| ![Portal do End](docs/gifs/end.gif) |
 
 ## Instalação
 
@@ -326,6 +408,8 @@ Exemplos de pedidos já testados em jogo: `/ia se eu perder vida, jogue uma poç
 **0.68.0**: novo ai_fortress. / Finds a nether fortress.
 
 **0.69.0**: novo ai_end para chegar ao End. / Goes to the End.
+
+**0.70.0**: GIFs de cada funcionalidade. / A GIF of each feature.
 
 ### Aprender mods / Learning mods
 `list_mods`, `learn_mod`, `search_items`, `item_info`

@@ -14,7 +14,7 @@ public class ShelterTask implements Task {
 
     private static final int BLOCKS = 25;
     private static final int PATIENCE = 40;
-    private static final List<String> MATERIALS = List.of("minecraft:cobblestone", "minecraft:dirt",
+    static final List<String> MATERIALS = List.of("minecraft:cobblestone", "minecraft:dirt",
             "minecraft:netherrack", "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks",
             "minecraft:cobbled_deepslate");
 

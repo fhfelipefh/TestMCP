@@ -23,7 +23,8 @@ def kit():
     cmd('clear IA_TestMCP')
     cmd('effect give IA_TestMCP instant_health 1 10')
     cmd('give IA_TestMCP ender_eye 40')
-    cmd('give IA_TestMCP iron_pickaxe')
+    cmd('give IA_TestMCP diamond_pickaxe')
+    cmd('give IA_TestMCP cobblestone 256')
 
 
 def room(x):
@@ -48,7 +49,7 @@ if 'far' in sys.argv:
     cmd('spreadplayers %d %d 0 16 false IA_TestMCP' % (x - 250, z))
     kit()
     time.sleep(3)
-    run('from 250 blocks', 500)
+    run('from 250 blocks', 1300)
 else:
     setup()
     cmd('gamemode spectator @s')

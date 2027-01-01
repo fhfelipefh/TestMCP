@@ -37,6 +37,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `trading.py` | `ai_sell` and `ai_buy` with villagers |
 | `fortress.py` | `ai_fortress` in a natural Nether, starting away from a fortress, on foot and flying |
 | `theend.py` | `ai_end` at a portal room and, in a world with structures (turned on by hand in ScratchWorlds), from far away following eyes |
+| `gifs.py` | Records one GIF of each companion feature into docs/gifs |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |

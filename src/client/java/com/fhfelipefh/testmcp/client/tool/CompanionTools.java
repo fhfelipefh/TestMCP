@@ -197,7 +197,7 @@ public final class CompanionTools {
                         Math.clamp(Tools.integer(arguments, "radius", 768), 80, 1024),
                         runtime.companion().triggers().places()));
         task(runtime, "ai_end", "Go to the End: follow eyes of ender to the stronghold, fill the portal frames and jump "
-                + "in. Carry at least 16 eyes of ender",
+                + "in. Carry at least 16 eyes of ender, a pickaxe and blocks to close water on the way down",
                 ToolSpec.schema(), arguments -> new EndTask(runtime.companion().triggers().places()));
         task(runtime, "ai_fill_bucket", "Find the nearest source of lava or water and fill an empty bucket",
                 ToolSpec.schema("fluid!:string"), arguments -> new BucketTask(Tools.text(arguments, "fluid")));

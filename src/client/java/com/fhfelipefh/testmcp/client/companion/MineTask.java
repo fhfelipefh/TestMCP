@@ -1,5 +1,8 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.phys.AABB;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import java.util.ArrayList;
@@ -19,6 +22,11 @@ public class MineTask implements Task {
     private static final int RADIUS = 24;
     private static final double REACH = 4.4;
     private static final int MAX_STEPS = 160;
+    private static final int MAX_PLUGS = 600;
+    private static final int MAX_WADES = 40;
+    private static final int DEEP_STEPS = 500;
+    private static final int SHORT_DROP = 4;
+    private static final int WADE_TICKS = 30;
 
     private final Block block;
     private final int wanted;
@@ -30,6 +38,10 @@ public class MineTask implements Task {
     private Pickup pickup;
     private int collected;
     private int steps;
+    private boolean sealing;
+    private int plugs;
+    private int wading;
+    private int wades;
 
     public MineTask(Block block, int wanted) {
         this.block = block;
@@ -110,8 +122,25 @@ public class MineTask implements Task {
                         : " Ask the owner with reply_request before taking one with ai_container: " + chests));
             }
         }
+        if (wading > 0) {
+            Actions.face(player, Vec3.atBottomCenterOf(step).add(0, 1.6, 0));
+            player.zza = 1.0F;
+            player.setJumping(player.horizontalCollision);
+            if (--wading == 0 || player.blockPosition().equals(step)) {
+                Walker.halt(player);
+                player.zza = 0.0F;
+                player.setJumping(false);
+                wading = 0;
+                step = null;
+            }
+            return null;
+        }
         if (step != null) {
             Walker.State walked = walker.tick(player);
+            if (walked == Walker.State.FAILED && sealing && wades++ < MAX_WADES) {
+                wading = WADE_TICKS;
+                return null;
+            }
             if (walked != Walker.State.MOVING) {
                 step = null;
                 if (walked == Walker.State.FAILED) {
@@ -140,7 +169,7 @@ public class MineTask implements Task {
     }
 
     private ToolResult tunnel(AiPlayer player) {
-        if (steps++ > MAX_STEPS) {
+        if (steps++ > (sealing ? DEEP_STEPS : MAX_STEPS)) {
             return ToolResult.fail("Tunnel too long towards " + target.toShortString());
         }
         BlockPos here = player.blockPosition();
@@ -160,15 +189,22 @@ public class MineTask implements Task {
         if (dy > 0) {
             blocks.addFirst(here.above(2));
         }
+        if (sealing) {
+            ToolResult plugged = plug(player, next, blocks);
+            if (plugged != null) {
+                return plugged.error() ? plugged : null;
+            }
+        }
         for (BlockPos pos : blocks) {
             for (Direction side : Direction.values()) {
-                if (!player.level().getFluidState(pos.relative(side)).isEmpty()) {
+                if (!player.level().getFluidState(pos.relative(side)).isEmpty()
+                        && (!sealing || player.level().getFluidState(pos.relative(side)).is(FluidTags.LAVA))) {
                     return ToolResult.fail("Liquid next to the tunnel at " + pos.relative(side).toShortString()
                             + ", not digging further");
                 }
             }
         }
-        if (player.level().getBlockState(next.below()).getCollisionShape(player.level(), next.below()).isEmpty()) {
+        if (drop(player, next)) {
             return ToolResult.fail("A drop is ahead of the tunnel at " + next.toShortString());
         }
         boolean arrived = blocks.remove(target);
@@ -180,6 +216,71 @@ public class MineTask implements Task {
         Cell aim = new Cell(next.getX(), next.getY(), next.getZ());
         walker = new Walker(cell -> cell.equals(aim), aim);
         return null;
+    }
+
+    private boolean drop(AiPlayer player, BlockPos next) {
+        for (int down = 1; down <= (sealing ? SHORT_DROP : 1); down++) {
+            BlockPos under = next.below(down);
+            if (!player.level().getBlockState(under).getCollisionShape(player.level(), under).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    MineTask sealing() {
+        sealing = true;
+        return this;
+    }
+
+    private ToolResult plug(AiPlayer player, BlockPos next, List<BlockPos> digging) {
+        List<BlockPos> leaks = new ArrayList<>();
+        for (BlockPos pos : digging) {
+            leaks.add(pos);
+            for (Direction side : Direction.values()) {
+                leaks.add(pos.relative(side));
+            }
+        }
+        BlockPos floor = next.below();
+        boolean gap = player.level().getBlockState(floor).getCollisionShape(player.level(), floor).isEmpty();
+        List<BlockPos> open = new ArrayList<>(leaks.stream()
+                .filter(pos -> !player.level().getFluidState(pos).isEmpty()
+                        && player.level().getBlockState(pos).canBeReplaced()
+                        && !player.getBoundingBox().intersects(new AABB(pos)))
+                .toList());
+        if (gap) {
+            open.addFirst(floor);
+        }
+        if (open.isEmpty()) {
+            return null;
+        }
+        String filler = ShelterTask.MATERIALS.stream()
+                .filter(id -> Items.count(player, Items.item(id)) > 0).findFirst().orElse(null);
+        if (filler == null) {
+            return ToolResult.fail("Carry cobblestone or dirt to close the water and gaps on the way down");
+        }
+        if (plugs++ > MAX_PLUGS) {
+            return ToolResult.fail("Too much liquid on the way down at " + open.getFirst().toShortString());
+        }
+        for (BlockPos pos : open) {
+            if (place(player, pos, Items.item(filler))) {
+                return ToolResult.ok("plugged");
+            }
+        }
+        return null;
+    }
+
+    private static boolean place(AiPlayer player, BlockPos pos, Item filler) {
+        for (Direction side : Direction.values()) {
+            BlockPos support = pos.relative(side);
+            if (!player.level().getBlockState(support).canBeReplaced()) {
+                Hands.useBlock(player, support, side.getOpposite(), true, filler);
+                if (!player.level().getBlockState(pos).canBeReplaced()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private boolean matches(BlockState state) {

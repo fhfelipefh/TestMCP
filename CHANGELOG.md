@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.70.0] - 2026-12-31
+
+### Added
+- README gallery with a GIF of each companion feature, recorded by `scripts/ingame/gifs.py`.
+### Changed
+- `ai_end` closes water and gaps with blocks while digging down to the portal room.
+
 ## [0.69.0] - 2026-12-31
 
 ### Added
