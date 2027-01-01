@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import com.fhfelipefh.testmcp.client.companion.AnimalTask;
 import com.fhfelipefh.testmcp.client.companion.EndTask;
 import java.util.List;
 import com.fhfelipefh.testmcp.client.companion.TradeTask;
@@ -235,6 +236,16 @@ public final class CompanionTools {
                 ToolSpec.schema("animal!:string", "pairs:integer"),
                 arguments -> new BreedTask(Tools.text(arguments, "animal"),
                         Math.clamp(Tools.integer(arguments, "pairs", 1), 1, 16)));
+        task(runtime, "ai_shear", "Shear up to count nearby sheep with the shears you carry and pick up the wool",
+                ToolSpec.schema("count:integer"), arguments -> new AnimalTask(AnimalTask.Job.SHEAR,
+                        Math.clamp(Tools.integer(arguments, "count", 1), 1, 32)));
+        task(runtime, "ai_milk", "Milk nearby cows, mooshrooms or goats into the empty buckets you carry",
+                ToolSpec.schema("count:integer"), arguments -> new AnimalTask(AnimalTask.Job.MILK,
+                        Math.clamp(Tools.integer(arguments, "count", 1), 1, 16)));
+        task(runtime, "ai_tame", "Tame a nearby wolf with bones, cat with raw cod or salmon, or parrot with seeds. "
+                + "animal is wolf, cat or parrot", ToolSpec.schema("animal!:string"), arguments -> new AnimalTask(
+                        AnimalTask.Job.valueOf(Tools.text(arguments, "animal").replace("minecraft:", "")
+                                .toUpperCase(Locale.ROOT)), 1));
         task(runtime, "ai_fish", "Fish with a fishing rod in nearby water until count catches",
                 ToolSpec.schema("count:integer"),
                 arguments -> new FishTask(Math.clamp(Tools.integer(arguments, "count", 1), 1, 64)));

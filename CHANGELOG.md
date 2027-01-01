@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.72.0] - 2026-12-31
+
+### Added
+- `ai_shear`, `ai_milk` and `ai_tame` (wolf, cat, parrot).
+
 ## [0.71.0] - 2026-12-31
 
 ### Changed

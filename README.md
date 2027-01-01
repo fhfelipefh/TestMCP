@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.71.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.71.0/testmcp-0.71.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.72.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.72.0/testmcp-0.72.0.jar)
 [![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -20,7 +20,7 @@ Um companheiro de IA para o **Minecraft 26.3** (Fabric, Java 25). Você pede em 
 </table>
 
 <details>
-<summary><b>Ver mais 25 demonstrações</b></summary>
+<summary><b>Ver mais 28 demonstrações</b></summary>
 
 <table>
 <tr><td align="center"><img src="docs/gifs/walk.gif" width="260" alt="Andar"><br>Andar</td><td align="center"><img src="docs/gifs/follow.gif" width="260" alt="Seguir"><br>Seguir</td><td align="center"><img src="docs/gifs/collect.gif" width="260" alt="Coletar"><br>Coletar</td></tr>
@@ -32,6 +32,7 @@ Um companheiro de IA para o **Minecraft 26.3** (Fabric, Java 25). Você pede em 
 <tr><td align="center"><img src="docs/gifs/level.gif" width="260" alt="Nivelar"><br>Nivelar</td><td align="center"><img src="docs/gifs/light.gif" width="260" alt="Iluminar"><br>Iluminar</td><td align="center"><img src="docs/gifs/sleep.gif" width="260" alt="Dormir"><br>Dormir</td></tr>
 <tr><td align="center"><img src="docs/gifs/shelter.gif" width="260" alt="Abrigo"><br>Abrigo</td><td align="center"><img src="docs/gifs/shield.gif" width="260" alt="Escudo"><br>Escudo</td><td align="center"><img src="docs/gifs/bucket.gif" width="260" alt="Balde"><br>Balde</td></tr>
 <tr><td align="center"><img src="docs/gifs/end.gif" width="260" alt="Portal do End"><br>Portal do End</td><td align="center"></td><td align="center"></td></tr>
+<tr><td align="center"><img src="docs/gifs/shear.gif" width="260" alt="Tosquiar"><br>Tosquiar</td><td align="center"><img src="docs/gifs/milk.gif" width="260" alt="Ordenhar"><br>Ordenhar</td><td align="center"><img src="docs/gifs/tame.gif" width="260" alt="Domesticar"><br>Domesticar</td></tr>
 </table>
 
 </details>
@@ -111,7 +112,7 @@ Cenários próprios vão em `config/testmcp/scenarios/*.json`:
 | Memória | `remember` `recall` `forget` `show_message` |
 | Companheiro: básico | `ai_spawn` `ai_despawn` `ai_status` `ai_look_around` `ai_goto` `ai_follow` `ai_stop` `ai_use` `ai_menu` `ai_sign` `ai_leave` `wait_for_request` `reply_request` |
 | Companheiro: recursos | `ai_search` `ai_collect` `ai_break` `ai_fell` `ai_mine` `ai_make` `ai_craft` `ai_brew` `ai_enchant` `ai_repair` `ai_gear` `ai_container` `ai_store` `ai_give` `ai_sell` `ai_buy` `ai_fill_bucket` `ai_memory_find` |
-| Fazenda e base | `ai_farm` `ai_field` `ai_breed` `ai_fish` `ai_pen` `ai_herd` `ai_level` `ai_light` `ai_sleep` `ai_shelter` `ai_guard` `ai_attack` `ai_build` |
+| Fazenda e base | `ai_farm` `ai_field` `ai_breed` `ai_fish` `ai_shear` `ai_milk` `ai_tame` `ai_pen` `ai_herd` `ai_level` `ai_light` `ai_sleep` `ai_shelter` `ai_guard` `ai_attack` `ai_build` |
 | Viagem | `ai_drive` `ai_fly` `ai_portal` `ai_portal_build` `ai_fortress` `ai_end` `ai_place_set` `ai_place_list` |
 | Construções | `ai_blueprint_list` `ai_blueprint_info` `ai_blueprint_build` `ai_blueprint_resume` `ai_blueprint_check` `ai_blueprint_export` `ai_blueprint_capture` `ai_blueprint_save` `ai_house_list` `ai_house_rename` `ai_house_delete` `get_reference_image` `ai_banner_design` |
 | Rotinas | `ai_trigger_set` `ai_trigger_list` `ai_trigger_run` `ai_trigger_remove` `ai_trigger_export` `ai_trigger_import` `ai_book` `ai_command_block` |

@@ -300,9 +300,29 @@ def banner(x):
     cmd('gamemode survival IA_TestMCP')
 
 
+def animals(name, x, what, many, gives, **arguments):
+    stage(x, gives, back=9, up=6, side=2, focus=2)
+    for index in range(many):
+        summon(what, x + 4 + index, -1 + index)
+    record(name, 45, call('ai_' + name, **arguments))
+
+
+def shear(x):
+    animals('shear', x, 'sheep', 3, ['shears'], count=3)
+
+
+def milk(x):
+    animals('milk', x, 'cow', 1, ['bucket 2'], count=2)
+
+
+def tame(x):
+    animals('tame', x, 'wolf', 1, ['bone 32'], animal='wolf')
+
+
 SCENES = [walk, fell, mine, build, craft, gear, store, field, farm, pen, breed, fish, level, light, sleep, shelter,
           bow, sword, brew, enchant, repair, trade, ride, portal, bucket, endportal,
-          collect, follow, fly, banner]
+          collect, follow, fly, banner,
+          shear, milk, tame]
 
 setup()
 cmd('gamemode spectator @s')
