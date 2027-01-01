@@ -198,6 +198,8 @@ Since 0.49.0 the companion can sleep (`ai_sleep`), light up an area (`ai_light`)
 
 **0.70.0**: GIFs de cada funcionalidade. / A GIF of each feature.
 
+**0.71.0**: voo no Nether exige resistência ao fogo; versões estáveis. / Nether flight needs fire resistance; stable releases.
+
 ## Security and privacy
 
 - The server listens **only on 127.0.0.1** and requires a locally generated **token**.

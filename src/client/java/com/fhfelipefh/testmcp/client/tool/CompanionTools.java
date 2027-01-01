@@ -272,10 +272,12 @@ public final class CompanionTools {
                 Tools.integer(arguments, "z", 0) + 0.5));
         task(runtime, "ai_fly", "Fly with the equipped elytra and firework rockets to x z, avoiding terrain and "
                 + "obstacles by itself and landing near the target. With no room to take off it breaks natural blocks "
-                        + "overhead, never built ones nor under lava. altitude is a minimum height",
-                ToolSpec.schema("x!:integer", "z!:integer", "altitude:integer"),
+                        + "overhead, never built ones nor under lava. altitude is a minimum height. In the Nether it needs fire "
+                        + "resistance; risky true flies without it",
+                ToolSpec.schema("x!:integer", "z!:integer", "altitude:integer", "risky:boolean"),
                 arguments -> new FlyTask(Tools.integer(arguments, "x", 0) + 0.5,
-                        Tools.integer(arguments, "z", 0) + 0.5, Tools.integer(arguments, "altitude", -64)));
+                        Tools.integer(arguments, "z", 0) + 0.5, Tools.integer(arguments, "altitude", -64))
+                        .risking(arguments.has("risky") && arguments.get("risky").getAsBoolean()));
         act(runtime, "ai_book", "Write the pages into the book and quill you carry. With title it is signed",
                 ToolSpec.schema("pages!:array", "title:string"), true, (player, arguments) -> Writing.book(player,
                 arguments.getAsJsonArray("pages").asList().stream().map(JsonElement::getAsString).toList(),

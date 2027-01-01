@@ -1,5 +1,11 @@
 # Changelog - TestMCP
 
+## [0.71.0] - 2026-12-31
+
+### Changed
+- `ai_fly` now refuses to fly in the Nether without fire resistance, unless called with `risky` true. Searches walk instead.
+- Releases are published as stable instead of beta.
+
 ## [0.70.0] - 2026-12-31
 
 ### Added

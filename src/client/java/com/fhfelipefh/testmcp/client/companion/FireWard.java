@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.Level;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
@@ -10,6 +11,11 @@ import net.minecraft.world.item.alchemy.Potions;
 final class FireWard {
 
     private FireWard() {
+    }
+
+    static boolean covered(AiPlayer player) {
+        return player.level().dimension() != Level.NETHER || player.gameMode.isCreative()
+                || player.hasEffect(MobEffects.FIRE_RESISTANCE) || player.getInventory().hasAnyMatching(FireWard::ward);
     }
 
     static boolean drinking(AiPlayer player) {

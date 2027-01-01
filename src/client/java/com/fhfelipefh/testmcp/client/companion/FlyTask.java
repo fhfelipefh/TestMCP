@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
@@ -75,6 +76,7 @@ public class FlyTask implements Task {
     private int settled;
     private int aloft;
     private int hops;
+    private boolean risky;
 
     public FlyTask(double x, double z, int altitude) {
         this.x = x;
@@ -93,6 +95,11 @@ public class FlyTask implements Task {
         ticks = 0;
         stalled = 0;
         best = Double.MAX_VALUE;
+    }
+
+    public FlyTask risking(boolean accepted) {
+        risky = accepted;
+        return this;
     }
 
     public void redirect(double nextX, double nextZ) {
@@ -214,6 +221,11 @@ public class FlyTask implements Task {
     private ToolResult takeOff(AiPlayer player) {
         if (!player.isFallFlying() && player.level().dimension() == Level.NETHER && FireWard.drinking(player)) {
             return null;
+        }
+        if (!risky && hops == 0 && player.level().dimension() == Level.NETHER && !player.gameMode.isCreative()
+                && !player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+            return ToolResult.fail("Flying over Nether lava without fire resistance can kill me and lose my items. "
+                    + "Give me a fire resistance potion, walk with ai_goto, or call ai_fly with risky true");
         }
         if (digSpot != null) {
             return excavate(player);

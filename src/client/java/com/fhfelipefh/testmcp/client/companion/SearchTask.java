@@ -132,7 +132,7 @@ public class SearchTask implements Task {
     private void plan(AiPlayer player) {
         start = Walker.cell(player);
         flying = !player.isPassenger() && player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)
-                && Items.count(player, Items.item("firework_rocket")) >= ROCKETS;
+                && Items.count(player, Items.item("firework_rocket")) >= ROCKETS && FireWard.covered(player);
         waypoints = new ArrayList<>(Spiral.waypoints(start, flying ? FLIGHT_STEP : STEP, radius));
         PlaceStore.Place seen = places.forWorld(world(player)).get(memory(player));
         if (seen != null && Math.hypot(seen.x() - start.x(), seen.z() - start.z()) <= radius) {

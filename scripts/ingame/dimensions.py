@@ -79,7 +79,7 @@ def elytra(dx, dz):
     x, y, z = position()
     report(' from', (x, y, z))
     started = time.time()
-    report(' start', tool('ai_fly', x=x + dx, z=z + dz))
+    report(' start', tool('ai_fly', x=x + dx, z=z + dz, risky=True))
     outcome(started)
 
 

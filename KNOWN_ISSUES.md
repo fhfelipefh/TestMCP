@@ -60,6 +60,7 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Carrinho de mina segue os trilhos e não desvia.
 - [ ] Barco e happy ghast são movidos pelo companheiro a velocidade fixa.
 - [ ] Lhama não pode ser guiada (regra do jogo).
+- [x] Desde a 0.71.0 o voo no Nether exige resistência ao fogo (efeito ou poção no inventário). Sem ela é recusado, a menos que se peça `risky`; os riscos abaixo valem para esse caso e para quando o efeito acaba no ar.
 - [ ] **Voo no Nether ainda pode matar o companheiro**: em 16 rotas, 1 morte antes e 0 depois do retorno sobre lava (0.60.0), com menos pousos perto do alvo (11 contra 13). 16 rotas são poucas para garantir que acabou. Leve um totem da imortalidade e não use com itens que não pode perder.
 - [ ] Ao rodar em círculos para pousar, o companheiro ainda gasta a reserva de foguetes e pode ficar sem nenhum sobre a lava.
 - [ ] Na lava sem foguetes, o companheiro morre se a margem estiver a mais de poucos blocos.

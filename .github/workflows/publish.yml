@@ -36,7 +36,7 @@ jobs:
             build/libs/*-${{ env.MOD_VERSION }}.jar
           name: TestMCP ${{ env.MOD_VERSION }} (Fabric 26.3)
           version: ${{ env.MOD_VERSION }}
-          version-type: 'beta'
+          version-type: 'release'
           changelog-file: 'RELEASE_CHANGELOG.md'
           game-versions: '26.3'
           loaders: 'fabric'
