@@ -1,7 +1,7 @@
 # TestMCP
 
 [![Baixar](https://img.shields.io/badge/Baixar-0.70.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.70.0/testmcp-0.70.0.jar)
-[![CurseForge](https://img.shields.io/badge/CurseForge-em%20an%C3%A1lise-orange?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/projects/1904159)
+[![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
 [![CI](https://github.com/fhfelipefh/TestMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/fhfelipefh/TestMCP/actions/workflows/ci.yml)
@@ -107,8 +107,15 @@ Gravado no jogo por `scripts/ingame/gifs.py`, num mundo de teste plano. / Record
 
 ## Instalação
 
+### Baixar / Download
+
+- **CurseForge:** [curseforge.com/minecraft/mc-mods/testmcp](https://www.curseforge.com/minecraft/mc-mods/testmcp). No app do CurseForge, abra o seu perfil Fabric 26.3, procure por **TestMCP** e instale. / In the CurseForge app, open your Fabric 26.3 profile, search for **TestMCP** and install it.
+- **GitHub:** o `.jar` de cada versão está em [Releases](https://github.com/fhfelipefh/TestMCP/releases).
+
+### Instalar / Install
+
 1. Fabric Loader 0.19+ e Fabric API para Minecraft 26.3, com Java 25.
-2. Coloque o `.jar` do TestMCP na pasta `mods`.
+2. Se baixou o `.jar` manualmente, coloque-o na pasta `mods`.
 3. No jogo, aperte **F9** (ou `/testmcp setup`), copie a configuração e use **Testar conexão**.
 
 ## Cliente MCP
