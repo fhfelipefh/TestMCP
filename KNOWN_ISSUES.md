@@ -91,5 +91,5 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [x] Plantação testada no jogo (`crops.py`): todas as culturas do `ai_field`, replantio, enxada, baús de sementes, pão e papel. Abóbora cresceu e foi colhida com crescimento acelerado.
 - Instincts: crouching at a ledge does not stop a strong knockback, healing the owner needs a splash potion, and a failed idle chore is only retried after 5 minutes.
 - Nether stems are not replanted after felling.
-- `ai_totem` was tested with an evoker in the open and with a map pointing 300 blocks away; finding an evoker inside a real woodland mansion is untested.
+- `ai_totem` works with an evoker in the open. In a real woodland mansion the companion loses to the vindicators: it tries to back off but can die.
 - `ai_village` looks for a bell within 1024 blocks.

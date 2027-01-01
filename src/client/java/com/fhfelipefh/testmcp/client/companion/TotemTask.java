@@ -5,11 +5,14 @@ import com.fhfelipefh.testmcp.path.Cell;
 import com.fhfelipefh.testmcp.trigger.PlaceStore;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
+
+import java.util.Comparator;
 
 public class TotemTask implements Task {
 
@@ -22,9 +25,17 @@ public class TotemTask implements Task {
     private static final int SEARCH = 96;
     private static final int LOST_LEGS = 6;
     private static final int LEG_TICKS = 1200;
+    private static final int BREACHES = 4;
+    private static final float GIVE_UP_HEALTH = 12;
+    private static final double SAFE_AGAIN = 12;
+    private static final int RETRIES = 3;
+    private static final float RESTED = 18;
+    private static final int REST_TICKS = 600;
 
     private final PlaceStore places;
     private Cell mansion;
+    private Cell origin;
+    private boolean fleeing;
     private Task task;
     private Walker walker;
     private Walker bringing;
@@ -32,6 +43,9 @@ public class TotemTask implements Task {
     private boolean returning;
     private int ticks;
     private int lost;
+    private int breaches;
+    private int retries;
+    private int resting;
 
     public TotemTask(PlaceStore places) {
         this.places = places;
@@ -60,15 +74,37 @@ public class TotemTask implements Task {
             task = null;
             walker = null;
         }
+        origin = origin == null ? Walker.cell(player) : origin;
+        if (!returning && !fleeing && !player.gameMode.isCreative() && player.getHealth() < GIVE_UP_HEALTH) {
+            fleeing = true;
+            task = null;
+            walker = null;
+            resting = 0;
+        }
+        if (fleeing) {
+            return flee(player);
+        }
+        if (resting > 0) {
+            rest(player);
+            return null;
+        }
         if (task != null) {
             ToolResult result = task.tick(player);
             if (result == null) {
                 return null;
             }
             boolean hunted = task instanceof HarvestTask;
+            boolean breached = task instanceof MineTask;
             task = null;
             walker = null;
-            if (result.error() || hunted && Items.count(player, totem) == 0) {
+            if (hunted && result.error() && result.text().startsWith("Too hurt") && retries++ < RETRIES) {
+                resting = REST_TICKS;
+                return null;
+            }
+            if (hunted && result.error() && breaches++ < BREACHES && (task = breach(player)) != null) {
+                return null;
+            }
+            if (!breached && (result.error() || hunted && Items.count(player, totem) == 0)) {
                 return ToolResult.fail(result.text() + (returning ? ", I still have the totem" : ", no totem yet"));
             }
             return null;
@@ -129,6 +165,36 @@ public class TotemTask implements Task {
         lost = state == Walker.State.ARRIVED ? 0 : lost + 1;
         return lost < LOST_LEGS ? null
                 : ToolResult.fail("Cannot find a way to " + goal.x() + " " + goal.z());
+    }
+
+    private ToolResult flee(AiPlayer player) {
+        double left = Math.hypot(origin.x() - player.getX(), origin.z() - player.getZ());
+        ToolResult lost = left > SAFE_AGAIN ? travel(player, origin, left) : null;
+        if (task != null && task.tick(player) != null) {
+            task = null;
+        }
+        if (left > SAFE_AGAIN && lost == null) {
+            return null;
+        }
+        Walker.halt(player);
+        return ToolResult.fail("Too dangerous, I backed off to " + Walker.cell(player) + " without the totem");
+    }
+
+    private void rest(AiPlayer player) {
+        resting = player.getHealth() >= RESTED ? 0 : resting - 1;
+        Item apple = Items.item("minecraft:golden_apple");
+        if (resting > 0 && !player.isUsingItem() && Items.hold(player, stack -> stack.getItem() == apple)) {
+            player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+        }
+    }
+
+    private static Task breach(AiPlayer player) {
+        return player.level().getEntities(player, player.getBoundingBox().inflate(HarvestTask.RANGE),
+                        entity -> Items.id(entity).equals(EVOKER) && entity.isAlive()).stream()
+                .min(Comparator.comparingDouble(player::distanceToSqr))
+                .map(evoker -> evoker.blockPosition().below())
+                .map(floor -> new MineTask(player.level().getBlockState(floor).getBlock(), 1, floor))
+                .orElse(null);
     }
 
     private static Cell mapped(AiPlayer player) {

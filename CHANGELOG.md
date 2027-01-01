@@ -1,5 +1,16 @@
 # Changelog - TestMCP
 
+## [0.79.0] - 2027-01-01
+
+### Changed
+- Searches look as far as the loaded chunks allow, so villages are found much faster.
+- `ai_mine` seals water next to its tunnel instead of giving up.
+- `ai_totem` breaks walls towards an evoker and backs off when badly hurt.
+- Natural test worlds generate structures.
+### Fixed
+- Long walks through water no longer give up halfway.
+- Shelters close on sloped ground.
+
 ## [0.78.0] - 2027-01-01
 
 ### Added

@@ -228,7 +228,7 @@ public class MineTask implements Task {
         return true;
     }
 
-    MineTask sealing() {
+    public MineTask sealing() {
         sealing = true;
         return this;
     }

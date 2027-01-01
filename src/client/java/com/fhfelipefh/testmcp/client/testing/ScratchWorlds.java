@@ -37,7 +37,7 @@ final class ScratchWorlds {
         LevelSettings settings = new LevelSettings(name, GameType.CREATIVE,
                 new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true,
                 WorldDataConfiguration.DEFAULT);
-        minecraft.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(seed, false, false),
+        minecraft.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(seed, natural, false),
                 registries -> registries.lookupOrThrow(Registries.WORLD_PRESET)
                         .getOrThrow(natural ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions(),
                 new TitleScreen());

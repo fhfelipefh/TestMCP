@@ -27,8 +27,8 @@ import java.util.Set;
 
 public class SearchTask implements Task {
 
-    private static final int STEP = 80;
     private static final int CHUNKS = 4;
+    private static final int FAR_CHUNKS = 10;
     private static final int LOOK = 40;
     private static final int FLIGHT_STEP = 128;
     private static final int LEG_TICKS = 400;
@@ -55,6 +55,7 @@ public class SearchTask implements Task {
     private int ticks;
     private int legTicks;
     private int lost;
+    private int chunks = CHUNKS;
     private boolean dig;
     private Task digging;
 
@@ -131,9 +132,11 @@ public class SearchTask implements Task {
 
     private void plan(AiPlayer player) {
         start = Walker.cell(player);
+        chunks = Math.clamp(player.level().getServer().getPlayerList().getViewDistance() - 2, CHUNKS, FAR_CHUNKS);
+        int step = (chunks + 1) * 16;
         flying = !player.isPassenger() && player.getItemBySlot(EquipmentSlot.CHEST).has(DataComponents.GLIDER)
                 && Items.count(player, Items.item("firework_rocket")) >= ROCKETS && FireWard.covered(player);
-        waypoints = new ArrayList<>(Spiral.waypoints(start, flying ? FLIGHT_STEP : STEP, radius));
+        waypoints = new ArrayList<>(Spiral.waypoints(start, flying ? Math.max(FLIGHT_STEP, step) : step, radius));
         PlaceStore.Place seen = places.forWorld(world(player)).get(memory(player));
         if (seen != null && Math.hypot(seen.x() - start.x(), seen.z() - start.z()) <= radius) {
             waypoints.addFirst(new Cell(seen.x(), seen.y(), seen.z()));
@@ -234,7 +237,7 @@ public class SearchTask implements Task {
     }
 
     private Optional<BlockPos> creature(AiPlayer player) {
-        return player.level().getEntities(player, player.getBoundingBox().inflate(CHUNKS * 16),
+        return player.level().getEntities(player, player.getBoundingBox().inflate(chunks * 16),
                         entity -> entity.getType() == creature && entity.isAlive()).stream()
                 .min(Comparator.comparingDouble(player::distanceToSqr)).map(Entity::blockPosition);
     }
@@ -246,8 +249,8 @@ public class SearchTask implements Task {
     private Optional<BlockPos> block(AiPlayer player) {
         BlockPos origin = player.blockPosition();
         BlockPos best = null;
-        for (int cx = (origin.getX() >> 4) - CHUNKS; cx <= (origin.getX() >> 4) + CHUNKS; cx++) {
-            for (int cz = (origin.getZ() >> 4) - CHUNKS; cz <= (origin.getZ() >> 4) + CHUNKS; cz++) {
+        for (int cx = (origin.getX() >> 4) - chunks; cx <= (origin.getX() >> 4) + chunks; cx++) {
+            for (int cz = (origin.getZ() >> 4) - chunks; cz <= (origin.getZ() >> 4) + chunks; cz++) {
                 LevelChunk chunk = player.level().getChunkSource().getChunkNow(cx, cz);
                 if (chunk != null) {
                     best = nearest(chunk, origin, best);

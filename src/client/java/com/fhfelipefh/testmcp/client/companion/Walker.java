@@ -25,6 +25,7 @@ public class Walker {
 
     private static final int STUCK_TICKS = 40;
     private static final int MAX_REPATHS = 6;
+    private static final double PROGRESS = 8;
 
     private final Predicate<Cell> goal;
     private final Cell aim;
@@ -34,6 +35,7 @@ public class Walker {
     private int repaths;
     private double best;
     private boolean complete;
+    private double closest = Double.MAX_VALUE;
 
     public Walker(Predicate<Cell> goal, Cell aim) {
         this.goal = goal;
@@ -51,6 +53,11 @@ public class Walker {
             return State.ARRIVED;
         }
         if (path == null || index >= path.size() || stalled > STUCK_TICKS) {
+            double left = cell(player).distance(aim);
+            if (left < closest - PROGRESS) {
+                closest = left;
+                repaths = 0;
+            }
             if (repaths++ >= MAX_REPATHS || (path != null && !complete && path.size() <= 1)) {
                 halt(player);
                 return State.FAILED;

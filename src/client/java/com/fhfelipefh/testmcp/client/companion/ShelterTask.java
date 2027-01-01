@@ -8,12 +8,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class ShelterTask implements Task {
 
     private static final int BLOCKS = 25;
     private static final int PATIENCE = 40;
+    private static final int DEPTH = 3;
     static final List<String> MATERIALS = List.of("minecraft:cobblestone", "minecraft:dirt",
             "minecraft:netherrack", "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks",
             "minecraft:cobbled_deepslate");
@@ -94,6 +96,11 @@ public class ShelterTask implements Task {
         }
         if (tries++ > PATIENCE) {
             return ToolResult.fail("Could not close the shelter at " + next.toShortString() + ", find flat ground");
+        }
+        if (next.getY() > inside.getY() - DEPTH && Arrays.stream(Direction.values())
+                .allMatch(side -> player.level().getBlockState(next.relative(side)).canBeReplaced())) {
+            walls.addFirst(next.below());
+            return null;
         }
         for (Direction side : Direction.values()) {
             BlockPos support = next.relative(side);

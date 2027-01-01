@@ -164,7 +164,7 @@ public final class CompanionTools {
                 + "needed, otherwise says which chest has one",
                 ToolSpec.schema("block!:string", "count:integer"),
                 arguments -> new MineTask(Items.block(Tools.text(arguments, "block")),
-                        Math.clamp(Tools.integer(arguments, "count", 1), 1, 64)));
+                        Math.clamp(Tools.integer(arguments, "count", 1), 1, 64)).sealing());
         task(runtime, "ai_portal", "Walk into the nearest nether portal and go to the other dimension",
                 ToolSpec.schema(), arguments -> new PortalTask());
         task(runtime, "ai_portal_build", "Build and light a nether portal on flat ground nearby. Needs 10 obsidian "
