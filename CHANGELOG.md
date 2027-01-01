@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.74.0] - 2027-01-01
+
+### Added
+- Instincts: puts out fire (water bucket, nearby water or fire resistance), comes up for air, digs out of blocks and drinks milk against poison.
+
 ## [0.73.0] - 2027-01-01
 
 ### Added

@@ -13,6 +13,10 @@ final class FireWard {
     private FireWard() {
     }
 
+    static boolean carried(AiPlayer player) {
+        return player.getInventory().hasAnyMatching(FireWard::ward);
+    }
+
     static boolean covered(AiPlayer player) {
         return player.level().dimension() != Level.NETHER || player.gameMode.isCreative()
                 || player.hasEffect(MobEffects.FIRE_RESISTANCE) || player.getInventory().hasAnyMatching(FireWard::ward);

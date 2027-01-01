@@ -41,6 +41,7 @@ public class Companion {
     public static final String NAME = "IA_TestMCP";
 
     private final NightWatch night = new NightWatch();
+    private final Survival survival = new Survival();
     private final ControlState control;
     private AiPlayer player;
     private static final double HOLD = 0.2;
@@ -219,11 +220,15 @@ public class Companion {
         }
         boolean permitted = !control.paused() && !control.readOnly() && control.granted(Consent.COMPANION);
         boolean escaping = permitted && !player.isPassenger() && lava.active(player);
+        boolean surviving = permitted && !escaping && !player.isPassenger() && triggers.instincts().enabled()
+                && survival.active(player);
         if (!permitted) {
             if (task != null || !triggers.active().isEmpty()) {
                 cancel("Stopped by the player");
             }
         } else if (escaping) {
+            interrupted = true;
+        } else if (surviving) {
             interrupted = true;
         } else if (triggers.tick(player)) {
             interrupted = true;
@@ -261,6 +266,9 @@ public class Companion {
         }
         if (escaping) {
             lava.apply(player);
+        }
+        if (surviving) {
+            survival.apply(player);
         }
         player.connection.resetPosition();
         player.doTick();
