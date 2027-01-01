@@ -50,6 +50,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `deaths.py` | Going back for the items once, and not after a second death in a row |
 | `raid.py` | Starting a raid with an ominous bottle and taking the totem from its evoker |
 | `stairs.py` | Digging a stair to the nearest mineshaft and a spiral stair to bedrock in a normal world |
+| `quests_book.py` | Reading quest texts of installed mods and open advancements |
 | `supply.py` | Building with no material nearby, digging to a buried block and searching while flying |
 | `autonomy.py` | Crafting far from trees, search with memory and on horseback, sleeping and lighting an area |
 | `orientation.py` | Builds a matrix of oriented block states and compares every one |
@@ -115,6 +116,7 @@ Start a client with `./gradlew runClient`, then from `scripts/ingame` run a scri
 | `ai_village` | Game | `quests.py` |
 | `ai_totem` | Game | `quests.py` |
 | `ai_stairs` | Game | `stairs.py` |
+| `ai_quests` | Game | `quests_book.py` |
 | `ai_milk` | Game | `animals.py` |
 | `ai_shear` | Game | `animals.py` |
 | `ai_tame` | Game | `animals.py` |

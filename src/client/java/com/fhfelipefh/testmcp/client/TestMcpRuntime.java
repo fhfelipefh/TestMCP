@@ -20,6 +20,7 @@ import com.fhfelipefh.testmcp.client.tool.ChatTools;
 import com.fhfelipefh.testmcp.client.tool.CompanionTools;
 import com.fhfelipefh.testmcp.client.tool.GuiTools;
 import com.fhfelipefh.testmcp.client.tool.KnowledgeTools;
+import com.fhfelipefh.testmcp.client.tool.QuestTools;
 import com.fhfelipefh.testmcp.client.tool.PerceptionTools;
 import com.fhfelipefh.testmcp.client.tool.TestTools;
 import com.fhfelipefh.testmcp.client.tool.TriggerTools;
@@ -112,6 +113,7 @@ public final class TestMcpRuntime {
                 new BuildJobs(configDirectory.resolve("builds.json")), this::announce);
         BlueprintTools.register(this);
         KnowledgeTools.register(this);
+        QuestTools.register(this);
         companion.register();
         teacher.register();
         chests.register();

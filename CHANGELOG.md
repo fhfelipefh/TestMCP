@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.85.0] - 2027-01-01
+
+### Added
+- `ai_quests` reads the quest book texts of a mod in order, or the advancements still open.
+- `item_info` lists every recipe that makes an item and the loot tables that give it.
+### Fixed
+- Crafting works next to mod crafting tables, and no longer blames a missing table for other recipes.
+
 ## [0.84.0] - 2027-01-01
 
 ### Added

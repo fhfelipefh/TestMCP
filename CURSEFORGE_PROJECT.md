@@ -73,7 +73,7 @@ It puts itself out when on fire, comes up for air, digs out of blocks drinks mil
 - **Travel:** `ai_drive`, `ai_fly`, `ai_portal`, `ai_portal_build`, `ai_fortress`, `ai_village`, `ai_totem`, `ai_stairs`, `ai_end`, `ai_place_set`, `ai_place_list`
 - **Buildings:** `ai_blueprint_list`, `ai_blueprint_info`, `ai_blueprint_build`, `ai_blueprint_resume`, `ai_blueprint_check`, `ai_blueprint_export`, `ai_blueprint_capture`, `ai_blueprint_save`, `ai_house_list`, `ai_house_rename`, `ai_house_delete`, `get_reference_image`, `ai_banner_design`
 - **Routines:** `ai_trigger_set`, `ai_trigger_list`, `ai_trigger_run`, `ai_trigger_remove`, `ai_trigger_export`, `ai_trigger_import`, `ai_book`, `ai_command_block`
-- **Mods and testing:** `list_mods`, `learn_mod`, `search_items`, `item_info`, `list_scenarios`, `run_scenario`, `get_scenario_status`, `generate_recipe_tests`, `compare_runs`, `fuzz`, `scan_localization`
+- **Mods and testing:** `list_mods`, `learn_mod`, `ai_quests`, `search_items`, `item_info`, `list_scenarios`, `run_scenario`, `get_scenario_status`, `generate_recipe_tests`, `compare_runs`, `fuzz`, `scan_localization`
 
 ## Links
 

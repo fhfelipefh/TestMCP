@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.84.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.84.0/testmcp-0.84.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.85.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.85.0/testmcp-0.85.0.jar)
 [![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -133,7 +133,7 @@ Cenários próprios vão em `config/testmcp/scenarios/*.json`:
 | Viagem | `ai_drive` `ai_fly` `ai_portal` `ai_portal_build` `ai_fortress` `ai_village` `ai_totem` `ai_stairs` `ai_end` `ai_place_set` `ai_place_list` |
 | Construções | `ai_blueprint_list` `ai_blueprint_info` `ai_blueprint_build` `ai_blueprint_resume` `ai_blueprint_check` `ai_blueprint_export` `ai_blueprint_capture` `ai_blueprint_save` `ai_house_list` `ai_house_rename` `ai_house_delete` `get_reference_image` `ai_banner_design` |
 | Rotinas | `ai_trigger_set` `ai_trigger_list` `ai_trigger_run` `ai_trigger_remove` `ai_trigger_export` `ai_trigger_import` `ai_book` `ai_command_block` |
-| Mods e testes | `list_mods` `learn_mod` `search_items` `item_info` `list_scenarios` `run_scenario` `get_scenario_status` `generate_recipe_tests` `compare_runs` `fuzz` `scan_localization` |
+| Mods e testes | `list_mods` `learn_mod` `ai_quests` `search_items` `item_info` `list_scenarios` `run_scenario` `get_scenario_status` `generate_recipe_tests` `compare_runs` `fuzz` `scan_localization` |
 
 </details>
 

@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.CraftingTableBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +39,7 @@ public final class Interactions {
     public static ToolResult craft(AiPlayer player, Item item, int count) {
         BlockPos origin = player.blockPosition();
         boolean table = BlockPos.betweenClosedStream(origin.offset(-4, -3, -4), origin.offset(4, 3, 4))
-                .anyMatch(pos -> player.level().getBlockState(pos).is(Blocks.CRAFTING_TABLE));
+                .anyMatch(pos -> player.level().getBlockState(pos).getBlock() instanceof CraftingTableBlock);
         int before = Items.count(player, item);
         boolean needsTable = false;
         Set<String> wanted = new LinkedHashSet<>();
@@ -50,7 +51,7 @@ public final class Interactions {
                 wanted.add(ingredients(recipe));
             }
             if (recipe.needsTable() && !table) {
-                needsTable = true;
+                needsTable |= recipe.sample().getItem() == item;
                 continue;
             }
             while (Items.count(player, item) - before < count) {

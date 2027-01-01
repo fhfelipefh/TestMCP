@@ -1,5 +1,13 @@
 package com.fhfelipefh.testmcp.client.tool;
 
+import java.util.stream.Collectors;
+import java.util.function.Predicate;
+import java.io.IOException;
+import java.io.BufferedReader;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.MinecraftServer;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonElement;
 import com.fhfelipefh.testmcp.client.TestMcpRuntime;
 import com.fhfelipefh.testmcp.client.companion.Items;
 import com.fhfelipefh.testmcp.client.companion.Recipes;
@@ -40,7 +48,8 @@ public final class KnowledgeTools {
         Tools.add(runtime, "search_items", "Find item ids by part of the id or of the translated name",
                 ToolSpec.schema("query!:string"), false, Consent.NONE,
                 (minecraft, arguments) -> Tools.done(search(Tools.text(arguments, "query"))));
-        Tools.inWorld(runtime, "item_info", "Name, tooltip text, recipes that make the item and recipes that use it",
+        Tools.inWorld(runtime, "item_info", "Name, tooltip text, crafting recipes, every recipe that makes the item (madeBy, furnaces and "
+                        + "machines included) and the loot tables that give it (droppedBy)",
                 ToolSpec.schema("item!:string"), false, Consent.NONE,
                 (minecraft, arguments) -> info(minecraft, Items.item(Tools.text(arguments, "item"))));
     }
@@ -103,6 +112,37 @@ public final class KnowledgeTools {
         return new ItemStack(item).getHoverName().getString();
     }
 
+    private static JsonArray data(MinecraftServer server, String folder, Predicate<String> wanted) {
+        JsonArray found = new JsonArray();
+        server.getResourceManager().listResources(folder, file -> file.getPath().endsWith(".json"))
+                .entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .filter(entry -> wanted.test(text(entry.getValue())))
+                .limit(SEARCH_LIMIT)
+                .forEach(entry -> found.add(entry.getKey().toString().replace(folder + "/", "")
+                        .replace(".json", "")));
+        return found;
+    }
+
+    private static String text(Resource resource) {
+        try (BufferedReader reader = resource.openAsReader()) {
+            return reader.lines().collect(Collectors.joining());
+        } catch (IOException exception) {
+            return "";
+        }
+    }
+
+    private static boolean produces(String recipe, String item) {
+        if (recipe.isEmpty()) {
+            return false;
+        }
+        JsonElement result = JsonParser.parseString(recipe).getAsJsonObject().get("result");
+        if (result == null) {
+            return false;
+        }
+        JsonElement id = result.isJsonObject() ? result.getAsJsonObject().get("id") : result;
+        return id != null && id.isJsonPrimitive() && id.getAsString().equals(item);
+    }
+
     private static CompletableFuture<ToolResult> info(Minecraft minecraft, Item item) {
         ItemStack stack = new ItemStack(item);
         JsonObject json = new JsonObject();
@@ -134,6 +174,9 @@ public final class KnowledgeTools {
             }
             json.add("recipes", made);
             json.add("usedIn", used);
+            String quoted = "\"" + Items.id(item) + "\"";
+            json.add("madeBy", data(server, "recipe", text -> produces(text, Items.id(item))));
+            json.add("droppedBy", data(server, "loot_table", text -> text.contains(quoted)));
             return ToolResult.json(json);
         });
     }

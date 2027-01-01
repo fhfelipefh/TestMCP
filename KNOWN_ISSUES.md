@@ -92,6 +92,8 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - Instincts: crouching at a ledge does not stop a strong knockback, healing the owner needs a splash potion, and a failed idle chore is only retried after 5 minutes.
 - Nether stems are not replanted after felling.
 - `ai_totem` is not reliable in a real woodland mansion: the companion often dies there or backs off without the totem. It can break blocks, climb on placed blocks and take fall damage on the way, and gives up after 8 minutes of hunting. After two deaths in a row it stops going back for its items.
-- `ai_totem` with an ominous bottle starts a raid and fights it, but has not yet brought a totem back in testing.
+- `ai_totem` with an ominous bottle starts a raid and fights it; it brought the totem back in one of the last two full raids and needs normal or hard difficulty.
 - `ai_stairs` needs a pickaxe and blocks; it plugs water and lava with blocks.
+- `ai_quests` reads quest texts and advancements but the companion cannot claim quest rewards or operate mod machines screens.
+- `ai_build` often cannot place a block next to the companion on uneven sand.
 - `ai_village` looks for a bell within 1024 blocks.
