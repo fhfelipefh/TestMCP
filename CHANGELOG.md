@@ -1,5 +1,10 @@
 # Changelog - TestMCP
 
+## [0.75.0] - 2027-01-01
+
+### Added
+- Instincts: ledges, protecting and healing the owner, retreating when outnumbered, powder snow, overflow storage, worn tool replacement, fetching food and torches.
+
 ## [0.74.0] - 2027-01-01
 
 ### Added

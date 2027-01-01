@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.level.block.Blocks;
 import com.fhfelipefh.testmcp.path.Cell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -28,7 +29,7 @@ final class Survival {
 
     boolean active(AiPlayer player) {
         boolean urgent = !player.gameMode.isCreative() && (drowning(player) || player.isInWall()
-                || burning(player) && fireAnswer(player) || sick(player));
+                || frozen(player) || burning(player) && fireAnswer(player) || sick(player));
         busy = urgent || poured != null || digging != null;
         if (!busy) {
             pool = null;
@@ -41,7 +42,8 @@ final class Survival {
     void apply(AiPlayer player) {
         player.setShiftKeyDown(false);
         player.setSprinting(false);
-        if (digging != null || player.isInWall()) {
+        if (digging != null || player.isInWall() || frozen(player)) {
+            player.setJumping(frozen(player));
             dig(player);
         } else if (drowning(player)) {
             surface(player);
@@ -52,6 +54,14 @@ final class Survival {
         } else {
             drinkMilk(player);
         }
+    }
+
+    private static boolean frozen(AiPlayer player) {
+        return snow(player, player.blockPosition()) || snow(player, BlockPos.containing(player.getEyePosition()));
+    }
+
+    private static boolean snow(AiPlayer player, BlockPos pos) {
+        return player.level().getBlockState(pos).is(Blocks.POWDER_SNOW);
     }
 
     private static boolean burning(AiPlayer player) {
@@ -132,7 +142,8 @@ final class Survival {
 
     private void dig(AiPlayer player) {
         if (digging == null) {
-            digging = new BreakTask(BlockPos.containing(player.getEyePosition()));
+            BlockPos eyes = BlockPos.containing(player.getEyePosition());
+            digging = new BreakTask(frozen(player) && !snow(player, eyes) ? player.blockPosition() : eyes);
         }
         if (digging.tick(player) != null) {
             digging = null;

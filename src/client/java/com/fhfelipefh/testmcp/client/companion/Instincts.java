@@ -1,5 +1,9 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import com.fhfelipefh.testmcp.trigger.Trigger;
@@ -27,6 +31,10 @@ public class Instincts {
     private static final int NEAR = 8;
     private static final int RECENT = 100;
     private static final int MAIN = 36;
+    private static final int GUARD = 12;
+    private static final int CORNERED = 14;
+    private static final int CLOSE = 5;
+    private static final int MOB = 4;
     private static final String GOLDEN_APPLE = "minecraft:golden_apple";
 
     private final Path offSwitch;
@@ -61,6 +69,22 @@ public class Instincts {
             reflexes.add(urgent("instinct_creeper", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
                     "minecraft:creeper", CREEPER, 0, "self")));
         }
+        ServerPlayer owner = Companion.owner(player.level().getServer());
+        if (owner != null && owner.level() == player.level()) {
+            if (owner.getLastHurtByMob() != null && owner.getLastHurtByMob().isAlive()
+                    && owner.tickCount - owner.getLastHurtByMobTimestamp() < RECENT) {
+                reflexes.add(reflex("instinct_protect", new Trigger.Condition(TriggerParser.ENTITY_VISIBLE,
+                        TriggerParser.HOSTILE, GUARD, 0, "owner"), "attack", "", 67));
+            }
+            if (owner.getHealth() < HURT && remedy(player)) {
+                reflexes.add(reflex("instinct_heal_owner", always(), "heal_owner", "", 68));
+            }
+        }
+        if (player.getHealth() < CORNERED && player.level().getEntities(player,
+                player.getBoundingBox().inflate(CLOSE), entity -> entity instanceof Enemy && entity.isAlive())
+                .size() >= MOB) {
+            reflexes.add(reflex("instinct_outnumbered", always(), "flee", "", 69));
+        }
         if (attacker(player) != null) {
             reflexes.add(reflex("instinct_defend", always(), "defend", "", 65));
         }
@@ -86,6 +110,7 @@ public class Instincts {
         }
         Inventory inventory = player.getInventory();
         charm(player, inventory);
+        spare(player, inventory);
         guard(player, inventory);
         for (int slot = 0; slot < MAIN; slot++) {
             ItemStack stack = inventory.getItem(slot);
@@ -97,6 +122,29 @@ public class Instincts {
             if (armor(stack, equippable.slot()) > armor(worn, equippable.slot())) {
                 player.setItemSlot(equippable.slot(), stack.copy());
                 inventory.setItem(slot, worn.copy());
+            }
+        }
+    }
+
+    private static boolean remedy(AiPlayer player) {
+        return player.getInventory().hasAnyMatching(stack -> {
+            PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+            return stack.getItem() == Items.item("splash_potion") && contents != null
+                    && (contents.is(Potions.HEALING) || contents.is(Potions.STRONG_HEALING));
+        });
+    }
+
+    private static void spare(AiPlayer player, Inventory inventory) {
+        ItemStack held = player.getMainHandItem();
+        if (!IdleCare.breaking(held)) {
+            return;
+        }
+        for (int slot = 0; slot < MAIN; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.getItem() == held.getItem() && !IdleCare.breaking(stack)) {
+                inventory.setItem(inventory.getSelectedSlot(), stack.copy());
+                inventory.setItem(slot, held.copy());
+                return;
             }
         }
     }

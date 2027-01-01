@@ -40,7 +40,7 @@ public class Companion {
 
     public static final String NAME = "IA_TestMCP";
 
-    private final NightWatch night = new NightWatch();
+    private final IdleCare care = new IdleCare();
     private final Survival survival = new Survival();
     private final ControlState control;
     private AiPlayer player;
@@ -254,13 +254,14 @@ public class Companion {
         }
         if (!permitted || task != null || !triggers.active().isEmpty() || player.isPassenger()
                 || !triggers.instincts().enabled()) {
-            night.busy();
+            care.busy();
         } else {
-            Task rest = night.next(player, triggers.memory(), triggers.places());
+            Task rest = care.next(player, triggers.memory(), triggers.places());
             if (rest != null) {
                 start(rest);
             }
         }
+        care.brace(player, permitted && triggers.instincts().enabled() && (task == null || task instanceof HuntTask));
         if (player.isChangingDimension()) {
             player.hasChangedDimension();
         }
