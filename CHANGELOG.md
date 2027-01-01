@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.80.0] - 2027-01-01
+
+### Added
+- Against two or more melee attackers the companion builds a three block column, eats a golden apple when hurt and fights from the top.
+### Fixed
+- Drops of a hunted mob are picked up from farther away.
+
 ## [0.79.0] - 2027-01-01
 
 ### Changed

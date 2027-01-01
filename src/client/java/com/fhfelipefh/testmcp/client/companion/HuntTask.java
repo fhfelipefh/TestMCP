@@ -34,6 +34,7 @@ public class HuntTask implements Task {
     private LivingEntity target;
     private Walker walker;
     private Walker retreat;
+    private final Perch perch = new Perch();
     private int killed;
     private int ticks;
     private int blocked;
@@ -78,6 +79,10 @@ public class HuntTask implements Task {
             }
             Walker.halt(player);
             return ToolResult.fail("Too hurt to keep hunting " + type + ", backed off");
+        }
+        if (perch.tick(player)) {
+            walker = null;
+            return null;
         }
         if (target != null && target.isAlive() && !player.gameMode.isCreative() && player.getHealth() <= HURT) {
             player.stopUsingItem();

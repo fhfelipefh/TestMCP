@@ -15,6 +15,7 @@ public class HarvestTask implements Task {
 
     static final double RANGE = 32;
     private static final int HERD = 2;
+    private static final int DROPS = 24;
     private static final int SETTLE = 20;
     private static final int PICKUP_TICKS = 100;
     private static final int RETURNS = 4;
@@ -82,7 +83,7 @@ public class HarvestTask implements Task {
             settle--;
             return null;
         }
-        ItemEntity drop = player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8),
+        ItemEntity drop = player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(DROPS),
                         entity -> Items.id(entity.getItem().getItem()).equals(item) && !tried.contains(entity.getId())).stream()
                 .min(Comparator.comparingDouble(player::distanceTo)).orElse(null);
         if (drop != null) {

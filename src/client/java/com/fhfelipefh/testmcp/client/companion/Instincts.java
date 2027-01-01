@@ -27,6 +27,7 @@ import java.util.List;
 public class Instincts {
 
     private static final int PREFIX = "instinct_".length();
+    private static final int SETTLED = 5;
     private static final int HUNGRY = 15;
     private static final int HURT = 10;
     private static final int DANGER = 6;
@@ -130,8 +131,13 @@ public class Instincts {
         if (player.getFoodData().getFoodLevel() < HUNGRY && hasFood(player)) {
             reflexes.add(reflex("instinct_eat", always(), "eat", "", 40));
         }
-        reflexes.removeIf(trigger -> disabled.contains(trigger.name().substring(PREFIX)));
+        reflexes.removeIf(trigger -> disabled.contains(trigger.name().substring(PREFIX))
+                || perched(player) && !trigger.name().equals("instinct_eat"));
         return reflexes;
+    }
+
+    static boolean perched(AiPlayer player) {
+        return player.perchedAt > 0 && player.tickCount - player.perchedAt < SETTLED;
     }
 
     static LivingEntity attacker(AiPlayer player) {

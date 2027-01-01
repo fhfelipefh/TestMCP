@@ -75,7 +75,7 @@ public class TotemTask implements Task {
             walker = null;
         }
         origin = origin == null ? Walker.cell(player) : origin;
-        if (!returning && !fleeing && !player.gameMode.isCreative() && player.getHealth() < GIVE_UP_HEALTH) {
+        if (!returning && !fleeing && !Instincts.perched(player) && !player.gameMode.isCreative() && player.getHealth() < GIVE_UP_HEALTH) {
             fleeing = true;
             task = null;
             walker = null;
@@ -220,7 +220,10 @@ public class TotemTask implements Task {
         }
         double left = Math.hypot(owner.getX() - player.getX(), owner.getZ() - player.getZ());
         if (left > FAR) {
-            return travel(player, new Cell(owner.getBlockX(), owner.getBlockY(), owner.getBlockZ()), left);
+            ToolResult stuck = travel(player, new Cell(owner.getBlockX(), owner.getBlockY(), owner.getBlockZ()), left);
+            return stuck == null ? null : ToolResult.fail(stuck.text() + ". I have the totem at "
+                    + Walker.cell(player).x() + " " + Walker.cell(player).y() + " " + Walker.cell(player).z()
+                    + ", come and ask me again");
         }
         if (player.distanceTo(owner) > 3) {
             if (bringing == null || ticks++ % 20 == 0) {
