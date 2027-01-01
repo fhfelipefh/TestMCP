@@ -20,7 +20,11 @@ def wait(label, seconds):
 
 
 def locate(what):
-    found = re.search(r'\[(-?\d+), ~, (-?\d+)\]', cmd('locate structure ' + what))
+    for _ in range(3):
+        found = re.search(r'\[(-?\d+), ~, (-?\d+)\]', cmd('locate structure ' + what))
+        if found:
+            break
+        time.sleep(15)
     return int(found.group(1)), int(found.group(2))
 
 

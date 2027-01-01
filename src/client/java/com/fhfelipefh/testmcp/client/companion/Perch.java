@@ -166,7 +166,7 @@ final class Perch {
     }
 
     private static List<LivingEntity> melee(AiPlayer player, double range) {
-        return enemies(player, range).stream().filter(entity -> !(entity instanceof Creeper
+        return enemies(player, range).stream().filter(player::hasLineOfSight).filter(entity -> !(entity instanceof Creeper
                 || entity instanceof AbstractSkeleton || entity instanceof Blaze
                 || Items.id(entity).equals("minecraft:evoker"))).toList();
     }

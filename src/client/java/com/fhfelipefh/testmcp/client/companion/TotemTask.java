@@ -26,6 +26,9 @@ public class TotemTask implements Task {
     private static final int LOST_LEGS = 6;
     private static final int LEG_TICKS = 1200;
     private static final int BREACHES = 4;
+    private static final int ESCAPES = 8;
+    private static final int STILL_TICKS = 1200;
+    private static final int HUNT_TICKS = 9600;
     private static final float GIVE_UP_HEALTH = 12;
     private static final double SAFE_AGAIN = 12;
     private static final int RETRIES = 3;
@@ -44,6 +47,10 @@ public class TotemTask implements Task {
     private int ticks;
     private int lost;
     private int breaches;
+    private int escapes;
+    private int still;
+    private int hunting;
+    private Cell anchor;
     private int retries;
     private int resting;
 
@@ -84,19 +91,26 @@ public class TotemTask implements Task {
         if (fleeing) {
             return flee(player);
         }
+        if (!returning && task instanceof HarvestTask && hunting++ > HUNT_TICKS) {
+            Walker.halt(player);
+            return ToolResult.fail("I could not get to the evoker, no totem yet");
+        }
         if (resting > 0) {
             rest(player);
             return null;
         }
         if (task != null) {
-            ToolResult result = task.tick(player);
+            ToolResult result = idling(player) ? ToolResult.fail("No way to the evoker") : task.tick(player);
             if (result == null) {
                 return null;
             }
             boolean hunted = task instanceof HarvestTask;
-            boolean breached = task instanceof MineTask;
+            boolean breached = task instanceof EscapeTask;
             task = null;
             walker = null;
+            if (breached && returning && result.error()) {
+                return ToolResult.fail(result.text() + ". " + holding(player));
+            }
             if (hunted && result.error() && result.text().startsWith("Too hurt") && retries++ < RETRIES) {
                 resting = REST_TICKS;
                 return null;
@@ -128,7 +142,13 @@ public class TotemTask implements Task {
         }
         double left = Math.hypot(mansion.x() - player.getX(), mansion.z() - player.getZ());
         if (left > AT_MANSION && !travelled) {
-            return travel(player, mansion, left);
+            ToolResult stuck = travel(player, mansion, left);
+            if (stuck == null || breaches++ >= BREACHES) {
+                return stuck;
+            }
+            task = new EscapeTask(new Cell(mansion.x(), player.getBlockY(), mansion.z()));
+            lost = 0;
+            return null;
         }
         if (travelled && ticks++ > LEG_TICKS) {
             return ToolResult.fail("Reached the mansion at " + mansion.x() + " " + mansion.z()
@@ -188,12 +208,35 @@ public class TotemTask implements Task {
         }
     }
 
+    private boolean idling(AiPlayer player) {
+        if (!(task instanceof HarvestTask) || anchor == null || anchor.distance(Walker.cell(player)) > 2) {
+            anchor = Walker.cell(player);
+            still = 0;
+        }
+        return still++ > STILL_TICKS;
+    }
+
+    private ToolResult escape(AiPlayer player, Cell home) {
+        if (escapes++ >= ESCAPES) {
+            return ToolResult.fail("I cannot reach you. " + holding(player));
+        }
+        task = new EscapeTask(home);
+        bringing = null;
+        walker = null;
+        lost = 0;
+        return null;
+    }
+
+    private static String holding(AiPlayer player) {
+        Cell spot = Walker.cell(player);
+        return "I have the totem at " + spot.x() + " " + spot.y() + " " + spot.z() + ", come and ask me again";
+    }
+
     private static Task breach(AiPlayer player) {
         return player.level().getEntities(player, player.getBoundingBox().inflate(HarvestTask.RANGE),
                         entity -> Items.id(entity).equals(EVOKER) && entity.isAlive()).stream()
                 .min(Comparator.comparingDouble(player::distanceToSqr))
-                .map(evoker -> evoker.blockPosition().below())
-                .map(floor -> new MineTask(player.level().getBlockState(floor).getBlock(), 1, floor))
+                .map(evoker -> new EscapeTask(new Cell(evoker.getBlockX(), evoker.getBlockY(), evoker.getBlockZ())))
                 .orElse(null);
     }
 
@@ -218,20 +261,20 @@ public class TotemTask implements Task {
         if (owner == null || owner.level() != player.level()) {
             return ToolResult.fail("I have a totem of undying, but you are in another dimension");
         }
+        Cell home = new Cell(owner.getBlockX(), owner.getBlockY(), owner.getBlockZ());
         double left = Math.hypot(owner.getX() - player.getX(), owner.getZ() - player.getZ());
         if (left > FAR) {
-            ToolResult stuck = travel(player, new Cell(owner.getBlockX(), owner.getBlockY(), owner.getBlockZ()), left);
-            return stuck == null ? null : ToolResult.fail(stuck.text() + ". I have the totem at "
-                    + Walker.cell(player).x() + " " + Walker.cell(player).y() + " " + Walker.cell(player).z()
-                    + ", come and ask me again");
+            ToolResult stuck = travel(player, home, left);
+            return stuck == null ? null : escape(player, home);
         }
         if (player.distanceTo(owner) > 3) {
             if (bringing == null || ticks++ % 20 == 0) {
-                Cell aim = new Cell(owner.getBlockX(), owner.getBlockY(), owner.getBlockZ());
-                bringing = new Walker(cell -> cell.distance(aim) <= 2, aim);
+                bringing = new Walker(cell -> cell.distance(home) <= 2, home);
             }
-            return bringing.tick(player) == Walker.State.FAILED
-                    ? ToolResult.fail("I have a totem of undying but cannot reach you") : null;
+            if (bringing.tick(player) != Walker.State.FAILED) {
+                return null;
+            }
+            return escape(player, home);
         }
         Walker.halt(player);
         if (player.getOffhandItem().getItem() == totem) {

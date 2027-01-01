@@ -1,5 +1,12 @@
 # Changelog - TestMCP
 
+## [0.81.0] - 2027-01-01
+
+### Added
+- The companion breaks through floors and walls when there is no path, to reach an evoker, a mansion or its owner.
+### Fixed
+- The totem quest no longer stands still or hunts forever.
+
 ## [0.80.0] - 2027-01-01
 
 ### Added
