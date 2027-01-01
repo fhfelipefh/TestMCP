@@ -174,7 +174,7 @@ Para pedir coisas: libere **Jogador IA** na tela F9, diga ao seu agente `fique a
 
 ![Casa construída pela IA a partir de um pedido no jogo](docs/screenshots/ai-house.png)
 
-No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não dá dano de queda, não usa fornalha sozinha e não funciona em servidor de terceiros.
+No modo sobrevivência ela usa só o que tem no inventário; no criativo os blocos são repostos. Ela não recebe dano de queda e não funciona em servidor de terceiros.
 
 ### Gatilhos / Triggers (consentimento COMPANION)
 `ai_trigger_set`, `ai_trigger_list`, `ai_trigger_remove`, `ai_trigger_run`
@@ -461,11 +461,13 @@ Biblioteca incluída: `vanilla-smoke`, `vanilla-walk`, `sandstorm-exclusion-beac
 
 ## Estado e próximos passos
 
-Testado em jogo com um agente real: a IA entrar no mundo, andar contornando paredes, construir uma casa no criativo a partir de um pedido, craftar no sobrevivência, aprender o SandStorm, entregar itens, atacar e o gatilho do zumbi (matar, recolher e entregar a carne, inclusive interrompendo uma construção e retomando).
+As ações da IA são testadas no jogo por scripts em `scripts/ingame`; `TESTING.md` diz a cobertura de cada ferramenta e `KNOWN_ISSUES.md` o que ainda falha ou não foi testado. / In-game scripts test the companion; see `TESTING.md` and `KNOWN_ISSUES.md`.
 
-Ainda falta testar em jogo: seguir o jogador, usar blocos e containers, jogar em LAN e os gatilhos de vida, fome, noite, dono longe e depósito em baú.
+Pendências principais / Main open points:
 
-Planejado para a próxima versão: fornalha e demais estações, coleta e construção autônomas no sobrevivência, dano de queda, replay de sessões, matriz de compatibilidade, comparação entre modelos e modo de acessibilidade.
+- Voo no Nether continua arriscado. / Nether flight is still risky.
+- `ai_end` segue os olhos do Ender até a fortaleza, mas pode não conseguir cavar até a sala do portal. / May fail to dig down to the portal room.
+- Casa grande em sobrevivência, construção por foto e arquivo feito pela Litematica ainda sem teste no jogo. / Big survival builds, picture builds and real Litematica files are untested.
 
 ## Divergências em relação ao SandStorm
 
