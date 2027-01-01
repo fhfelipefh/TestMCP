@@ -286,7 +286,10 @@ public class FellTask implements Task {
                 rejected.add(candidate);
                 continue;
             }
-            base = tree.getFirst();
+            int floor = tree.getFirst().getY();
+            base = tree.stream().filter(pos -> pos.getY() == floor)
+                    .min(Comparator.<BlockPos>comparingInt(BlockPos::getX).thenComparingInt(BlockPos::getZ))
+                    .orElse(tree.getFirst());
             wood = BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(base).getBlock()).toString();
             logs.clear();
             logs.addAll(tree);

@@ -1,6 +1,6 @@
 # TestMCP
 
-[![Baixar](https://img.shields.io/badge/Baixar-0.75.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.75.0/testmcp-0.75.0.jar)
+[![Baixar](https://img.shields.io/badge/Baixar-0.76.0%20(.jar)-2ea44f?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases/download/v0.76.0/testmcp-0.76.0.jar)
 [![CurseForge](https://img.shields.io/curseforge/dt/1904159?style=for-the-badge&logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/testmcp)
 [![Releases](https://img.shields.io/badge/Releases-todas%20as%20vers%C3%B5es-blue?style=for-the-badge&logo=github)](https://github.com/fhfelipefh/TestMCP/releases)
 
@@ -64,7 +64,23 @@ Outros clientes usam MCP Streamable HTTP na mesma URL e com o mesmo cabeçalho. 
 | `/ia aprender <nome>` ... `/ia pronto` | Aprende vendo você e repete sem gastar tokens |
 | `/ia todo amanhecer colha a fazenda` | Roda a rotina no horário |
 
-Rotinas e reflexos ("se aparecer um zumbi, mate e me traga a carne") rodam dentro do jogo, sem consultar o agente. `/ia salvar` transforma o último pedido em rotina, `/testmcp panel` as gerencia, `/testmcp tokens` mostra o consumo e `/testmcp export` as compartilha. Ele também apaga o próprio fogo, sobe para respirar, sai de dentro de blocos toma leite contra veneno, sai da neve fofa, protege e cura você, recua quando cercado e, quando parado, se segura em beiradas, guarda o excesso, repõe ferramentas, busca comida e acende tochas. Parado à noite, ele dorme ou levanta um abrigo sozinho, e replanta as árvores que derruba. Em sobrevivência ele usa só o que tem ou encontra.
+Rotinas e reflexos ("se aparecer um zumbi, mate e me traga a carne") rodam dentro do jogo, sem consultar o agente. `/ia salvar` transforma o último pedido em rotina, `/testmcp panel` as gerencia, `/testmcp tokens` mostra o consumo e `/testmcp export` as compartilha. Em sobrevivência ele usa só o que tem ou encontra.
+
+## Instintos
+
+Ele age sozinho, sem você pedir. `/testmcp instincts off` desliga.
+
+| Quando | O que faz |
+| --- | --- |
+| Perigo | foge quase morto, cercado ou de creeper; revida; escapa da lava |
+| Fogo, água, blocos | apaga o fogo, sobe para respirar, sai de blocos e da neve fofa |
+| Corpo | come, toma maçã dourada, bebe leite contra veneno, veste armadura e segura totem ou escudo |
+| Você | ataca quem te bate e joga poção de cura |
+| Parado | dorme ou se abriga à noite, agacha em beiradas, guarda o excesso, repõe ferramentas, busca comida e acende tochas |
+
+<table>
+<tr><td align="center"><img src="docs/gifs/fire.gif" width="260" alt="Apagando o fogo"><br>Apagando o fogo</td><td align="center"><img src="docs/gifs/outnumbered.gif" width="260" alt="Saindo do cerco"><br>Saindo do cerco</td><td align="center"><img src="docs/gifs/night.gif" width="260" alt="Abrigo à noite"><br>Abrigo à noite</td></tr>
+</table>
 
 ## Segurança
 

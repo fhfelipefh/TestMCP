@@ -1,5 +1,13 @@
 # Changelog - TestMCP
 
+## [0.76.0] - 2027-01-01
+
+### Fixed
+- Dark oak and pale oak are replanted with four saplings.
+- Nether stems are no longer planted back as saplings.
+### Changed
+- README has a section about instincts.
+
 ## [0.75.0] - 2027-01-01
 
 ### Added

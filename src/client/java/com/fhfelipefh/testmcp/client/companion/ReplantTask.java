@@ -1,5 +1,6 @@
 package com.fhfelipefh.testmcp.client.companion;
 
+import java.util.Set;
 import com.fhfelipefh.testmcp.mcp.ToolResult;
 import com.fhfelipefh.testmcp.path.Cell;
 import net.minecraft.core.BlockPos;
@@ -17,7 +18,10 @@ public class ReplantTask implements Task {
     private static final int LEAVES = 40;
     private static final int PATIENCE = 200;
 
-    private final BlockPos spot;
+    private static final Set<String> GIANT = Set.of("minecraft:dark_oak_log", "minecraft:pale_oak_log");
+
+    private final List<BlockPos> spots;
+    private BlockPos spot;
     private final String sapling;
     private Task breaking;
     private Pickup pickup;
@@ -27,8 +31,10 @@ public class ReplantTask implements Task {
 
     public ReplantTask(BlockPos spot, String log) {
         this.spot = spot;
+        this.spots = GIANT.contains(log)
+                ? List.of(spot, spot.east(), spot.south(), spot.south().east()) : List.of(spot);
         this.sapling = log.equals("minecraft:mangrove_log") ? "minecraft:mangrove_propagule"
-                : log.replace("_log", "_sapling");
+                : log.endsWith("_log") ? log.replace("_log", "_sapling") : "";
     }
 
     @Override
@@ -44,7 +50,7 @@ public class ReplantTask implements Task {
 
     @Override
     public ToolResult tick(AiPlayer player) {
-        Item seed = Items.item(sapling);
+        Item seed = sapling.isEmpty() ? null : Items.item(sapling);
         if (seed == null) {
             return ToolResult.fail("No sapling for this wood");
         }
@@ -60,7 +66,12 @@ public class ReplantTask implements Task {
             }
             return null;
         }
-        if (Items.count(player, seed) == 0) {
+        List<BlockPos> bare = spots.stream().filter(pos -> !planted(player, pos, seed)).toList();
+        if (bare.isEmpty()) {
+            return ToolResult.ok("Replanted");
+        }
+        spot = bare.getFirst();
+        if (Items.count(player, seed) < bare.size()) {
             BlockPos leaf = broken < LEAVES ? leaf(player) : null;
             if (leaf != null) {
                 broken++;
@@ -88,9 +99,11 @@ public class ReplantTask implements Task {
         }
         Walker.halt(player);
         Hands.useBlock(player, spot.below(), Direction.UP, false, seed);
-        return player.level().getBlockState(spot).is(BlockTags.SAPLINGS)
-                || player.level().getBlockState(spot).getBlock().asItem() == seed
-                ? ToolResult.ok("Replanted") : ToolResult.fail("Cannot plant there");
+        return planted(player, spot, seed) ? null : ToolResult.fail("Cannot plant there");
+    }
+
+    private static boolean planted(AiPlayer player, BlockPos pos, Item seed) {
+        return player.level().getBlockState(pos).getBlock().asItem() == seed;
     }
 
     private BlockPos leaf(AiPlayer player) {

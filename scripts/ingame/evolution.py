@@ -30,7 +30,7 @@ cmd('gamemode spectator @s')
 cmd('gamemode survival IA_TestMCP')
 cmd('gamerule spawn_mobs false')
 cmd('time set noon')
-wanted = sys.argv[1:] or ['horse', 'tree', 'night']
+wanted = sys.argv[1:] or ['horse', 'mounts', 'tree', 'giant', 'night', 'bed']
 
 if 'horse' in wanted:
     stage(25000)
@@ -63,3 +63,32 @@ if 'night' in wanted:
     time.sleep(20)
     wait('morning', 40)
     print(cmd('execute if block 25400 -60 1 air run say DOOR')[-80:], flush=True)
+
+if 'mounts' in wanted:
+    for x, animal in ((25600, 'donkey'), (25700, 'mule')):
+        stage(x)
+        cmd('give IA_TestMCP saddle')
+        cmd('summon %s %d -60 2' % (animal, x + 5))
+        tool('ai_tame', animal='horse')
+        wait(animal)
+        print(cmd('data get entity @e[type=%s,limit=1] equipment' % animal)[-120:], flush=True)
+
+if 'giant' in wanted:
+    stage(25800)
+    cmd('give IA_TestMCP iron_axe')
+    cmd('give IA_TestMCP dark_oak_sapling 4')
+    cmd('fill 25805 -60 0 25806 -57 1 dark_oak_log')
+    cmd('fill 25804 -58 -1 25807 -56 2 dark_oak_leaves[persistent=true] keep')
+    tool('ai_fell', count=8)
+    wait('dark oak')
+    for x, z in ((25805, 0), (25806, 0), (25805, 1), (25806, 1)):
+        print(cmd('execute if block %d -60 %d dark_oak_sapling run say PLANTED' % (x, z))[-60:], flush=True)
+
+if 'bed' in wanted:
+    stage(25900)
+    cmd('give IA_TestMCP red_bed')
+    cmd('time set midnight')
+    time.sleep(15)
+    print('in bed |', status()['task'], '|', cmd('data get entity IA_TestMCP sleeping_pos')[-90:], flush=True)
+    cmd('time set day')
+    wait('woke', 40)

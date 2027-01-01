@@ -89,3 +89,5 @@ Matriz de 292 estados orientáveis (redstone incluída) construída no jogo, no 
 - [ ] Guardar tudo em baú que ainda não tem o item.
 - [ ] Cercado (`ai_pen`): só de madeira, até 16x16, testado 5x5 em terreno plano e num degrau de 2 blocos (podem sobrar buracos sem preencher). Encostas grandes não testadas. Condução (`ai_herd`) testada até uns 35 blocos; um animal distante pode ficar para uma segunda chamada.
 - [x] Plantação testada no jogo (`crops.py`): todas as culturas do `ai_field`, replantio, enxada, baús de sementes, pão e papel. Abóbora cresceu e foi colhida com crescimento acelerado.
+- Instincts: crouching at a ledge does not stop a strong knockback, healing the owner needs a splash potion, and a failed idle chore is only retried after 5 minutes.
+- Nether stems are not replanted after felling.

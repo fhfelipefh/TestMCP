@@ -331,10 +331,42 @@ def night(x):
     record('night', 20, lambda: time.sleep(20), False)
 
 
+def watch(name, seconds, action):
+    def run():
+        action()
+        time.sleep(seconds)
+    record(name, seconds, run, False)
+
+
+def fire(x):
+    stage(x, [], back=11, up=7, side=0, focus=4)
+    cmd('fill %d -61 -1 %d -61 1 water' % (x + 6, x + 7))
+
+    def burn():
+        cmd('data merge entity IA_TestMCP {Fire:300s}')
+        cmd('execute as IA_TestMCP at @s run summon small_fireball ~ ~2 ~ {Motion:[0.0,-1.0,0.0]}')
+
+    watch('fire', 7, burn)
+
+
+def outnumbered(x):
+    stage(x, [], back=10, up=8, side=0, focus=3)
+
+    cmd('effect clear IA_TestMCP')
+    time.sleep(8)
+
+    def surround():
+        cmd('damage IA_TestMCP 10')
+        for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            summon('zombie', x + dx, dz, '{NoAI:1b,equipment:{head:{id:"leather_helmet"}}}')
+
+    watch('outnumbered', 8, surround)
+
+
 SCENES = [walk, fell, mine, build, craft, gear, store, field, farm, pen, breed, fish, level, light, sleep, shelter,
           bow, sword, brew, enchant, repair, trade, ride, portal, bucket, endportal,
           collect, follow, fly, banner,
-          shear, milk, tame, horse, night]
+          shear, milk, tame, horse, night, fire, outnumbered]
 
 setup()
 cmd('gamemode spectator @s')
